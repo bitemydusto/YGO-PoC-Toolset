@@ -242,5 +242,11 @@
     <ClInclude Include="Runtime\Operations\Actions.h">
       <Filter>Runtime\Operations</Filter>
     </ClInclude>
+    <ClInclude Include="Shared\Types\CardLimit.h">
+      <Filter>Shared\Types</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Cards\SummonDefinition.h">
+      <Filter>SDK\Cards</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

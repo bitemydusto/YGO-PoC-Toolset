@@ -195,6 +195,7 @@
     <ClInclude Include="Runtime\Operations\Actions.h" />
     <ClInclude Include="SDK\Cards\CardBuilder.h" />
     <ClInclude Include="SDK\Cards\CardDefinition.h" />
+    <ClInclude Include="SDK\Cards\SummonDefinition.h" />
     <ClInclude Include="SDK\Effects\EffectCallbacks.h" />
     <ClInclude Include="SDK\Game\Actions.h" />
     <ClInclude Include="SDK\Game\Card.h" />
@@ -205,6 +206,7 @@
     <ClInclude Include="SDK\YGO.h" />
     <ClInclude Include="Shared\Structures\EffectBlock.h" />
     <ClInclude Include="Shared\Types\Attribute.h" />
+    <ClInclude Include="Shared\Types\CardLimit.h" />
     <ClInclude Include="Shared\Types\CardSubType.h" />
     <ClInclude Include="Shared\Types\CardTag.h" />
     <ClInclude Include="Shared\Types\CardType.h" />

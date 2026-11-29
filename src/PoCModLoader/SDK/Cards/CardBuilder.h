@@ -2,7 +2,10 @@
 
 #include <cstdint>
 #include "CardDefinition.h"
+#include "SummonDefinition.h"
 #include "../Effects/EffectCallbacks.h"
+#include "../../Shared/Types/Types.h"
+#include "../Game/Duel.h"
 
 namespace YGO
 {
@@ -13,6 +16,23 @@ namespace YGO
 
 		CardBuilder& Effect(EffectCallbacks effect);
 		CardBuilder& AddTag(CardTag tag);
+		CardBuilder& Tuner();
+		CardBuilder& Synchro();
+		CardBuilder& Spirit();
+		CardBuilder& Flip();
+		CardBuilder& NormalSummonTrigger();
+		CardBuilder& SpecialSummonTrigger();
+		CardBuilder& Activatable();
+		CardBuilder& ActivatableGrave();
+		CardBuilder& ActivatableSt();
+		CardBuilder& ActivatableHand();
+		CardBuilder& SpellSpeed(uint8_t speed);
+		CardBuilder& LimitStatus(CardLimit limit);
+		CardBuilder& UnRevivable();
+		CardBuilder& UnTargetable(bool(*condition)(Zone zone) = nullptr);
+		CardBuilder& UnAffectedBySpells(bool(*condition)(Zone zone) = nullptr);
+		CardBuilder& FusionMaterials(std::vector<uint16_t> materials);
+		CardBuilder& SummonDetails(SummonDefinition definition);
 
 		bool Build();
 

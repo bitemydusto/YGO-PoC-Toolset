@@ -4,11 +4,14 @@
 #include <vector>
 #include "../../Shared/Types/Types.h"
 #include "../Effects/EffectCallbacks.h"
+#include "../Game/Duel.h"
 
 namespace YGO
 {
 	using CardTag = Shared::Types::CardTag;
-
+	using CardLimit = Shared::Types::CardLimit;
+	using SpellSpeed = Shared::Types::SpellSpeed;
+	
 	struct CardDefinition
 	{
 		uint16_t cardID;
@@ -24,7 +27,7 @@ namespace YGO
 		bool isActivatableGrave = false;
 		bool isActivatableSt = false;
 		bool isActivatableHand = false;
-		uint8_t spellSpeed = 1;
+		SpellSpeed spellSpeed = SpellSpeed::Normal;
 		CardLimit limitStatus = CardLimit::Unlimited;
 		void* summonProcedure = nullptr;
 		bool isUnrevivable = false;

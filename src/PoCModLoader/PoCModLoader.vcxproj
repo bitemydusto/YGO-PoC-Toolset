@@ -214,6 +214,7 @@
     <ClInclude Include="Shared\Types\Location.h" />
     <ClInclude Include="Shared\Types\Position.h" />
     <ClInclude Include="Shared\Types\ResponseWindow.h" />
+    <ClInclude Include="Shared\Types\SpellSpeed.h" />
     <ClInclude Include="Shared\Types\Types.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

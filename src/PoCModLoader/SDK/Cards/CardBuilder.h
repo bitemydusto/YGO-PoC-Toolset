@@ -5,7 +5,6 @@
 #include "SummonDefinition.h"
 #include "../Effects/EffectCallbacks.h"
 #include "../../Shared/Types/Types.h"
-#include "../Game/Duel.h"
 
 namespace YGO
 {
@@ -26,17 +25,18 @@ namespace YGO
 		CardBuilder& ActivatableGrave();
 		CardBuilder& ActivatableSt();
 		CardBuilder& ActivatableHand();
-		CardBuilder& SpellSpeed(uint8_t speed);
+		CardBuilder& SpellSpeed(SpellSpeed speed);
 		CardBuilder& LimitStatus(CardLimit limit);
 		CardBuilder& UnRevivable();
-		CardBuilder& UnTargetable(bool(*condition)(Zone zone) = nullptr);
-		CardBuilder& UnAffectedBySpells(bool(*condition)(Zone zone) = nullptr);
-		CardBuilder& FusionMaterials(std::vector<uint16_t> materials);
+		CardBuilder& UnTargetable(bool(*condition)(Zone zone) = [](Zone zone) { return true; });
+		CardBuilder& UnAffectedBySpells(bool(*condition)(Zone zone) = [](Zone zone) { return true; });
+		CardBuilder& FusionMaterials(const std::initializer_list<uint16_t>& materials);
 		CardBuilder& SummonDetails(SummonDefinition definition);
 
 		bool Build();
 
 	private:
 		CardDefinition definition;
+		bool hasErrors = false;
 	};
 }

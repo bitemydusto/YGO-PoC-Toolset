@@ -66,7 +66,7 @@ namespace YGO
 		definition.isActivatableHand = true;
 		return *this;
 	}
-	CardBuilder& CardBuilder::SpellSpeed(uint8_t speed)
+	CardBuilder& CardBuilder::SpellSpeed(Shared::Types::SpellSpeed speed)
 	{
 		definition.spellSpeed = speed;
 		return *this;
@@ -74,11 +74,6 @@ namespace YGO
 	CardBuilder& CardBuilder::LimitStatus(CardLimit limit)
 	{
 		definition.limitStatus = limit;
-		return *this;
-	}
-	CardBuilder& CardBuilder::SummonProcedure(void* x)
-	{
-		definition.summonProcedure = x;
 		return *this;
 	}
 	CardBuilder& CardBuilder::UnRevivable()
@@ -96,14 +91,24 @@ namespace YGO
 		definition.unaffectedBySpellsCondition = condition;
 		return *this;
 	}
-	CardBuilder& CardBuilder::FusionMaterials(std::vector<uint16_t> materials)
+	CardBuilder& CardBuilder::FusionMaterials(const std::initializer_list<uint16_t>& materials)
 	{
+		if (materials.size() < 2 || materials.size() > 3)
+		{
+			// Log an error message here, as fusion materials must be 2 or 3 cards
+			hasErrors = true;
+			return *this;
+		}
 		definition.fusionMaterials = materials;
 		return *this;
 	}
 
 	bool CardBuilder::Build()
 	{
+		if (hasErrors)
+		{
+			return false;
+		}
 		return false; // Not implemented yet
 	}
 }

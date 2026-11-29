@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace YGO
+namespace Shared::Types
 {
 	enum class CardLimit : uint8_t
 	{

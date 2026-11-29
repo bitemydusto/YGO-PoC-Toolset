@@ -9,3 +9,4 @@
 #include "DialogMode.h"
 #include "Position.h"
 #include "CardLimit.h"
+#include "SpellSpeed.h"

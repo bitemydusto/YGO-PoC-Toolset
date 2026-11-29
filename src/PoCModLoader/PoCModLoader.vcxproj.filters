@@ -248,5 +248,8 @@
     <ClInclude Include="SDK\Cards\SummonDefinition.h">
       <Filter>SDK\Cards</Filter>
     </ClInclude>
+    <ClInclude Include="Shared\Types\SpellSpeed.h">
+      <Filter>Shared\Types</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

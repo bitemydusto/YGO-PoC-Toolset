@@ -6,7 +6,7 @@
 #include "../Effects/EffectCallbacks.h"
 #include "../Game/Duel.h"
 
-#include <initializer_list>
+#include <vector>
 
 namespace YGO
 {
@@ -35,6 +35,6 @@ namespace YGO
 		bool isUnrevivable = false;
 		bool(*untargetableCondition)(Zone zone) = nullptr;
 		bool(*unaffectedBySpellsCondition)(Zone zone) = nullptr;
-		std::initializer_list<uint16_t> fusionMaterials;
+		std::vector<uint16_t> fusionMaterials;
 	};
 }

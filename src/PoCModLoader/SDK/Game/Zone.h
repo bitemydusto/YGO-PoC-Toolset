@@ -14,6 +14,7 @@ namespace YGO
 	public:
 		Zone(uint8_t side, uint8_t index);
 
+		bool isEmpty();
 		Card card();
 		bool faceUp();
 		Position position();

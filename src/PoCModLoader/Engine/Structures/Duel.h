@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Player.h"
+#include "../Addresses/Data/GameState.h"
 
 namespace Engine::Structures
 {

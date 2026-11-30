@@ -68,11 +68,30 @@ namespace YGO
 	}
 	CardBuilder& CardBuilder::SpellSpeed(Shared::Types::SpellSpeed speed)
 	{
+		if (speed != Shared::Types::SpellSpeed::Normal &&
+			speed != Shared::Types::SpellSpeed::Quick &&
+			speed != Shared::Types::SpellSpeed::Counter)
+		{
+			// Log an error message here, as the spell speed is invalid
+			hasErrors = true;
+			return *this;
+		}
+
 		definition.spellSpeed = speed;
 		return *this;
 	}
 	CardBuilder& CardBuilder::LimitStatus(CardLimit limit)
 	{
+		if (limit != CardLimit::Forbidden && 
+			limit != CardLimit::Limited && 
+			limit != CardLimit::SemiLimited && 
+			limit != CardLimit::Unlimited)
+		{
+			// Log an error message here, as the limit status is invalid
+			hasErrors = true;
+			return *this;
+		}
+
 		definition.limitStatus = limit;
 		return *this;
 	}
@@ -81,12 +100,12 @@ namespace YGO
 		definition.isUnrevivable = true;
 		return *this;
 	}
-	CardBuilder& CardBuilder::UnTargetable(bool(*condition)(Zone zone) = nullptr)
+	CardBuilder& CardBuilder::UnTargetable(bool(*condition)(Zone zone))
 	{
 		definition.untargetableCondition = condition;
 		return *this;
 	}
-	CardBuilder& CardBuilder::UnAffectedBySpells(bool(*condition)(Zone zone) = nullptr)
+	CardBuilder& CardBuilder::UnAffectedBySpells(bool(*condition)(Zone zone))
 	{
 		definition.unaffectedBySpellsCondition = condition;
 		return *this;

@@ -6,6 +6,7 @@
     <RootNamespace>Unpacker</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <BaseOutputPath>$(SolutionDir)$(Configuration)\</BaseOutputPath>
   </PropertyGroup>
 
 </Project>

@@ -6,6 +6,8 @@
 #include "../Effects/EffectCallbacks.h"
 #include "../Game/Duel.h"
 
+#include <initializer_list>
+
 namespace YGO
 {
 	using CardTag = Shared::Types::CardTag;
@@ -33,6 +35,6 @@ namespace YGO
 		bool isUnrevivable = false;
 		bool(*untargetableCondition)(Zone zone) = nullptr;
 		bool(*unaffectedBySpellsCondition)(Zone zone) = nullptr;
-		std::vector<uint16_t> fusionMaterials;
+		std::initializer_list<uint16_t> fusionMaterials;
 	};
 }

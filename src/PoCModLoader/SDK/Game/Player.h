@@ -28,6 +28,16 @@ namespace YGO
 		Card grave(uint8_t index);
 		Card extra(uint8_t index);
 		Card banish(uint8_t index);
+
+		void Draw(uint8_t count = 1);
+		void DealDamage(uint16_t amount);
+		void GainLP(uint16_t amount);
+		void PayLP(uint16_t amount);
+		void Mill(uint8_t count = 1, bool banish = false);
+		void Discard(uint8_t handIndex, bool banish = false);
+		void DiscardRandom(uint8_t count = 1, bool banish = false);
+		void ForceDiscard(uint8_t count = 1, bool banish = false);
+		void MoveCardFromHandToDeck(uint8_t handIndex, bool top);
 	private:
 		uint8_t playerIndex;
 	};

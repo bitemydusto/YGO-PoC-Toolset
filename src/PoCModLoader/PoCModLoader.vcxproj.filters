@@ -61,6 +61,9 @@
     <Filter Include="Runtime\Operations">
       <UniqueIdentifier>{e8d672f8-fda1-49fe-b5de-33bf412d0f62}</UniqueIdentifier>
     </Filter>
+    <Filter Include="SDK\Event">
+      <UniqueIdentifier>{c139d739-e3e5-4978-9dba-8dfd2baef6ff}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DllMain.cpp">
@@ -95,9 +98,6 @@
     </ClCompile>
     <ClCompile Include="SDK\Cards\CardBuilder.cpp">
       <Filter>SDK\Cards</Filter>
-    </ClCompile>
-    <ClCompile Include="Runtime\Game\Actions.cpp">
-      <Filter>Runtime\Game</Filter>
     </ClCompile>
     <ClCompile Include="Runtime\Game\Duel.cpp">
       <Filter>Runtime\Game</Filter>
@@ -212,9 +212,6 @@
     <ClInclude Include="SDK\Cards\CardBuilder.h">
       <Filter>SDK\Cards</Filter>
     </ClInclude>
-    <ClInclude Include="SDK\Game\Actions.h">
-      <Filter>SDK\Game</Filter>
-    </ClInclude>
     <ClInclude Include="SDK\Game\Card.h">
       <Filter>SDK\Game</Filter>
     </ClInclude>
@@ -249,6 +246,12 @@
       <Filter>SDK\Cards</Filter>
     </ClInclude>
     <ClInclude Include="Shared\Types\SpellSpeed.h">
+      <Filter>Shared\Types</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Event\Events.h">
+      <Filter>SDK\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Types\Phase.h">
       <Filter>Shared\Types</Filter>
     </ClInclude>
   </ItemGroup>

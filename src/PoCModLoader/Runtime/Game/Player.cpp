@@ -1,6 +1,8 @@
 #include "../../SDK/Game/Player.h"
 #include "../../Engine/Structures/Duel.h"
 #include "../../Engine/Addresses/Data/GameState.h"
+#include "../../Engine/Addresses/Functions/Action.h"
+#include "../../Engine/Functions/Action.h"
 
 namespace YGO
 {
@@ -81,5 +83,26 @@ namespace YGO
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
 		return Card(duel->players[playerIndex].banish[index].fullValue);
+	}
+
+	void Player::Draw(uint8_t count)
+	{
+		Engine::Functions::Action::Draw(this->playerIndex, count);
+	}
+	void Player::DealDamage(uint16_t amount)
+	{
+		Engine::Functions::Action::DealEffectDamage(this->playerIndex, amount);
+	}
+	void Player::GainLP(uint16_t amount)
+	{
+		Engine::Functions::Action::GainLP(this->playerIndex, amount);
+	}
+	void Player::PayLP(uint16_t amount)
+	{
+		Engine::Functions::Action::PayLP(this->playerIndex, amount);
+	}
+	void Player::Mill(uint8_t count, bool banish)
+	{
+		Engine::Functions::Action::Mill(this->playerIndex, count, banish);
 	}
 }

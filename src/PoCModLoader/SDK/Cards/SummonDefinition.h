@@ -17,8 +17,8 @@ namespace YGO
 		SummonRestriction summonRestriction = SummonRestriction::None;
 		bool hasExtraSummon = false;
 
-		bool(*normalSummonCondition)(uint32_t playerIdx) = nullptr;
-		bool (*specialSummonCondition)(uint32_t playerIdx) = nullptr;
+		bool(*normalSummonCondition)(uint8_t side) = nullptr;
+		bool (*specialSummonCondition)(uint8_t side) = nullptr;
 
 		uint32_t(*summonState)() = nullptr;
 	};

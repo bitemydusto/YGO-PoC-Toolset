@@ -3,13 +3,18 @@
 #include <cstdint>
 #include "Card.h"
 #include "Zone.h"
+#include "../../Shared/Types/Types.h"
 
 namespace YGO
 {
 	class Player
 	{
+		using Location = Shared::Types::Location;
+
 	public:
 		Player(uint8_t index);
+
+		Player opponent();
 
 		uint16_t LP();
 		uint8_t cardsInHand();
@@ -38,6 +43,8 @@ namespace YGO
 		void DiscardRandom(uint8_t count = 1, bool banish = false);
 		void ForceDiscard(uint8_t count = 1, bool banish = false);
 		void MoveCardFromHandToDeck(uint8_t handIndex, bool top);
+		Card GetRandomCardInHand();
+		void RevealTopCard();
 	private:
 		uint8_t playerIndex;
 	};

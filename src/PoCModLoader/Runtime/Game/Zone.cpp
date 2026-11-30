@@ -14,7 +14,7 @@ namespace YGO
 	Card Zone::card()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(duel->players[this->side].cardZones[this->index].card.fullValue);
+		return Card(&duel->players[this->side].cardZones[this->index].card.fullValue);
 	}
 	bool Zone::faceUp()
 	{

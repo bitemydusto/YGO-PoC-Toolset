@@ -35,6 +35,7 @@ namespace Engine::Addresses::Functions::Action
 	inline constexpr uintptr_t FLASH_CARD_PORTRAIT = 0x005782e0;
 	inline constexpr uintptr_t MILL_CARDS = 0x00578b00;
 	inline constexpr uintptr_t DISCARD_RANDOM_CARD = 0x005bcec0;
+	inline constexpr uintptr_t GET_RANDOM_NUMBER = 0x005bde20;
 	inline constexpr uintptr_t GAIN_LP = 0x00578740;
 	inline constexpr uintptr_t SELECT_CARD_IN_OPP_HAND = 0x005bcf30;
 	inline constexpr uintptr_t MARK_CARD_FOR_FUSION = 0x00486bf0;

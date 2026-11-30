@@ -49,6 +49,7 @@ namespace Engine::Functions::Action
 	void FlashCardPortrait(uint32_t side, uint32_t cardIntID, uint32_t zone);
 	void MillCards(uint32_t playerIdx, uint32_t amount, int fxFlag);
 	void DiscardRandomCard(uint32_t playerIdx, uint32_t param2, uint32_t amount);
+	int GetRandomNumber(int max);
 	void GainLP(uint32_t playerIdx, uint32_t amount);
 	void SelectCardInOppHand(uint32_t activatingPlayerIdx);
 	void MarkCardForFusion(uint32_t playerIdx, Shared::Types::Location location, uint32_t selectedColumn);

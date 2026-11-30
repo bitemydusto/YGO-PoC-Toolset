@@ -127,6 +127,10 @@ namespace Engine::Functions::Action
 	{
 		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t, uint32_t)>(Addresses::Functions::Action::DISCARD_RANDOM_CARD)(playerIdx, param2, amount);
 	}
+	int GetRandomNumber(int max)
+	{
+		return reinterpret_cast<int(__cdecl*)(int)>(Addresses::Functions::Action::GET_RANDOM_NUMBER)(max);
+	}
 	void GainLP(uint32_t playerIdx, uint32_t amount)
 	{
 		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t)>(Addresses::Functions::Action::GAIN_LP)(playerIdx, amount);

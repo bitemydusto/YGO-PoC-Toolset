@@ -1,17 +1,27 @@
 #include "../../SDK/Game/Card.h"
 #include "../../Engine/Functions/CardProperty.h"
+#include  "../../Engine/Functions/Action.h"
 #include "../../Shared/Types/Types.h"
 
 namespace YGO
 {
-	Card::Card(uint32_t cardDWORD)
+	Card::Card(uint32_t* cardDWORD)
 	{
-		this->intId = cardDWORD & 0xfff;
+		this->cardDWORD = cardDWORD;
+		this->intId = *cardDWORD & 0xfff;
 	}
 
 	uint16_t Card::id()
 	{
 		return Engine::Functions::CardProperty::GetCardId(this->intId);
+	}
+	uint8_t Card::owner()
+	{
+		return (*(this->cardDWORD) >> 12) & 1;
+	}
+	uint32_t Card::instance()
+	{
+		return (uint32_t)((*(this->cardDWORD) >> 24) & 0x7F) * 2 + ((*(this->cardDWORD) >> 12) & 1);
 	}
 	const char* Card::name()
 	{
@@ -44,5 +54,23 @@ namespace YGO
 	uint32_t Card::defaultDEF()
 	{
 		return Engine::Functions::CardProperty::GetCardDef(this->intId);
+	}
+	void Card::Move(Location src, Location dest)
+	{
+		uint32_t srcPack = ((uint32_t)this->instance() << 8) | ((uint8_t)src << 1) | (this->owner());
+		uint32_t destPack = ((uint8_t)dest << 1) | this->owner();
+
+		Engine::Functions::Action::QueueCommand(0x8E, srcPack, destPack, 0);
+	}
+	void Card::MoveToDeck(uint8_t side, bool top)
+	{
+		uint8_t x = (uint8_t)(*(this->cardDWORD) >> 0xc);
+
+		Engine::Functions::Action::QueueCommand(
+			0x8e,
+			((((uint16_t)(char)(*(this->cardDWORD) >> 0x18) * 2 + (x & 1)) << 8) | side) & 0xff01 | 0x16,
+			((((uint16_t)(top == 0)) << 8) | (uint8_t)x) & 0xff01 | 0x1a,
+			0
+		);
 	}
 }

@@ -10,6 +10,10 @@ namespace YGO
 	{
 		playerIndex = index;
 	}
+	Player Player::opponent()
+	{
+		return Player(playerIndex ^ 1);
+	}
 	uint16_t Player::LP()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
@@ -62,27 +66,27 @@ namespace YGO
 	Card Player::hand(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(duel->players[playerIndex].hand[index].fullValue);
+		return Card(&duel->players[playerIndex].hand[index].fullValue);
 	}
 	Card Player::deck(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(duel->players[playerIndex].deck[index].fullValue);
+		return Card(&duel->players[playerIndex].deck[index].fullValue);
 	}
 	Card Player::grave(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(duel->players[playerIndex].grave[index].fullValue);
+		return Card(&duel->players[playerIndex].grave[index].fullValue);
 	}
 	Card Player::extra(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(duel->players[playerIndex].extra[index].fullValue);
+		return Card(&duel->players[playerIndex].extra[index].fullValue);
 	}
 	Card Player::banish(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(duel->players[playerIndex].banish[index].fullValue);
+		return Card(&duel->players[playerIndex].banish[index].fullValue);
 	}
 
 	void Player::Draw(uint8_t count)
@@ -103,6 +107,39 @@ namespace YGO
 	}
 	void Player::Mill(uint8_t count, bool banish)
 	{
-		Engine::Functions::Action::Mill(this->playerIndex, count, banish);
+		if (banish) RevealTopCard();
+		deck(0).Move(Location::DECK, banish ? Location::BANISHED : Location::GRAVE);
+	}
+	void Player::Discard(uint8_t handIndex, bool banish)
+	{
+		hand(handIndex).Move(Location::HAND, banish ? Location::BANISHED : Location::GRAVE);
+	}
+	void Player::DiscardRandom(uint8_t count, bool banish)
+	{
+		GetRandomCardInHand().Move(Location::HAND, banish ? Location::BANISHED : Location::GRAVE);
+	}
+	void Player::ForceDiscard(uint8_t count, bool banish)
+	{
+
+	}
+	void Player::MoveCardFromHandToDeck(uint8_t handIndex, bool top)
+	{
+		hand(handIndex).MoveToDeck(this->playerIndex, top);
+	}
+	Card Player::GetRandomCardInHand()
+	{
+		uint8_t handIndex = Engine::Functions::Action::GetRandomNumber(this->cardsInHand());
+
+		uint32_t flag = (this->playerIndex != 0) ? 0x8000 : 0;
+		Engine::Functions::Action::QueueCommand(flag | 0x21, 0, 0, 0);
+		Engine::Functions::Action::QueueCommand(flag | 8, this->playerIndex, (uint32_t)(handIndex) << 8 | 0xb, 0);
+
+		return this->hand(handIndex);
+	}
+	void  Player::RevealTopCard()
+	{
+		uint16_t cardID = this->deck(0).id();
+		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0x20, cardID, 0x0D, 0);
+		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0xf1, 0x1E, 0, 0);
 	}
 }

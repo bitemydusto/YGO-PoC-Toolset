@@ -13,9 +13,11 @@ namespace YGO
 		using CardTag = Shared::Types::CardTag;
 
 	public:
-		Card(uint32_t cardDWORD);
+		Card(uint32_t* cardDWORD);
 
 		uint16_t id();
+		uint8_t owner();
+		uint32_t instance();
 		const char* name();
 		const char* description();
 		uint8_t level();
@@ -27,7 +29,12 @@ namespace YGO
 		uint32_t defaultDEF();
 
 		std::vector<CardTag> tags();
+
+		void Move(Location src, Location dest);
+		void MoveToDeck(uint8_t side, bool top);
 	private:
-		uint32_t intId;
+		uint32_t* cardDWORD;
+
+		uint16_t intId;
 	};
 }

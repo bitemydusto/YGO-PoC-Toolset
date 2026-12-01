@@ -31,4 +31,8 @@ namespace Engine::Functions::GameState
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(uint8_t)>(Addresses::Functions::GameState::CAN_PLAYER_SUMMON)(playerIdx);
 	}
+	uint32_t CanBeRevived(unsigned int* cardDWORD)
+	{
+		return reinterpret_cast<uint32_t(__cdecl*)(unsigned int*)>(Addresses::Functions::GameState::CAN_BE_REVIVED)(cardDWORD);
+	}
 }

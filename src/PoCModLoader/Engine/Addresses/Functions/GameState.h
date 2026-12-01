@@ -11,4 +11,5 @@ namespace Engine::Addresses::Functions::GameState
 	inline constexpr uintptr_t NUM_OF_EMPTY_VALID_SUMMON_ZONES = 0x0056a000;
 	inline constexpr uintptr_t NUM_OF_TRIBUTABLE_MONSTERS = 0x0056a200;
 	inline constexpr uintptr_t CAN_PLAYER_SUMMON = 0x00570a90;
+	inline constexpr uintptr_t CAN_BE_REVIVED = 0x00568bd0;
 }

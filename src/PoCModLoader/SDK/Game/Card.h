@@ -36,6 +36,8 @@ namespace YGO
 		void Move(Location destination);
 		// Moves the card from anywhere to either the top or bottom of the deck.
 		void MoveToDeck(bool top);
+
+		bool CanBeRevived();
 	private:
 		uint32_t* cardDWORD;
 		uint8_t side;

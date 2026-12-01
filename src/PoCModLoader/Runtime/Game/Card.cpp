@@ -3,6 +3,7 @@
 #include "../../SDK/Game/Card.h"
 #include "../../Engine/Functions/CardProperty.h"
 #include  "../../Engine/Functions/Action.h"
+#include "../../Engine/Functions/GameState.h"
 #include "../../Shared/Types/Types.h"
 
 namespace YGO
@@ -87,5 +88,12 @@ namespace YGO
 			((((uint16_t)(top == 0)) << 8) | (uint8_t)x) & 0xff01 | 0x1a,
 			0
 		);
+	}
+
+
+	bool Card::CanBeRevived()
+	{
+		if (this->location != Location::GRAVE) return false;
+		return Engine::Functions::GameState::CanBeRevived(this->cardDWORD) != 0;
 	}
 }

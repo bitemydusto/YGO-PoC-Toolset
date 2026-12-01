@@ -47,7 +47,7 @@ namespace Engine::Functions::Action
 	{
 		reinterpret_cast<void(__cdecl*)(uint8_t, uint8_t)>(Addresses::Functions::Action::DRAW)(playerIdx, count);
 	}
-	// sideZonePack = (side << 8) | zone
+	// sideZonePack = (zone << 8) | side
 	// effectPack = (param << 8) | (duration << 4) | (type & 0xf)
 	void AddEffectEntityToZone(uint32_t sideZonePack, uint32_t effectIntID, uint16_t effectPack)
 	{

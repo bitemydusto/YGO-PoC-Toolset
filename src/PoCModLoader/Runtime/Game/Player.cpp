@@ -122,8 +122,11 @@ namespace YGO
 	}
 	void Player::Mill(uint8_t count, bool banish)
 	{
-		if (banish) RevealTopCard();
-		deck(0).Move(banish ? Location::BANISHED : Location::GRAVE);
+		for (uint8_t i = 0; i < count; i++)
+		{
+			if (banish) RevealTopCard();
+			deck(0).Move(banish ? Location::BANISHED : Location::GRAVE);
+		}
 	}
 	void Player::Discard(uint8_t handIndex, bool banish)
 	{
@@ -131,11 +134,14 @@ namespace YGO
 	}
 	void Player::DiscardRandom(uint8_t count, bool banish)
 	{
-		GetRandomCardInHand().Move(banish ? Location::BANISHED : Location::GRAVE);
+		for (uint8_t i = 0; i < count; i++)
+		{
+			GetRandomCardInHand().Move(banish ? Location::BANISHED : Location::GRAVE);
+		}
 	}
-	void Player::ForceDiscard(uint8_t count, bool banish)
+	void Player::ForceDiscard(uint8_t count, bool byEffect)
 	{
-
+		Engine::Functions::Action::SelectCardsToDiscard(this->playerIndex, count, 0, byEffect ? 1 : 0);
 	}
 	void Player::MoveCardFromHandToDeck(uint8_t handIndex, bool top)
 	{
@@ -177,6 +183,8 @@ namespace YGO
 		{
 			dwordList.push_back(*card.dword());
 		}
+		if (selectionCount > cardList.size()) selectionCount = cardList.size();
+
 		uint8_t flags;
 		switch (location)
 		{
@@ -209,7 +217,8 @@ namespace YGO
 
 	bool Player::CanSummon()
 	{
-		return Engine::Functions::GameState::CanPlayerSummon(this->playerIndex) != 0;
+		return Engine::Functions::GameState::CanPlayerSummon(this->playerIndex) != 0 &&
+			   Engine::Functions::GameState::NumberOfEmptyValidSummonZones(this->playerIndex) != 0;
 	}
 	uint32_t Player::IsCardFaceUpOnField(uint16_t cardID)
 	{

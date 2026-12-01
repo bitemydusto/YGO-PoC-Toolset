@@ -42,7 +42,7 @@ namespace Engine::Functions::Action
 	void AddTargetedCardToHand(uint8_t* block, uint32_t playerIdx, uint32_t* param3);
 	void QueueEffect(uint32_t pack, uint32_t instance, uint32_t extra);
 	void ChainEffect(uint32_t pack, uint32_t instance, uint32_t* source, uint32_t extra);
-	void SelectCardsToDiscard(uint32_t playerIdx, uint32_t amount, int param3, int param4);
+	void SelectCardsToDiscard(uint32_t playerIdx, uint32_t amount, int monsterOnly, int byEffect);
 	void ChangeMonsterPosition(uint8_t* block, uint32_t playerIdx, uint32_t zoneIdx, uint32_t set, uint32_t param5);
 	uint32_t ToggleMonsterPosition(uint32_t playerIdx, uint32_t zoneIdx, uint32_t toggleSet, uint32_t param4, uint32_t param5);
 	void ToggleFaceUp(uint32_t playerIdx, uint32_t zoneIdx, int allowFlipTrigger, uint32_t effectIntID);

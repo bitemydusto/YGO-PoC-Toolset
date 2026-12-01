@@ -1,8 +1,11 @@
 #include "../../SDK/Game/Player.h"
+#include "../../SDK/Game/Duel.h"
 #include "../../Engine/Structures/Duel.h"
 #include "../../Engine/Addresses/Data/GameState.h"
 #include "../../Engine/Addresses/Functions/Action.h"
 #include "../../Engine/Functions/Action.h"
+#include "../../Engine/Functions/GameState.h"
+#include "../Operations/Actions.h"
 
 namespace YGO
 {
@@ -12,7 +15,19 @@ namespace YGO
 	}
 	Player Player::opponent()
 	{
-		return Player(playerIndex ^ 1);
+		return Duel::getPlayer(this->playerIndex ^ 1);
+	}
+	bool Player::isAI()
+	{
+		return ((*(uint8_t*)Engine::Addresses::Data::GameState::SIDE_INFO >> 1) >> (this->playerIndex) & 1) != 0;
+	}
+	bool Player::isLocal()
+	{
+		return (*(uint8_t*)Engine::Addresses::Data::GameState::SIDE_INFO & 1) == this->playerIndex;
+	}
+	bool Player::isTurnPlayer()
+	{
+		return Duel::turnPlayer().playerIndex == this->playerIndex;
 	}
 	uint16_t Player::LP()
 	{
@@ -66,27 +81,27 @@ namespace YGO
 	Card Player::hand(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(&duel->players[playerIndex].hand[index].fullValue);
+		return Card(&duel->players[playerIndex].hand[index].fullValue, this->playerIndex, Location::HAND);
 	}
 	Card Player::deck(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(&duel->players[playerIndex].deck[index].fullValue);
+		return Card(&duel->players[playerIndex].deck[index].fullValue, this->playerIndex, Location::DECK);
 	}
 	Card Player::grave(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(&duel->players[playerIndex].grave[index].fullValue);
+		return Card(&duel->players[playerIndex].grave[index].fullValue, this->playerIndex, Location::GRAVE);
 	}
 	Card Player::extra(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(&duel->players[playerIndex].extra[index].fullValue);
+		return Card(&duel->players[playerIndex].extra[index].fullValue, this->playerIndex, Location::EXTRA);
 	}
 	Card Player::banish(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(&duel->players[playerIndex].banish[index].fullValue);
+		return Card(&duel->players[playerIndex].banish[index].fullValue, this->playerIndex, Location::BANISHED);
 	}
 
 	void Player::Draw(uint8_t count)
@@ -108,15 +123,15 @@ namespace YGO
 	void Player::Mill(uint8_t count, bool banish)
 	{
 		if (banish) RevealTopCard();
-		deck(0).Move(Location::DECK, banish ? Location::BANISHED : Location::GRAVE);
+		deck(0).Move(banish ? Location::BANISHED : Location::GRAVE);
 	}
 	void Player::Discard(uint8_t handIndex, bool banish)
 	{
-		hand(handIndex).Move(Location::HAND, banish ? Location::BANISHED : Location::GRAVE);
+		hand(handIndex).Move(banish ? Location::BANISHED : Location::GRAVE);
 	}
 	void Player::DiscardRandom(uint8_t count, bool banish)
 	{
-		GetRandomCardInHand().Move(Location::HAND, banish ? Location::BANISHED : Location::GRAVE);
+		GetRandomCardInHand().Move(banish ? Location::BANISHED : Location::GRAVE);
 	}
 	void Player::ForceDiscard(uint8_t count, bool banish)
 	{
@@ -124,7 +139,7 @@ namespace YGO
 	}
 	void Player::MoveCardFromHandToDeck(uint8_t handIndex, bool top)
 	{
-		hand(handIndex).MoveToDeck(this->playerIndex, top);
+		hand(handIndex).MoveToDeck(top);
 	}
 	Card Player::GetRandomCardInHand()
 	{
@@ -141,5 +156,63 @@ namespace YGO
 		uint16_t cardID = this->deck(0).id();
 		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0x20, cardID, 0x0D, 0);
 		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0xf1, 0x1E, 0, 0);
+	}
+	uint8_t Player::RollDice()
+	{
+		int roll = Engine::Functions::Action::GetRandomNumber(6) + 1;
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, (this->playerIndex >> 1) & 0x1F, 0);
+
+		return roll;
+	}
+	void Player::RollRiggedDice(uint8_t roll)
+	{
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, (this->playerIndex >> 1) & 0x1F, 0);
+	}
+	void Player::OpenSelectionMenu(uint8_t selectionCount, Location location, void(*filter)(std::vector<Card>& list))
+	{
+		std::vector<Card> cardList;
+		filter(cardList);
+		std::vector<uint32_t> dwordList;
+		for (auto& card : cardList)
+		{
+			dwordList.push_back(*card.dword());
+		}
+		uint8_t flags;
+		switch (location)
+		{
+			case Location::EXTRA:
+				flags = 0x8;
+				break;
+			case Location::DECK:
+				flags = 0x2;
+				break;
+			case Location::GRAVE:
+				flags = 0x4;
+				break;
+			case Location::BANISHED:
+				flags = 0x10;
+				break;
+			default:
+				flags = 0;
+				break;
+		}
+		// Uses the reusable population function registered for card id 1
+		//reusable_population_function = [dwordList, flags]() { Runtime::Operations::Actions::ChangeSelectionList(dwordList, flags); };
+
+		// Uses card id 1 as a reusable placeholder for the selection list, since it is not used in the selection process
+		Engine::Functions::Action::InitiateSelectionList(this->playerIndex, selectionCount == 1 ? 6 : selectionCount + 6, 1, (uint8_t)location);
+	}
+	void Player::ShuffleDeck()
+	{
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0x60, 0, 0, 0);
+	}
+
+	bool Player::CanSummon()
+	{
+		return Engine::Functions::GameState::CanPlayerSummon(this->playerIndex) != 0;
+	}
+	uint32_t Player::IsCardFaceUpOnField(uint16_t cardID)
+	{
+		return Engine::Functions::GameState::IsCardFaceUpOnField(cardID);
 	}
 }

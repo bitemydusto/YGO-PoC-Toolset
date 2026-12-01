@@ -13,8 +13,10 @@ namespace YGO
 		using CardTag = Shared::Types::CardTag;
 
 	public:
-		Card(uint32_t* cardDWORD);
+		Card(uint32_t* cardDWORD, uint8_t side, Location location);
 
+		uint32_t* dword();
+		uint16_t intId();
 		uint16_t id();
 		uint8_t owner();
 		uint32_t instance();
@@ -30,11 +32,13 @@ namespace YGO
 
 		std::vector<CardTag> tags();
 
-		void Move(Location src, Location dest);
-		void MoveToDeck(uint8_t side, bool top);
+		// Moves the card, that isn't on the field, to the specified location.
+		void Move(Location dest);
+		// Moves the card from anywhere to either the top or bottom of the deck.
+		void MoveToDeck(bool top);
 	private:
 		uint32_t* cardDWORD;
-
-		uint16_t intId;
+		uint8_t side;
+		Location location;
 	};
 }

@@ -17,18 +17,7 @@ namespace YGO
 	class ZoneEffect
 	{
 	public:
-		static void addToZone(uint8_t side, uint8_t zone);
-
 		virtual ~ZoneEffect() = default;
-	private:
-		ZoneEffectType type;
-	};
-
-	class EquipEffect : public ZoneEffect
-	{
-	public:
-		EquipEffect(Card source);
-		Card equipCard();
 	};
 
 	class PermanentEffect : public ZoneEffect
@@ -36,5 +25,19 @@ namespace YGO
 	public:
 		PermanentEffect(Card* source);
 		Card* source;
+	};
+	class TemporaryEffect : public ZoneEffect
+	{
+	public:
+		TemporaryEffect(Card* source, uint8_t duration = 0);
+		Card* source;
+		uint8_t duration;
+	};
+	class CounterEffect : public ZoneEffect
+	{
+	public:
+		CounterEffect(Card* source, uint8_t count);
+		Card* source;
+		uint8_t count;
 	};
 }

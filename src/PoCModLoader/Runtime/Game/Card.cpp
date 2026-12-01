@@ -1,3 +1,5 @@
+
+
 #include "../../SDK/Game/Card.h"
 #include "../../Engine/Functions/CardProperty.h"
 #include  "../../Engine/Functions/Action.h"
@@ -5,15 +7,24 @@
 
 namespace YGO
 {
-	Card::Card(uint32_t* cardDWORD)
+	Card::Card(uint32_t* cardDWORD, uint8_t side, Location location)
 	{
 		this->cardDWORD = cardDWORD;
-		this->intId = *cardDWORD & 0xfff;
+		this->side = side;
+		this->location = location;
 	}
 
+	uint32_t* Card::dword()
+	{
+		return this->cardDWORD;
+	}
+	uint16_t Card::intId()
+	{
+		return *(uint16_t*)(this->cardDWORD) & 0xFFF;
+	}
 	uint16_t Card::id()
 	{
-		return Engine::Functions::CardProperty::GetCardId(this->intId);
+		return Engine::Functions::CardProperty::GetCardId(this->intId());
 	}
 	uint8_t Card::owner()
 	{
@@ -25,50 +36,54 @@ namespace YGO
 	}
 	const char* Card::name()
 	{
-		return Engine::Functions::CardProperty::GetCardName(this->intId);
+		return Engine::Functions::CardProperty::GetCardName(this->intId());
 	}
 	const char* Card::description()
 	{
-		return Engine::Functions::CardProperty::GetCardDescription(this->intId);
+		return Engine::Functions::CardProperty::GetCardDescription(this->intId());
 	}
 	uint8_t Card::level()
 	{
-		return Engine::Functions::CardProperty::GetCardLevel(this->intId);
+		return Engine::Functions::CardProperty::GetCardLevel(this->intId());
 	}
 	Card::Attribute Card::attribute()
 	{
-		return Card::Attribute(Engine::Functions::CardProperty::GetCardAttribute(this->intId));
+		return Card::Attribute(Engine::Functions::CardProperty::GetCardAttribute(this->intId()));
 	}
 	Card::CardSubType Card::subType()
 	{
-		return Card::CardSubType(Engine::Functions::CardProperty::GetCardSubType(this->intId));
+		return Card::CardSubType(Engine::Functions::CardProperty::GetCardSubType(this->intId()));
 	}
 	Card::CardType Card::cardType()
 	{
-		return Card::CardType(Engine::Functions::CardProperty::GetCardType(this->intId));
+		return Card::CardType(Engine::Functions::CardProperty::GetCardType(this->intId()));
 	}
 	uint32_t Card::defaultATK()
 	{
-		return Engine::Functions::CardProperty::GetCardAtk(this->intId);
+		return Engine::Functions::CardProperty::GetCardAtk(this->intId());
 	}
 	uint32_t Card::defaultDEF()
 	{
-		return Engine::Functions::CardProperty::GetCardDef(this->intId);
+		return Engine::Functions::CardProperty::GetCardDef(this->intId());
 	}
-	void Card::Move(Location src, Location dest)
+	void Card::Move(Location dest)
 	{
-		uint32_t srcPack = ((uint32_t)this->instance() << 8) | ((uint8_t)src << 1) | (this->owner());
+		if (this->location == Location::MONSTERZONE || this->location == Location::SPELLTRAPZONE || this->location == Location::FIELDZONE) return;
+
+		uint32_t srcPack = ((uint32_t)this->instance() << 8) | ((uint8_t)this->location << 1) | (this->owner());
 		uint32_t destPack = ((uint8_t)dest << 1) | this->owner();
 
 		Engine::Functions::Action::QueueCommand(0x8E, srcPack, destPack, 0);
 	}
-	void Card::MoveToDeck(uint8_t side, bool top)
+	void Card::MoveToDeck(bool top)
 	{
+		if (this->location == Location::DECK) return;
+
 		uint8_t x = (uint8_t)(*(this->cardDWORD) >> 0xc);
 
 		Engine::Functions::Action::QueueCommand(
 			0x8e,
-			((((uint16_t)(char)(*(this->cardDWORD) >> 0x18) * 2 + (x & 1)) << 8) | side) & 0xff01 | 0x16,
+			((((uint16_t)(char)(*(this->cardDWORD) >> 0x18) * 2 + (x & 1)) << 8) | this->side) & 0xff01 | 0x16,
 			((((uint16_t)(top == 0)) << 8) | (uint8_t)x) & 0xff01 | 0x1a,
 			0
 		);

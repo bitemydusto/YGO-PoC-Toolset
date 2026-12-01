@@ -1,20 +1,40 @@
 #include "../../SDK/Game/Duel.h"
-#include "../../Engine/Addresses/Data/GameState.h"
 
 namespace YGO
 {
-	uint8_t Duel::turnPlayer()
+	Player Duel::turnPlayer()
 	{
 		auto turnInfo = Engine::Addresses::Data::GameState::TURN_INFO;
-		return *(uint8_t*)turnInfo & 1;
+		return getPlayer(*(uint8_t*)turnInfo & 1);
 	}
-	uint8_t Duel::currentPhase()
+	Shared::Types::Phase Duel::currentPhase()
 	{
 		auto turnInfo = Engine::Addresses::Data::GameState::TURN_INFO;
-		return *(uint8_t*)turnInfo >> 1;
+		return (Shared::Types::Phase)(*(uint8_t*)turnInfo >> 1);
 	}
 	Player Duel::getPlayer(uint8_t index)
 	{
 		return Player(index);
+	}
+	void Duel::ShowDialog(const char* dlgText, Shared::Types::DialogMode mode, uint16_t cardID)
+	{
+		using namespace Engine::Functions;
+		Action::ShowDialog(dlgText);
+		if (mode != DialogMode::OK)
+		{
+			if (mode == DialogMode::YESNO)
+			{
+				Action::ShowDialogOptions(1, 0);
+			}
+			else
+			{
+				Action::SetupSelector((uint8_t)mode, cardID);
+				Action::InitiateSelector();
+			}
+		}
+	}
+	uint32_t Duel::IsCardFaceUpOnTheField(uint16_t cardID)
+	{
+		return Engine::Functions::GameState::IsCardFaceUpOnField(cardID);
 	}
 }

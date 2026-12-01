@@ -45,7 +45,7 @@ namespace Engine::Functions::Action
 	void SelectCardsToDiscard(uint32_t playerIdx, uint32_t amount, int param3, int param4);
 	void ChangeMonsterPosition(uint8_t* block, uint32_t playerIdx, uint32_t zoneIdx, uint32_t set, uint32_t param5);
 	uint32_t ToggleMonsterPosition(uint32_t playerIdx, uint32_t zoneIdx, uint32_t toggleSet, uint32_t param4, uint32_t param5);
-	void ToggleFaceUp(uint32_t playerIdx, uint32_t zoneIdx, int param3, uint32_t effectIntID);
+	void ToggleFaceUp(uint32_t playerIdx, uint32_t zoneIdx, int allowFlipTrigger, uint32_t effectIntID);
 	void FlashCardPortrait(uint32_t side, uint32_t cardIntID, uint32_t zone);
 	void MillCards(uint32_t playerIdx, uint32_t amount, int fxFlag);
 	void DiscardRandomCard(uint32_t playerIdx, uint32_t param2, uint32_t amount);

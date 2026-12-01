@@ -25,7 +25,10 @@ namespace YGO
 
 		uint16_t effectCount();
 		std::vector<ZoneEffect> effects();
-		void addEffect(ZoneEffect* effect);
+		void AddEffect(ZoneEffect* effect);
+		void Set();
+		void Flip(bool allowFlipTrigger = true);
+		void ToggleFaceUp(bool allowFlipTrigger = true);
 	private:
 		uint8_t side;
 		uint8_t index;

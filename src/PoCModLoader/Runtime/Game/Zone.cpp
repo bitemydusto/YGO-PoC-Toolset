@@ -19,7 +19,10 @@ namespace YGO
 	Card Zone::card()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(&duel->players[this->side].cardZones[this->index].card.fullValue);
+		return Card(
+			&duel->players[this->side].cardZones[this->index].card.fullValue,
+			this->side,
+			this->index < 5 ? Shared::Types::Location::MONSTERZONE : Shared::Types::Location::SPELLTRAPZONE);
 	}
 	bool Zone::faceUp()
 	{
@@ -80,16 +83,44 @@ namespace YGO
 
 		return effects;
 	}
-	void Zone::addEffect(ZoneEffect* effect)
+	void Zone::AddEffect(ZoneEffect* effect)
 	{
-		if (auto e = dynamic_cast<EquipEffect*>(effect))
-		{
-			return;
-		}
 		if (auto e = dynamic_cast<PermanentEffect*>(effect))
 		{
 			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->source->id(), (uint8_t)ZoneEffectType::Permanent);
 			return;
 		}
+		if (auto e = dynamic_cast<TemporaryEffect*>(effect))
+		{
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->source->id(), (e->duration << 4) | (uint8_t)ZoneEffectType::Temporary);
+			return;
+		}
+		if (auto e = dynamic_cast<CounterEffect*>(effect))
+		{
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->source->id(), (e->count << 8) | (uint8_t)ZoneEffectType::WithCounter);
+			return;
+		}
+	}
+	void Zone::Set()
+	{
+		if (!this->faceUp()) return;
+		if (this->position() == Zone::Position::Attack)
+		{
+			Engine::Functions::Action::ToggleMonsterPosition(this->side, this->index, 1, 0, 0);
+		}
+		else
+		{
+			Engine::Functions::Action::ToggleFaceUp(this->side, this->index, 1, 0);
+		}
+	}
+	void Zone::Flip(bool allowFlipTrigger)
+	{
+		if (this->faceUp()) return;
+		Engine::Functions::Action::ToggleFaceUp(this->side, this->index, allowFlipTrigger ? 1 : 0, 0);
+	}
+	void Zone::ToggleFaceUp(bool allowFlipTrigger)
+	{
+		if (this->faceUp()) Set();
+		else Flip(allowFlipTrigger);
 	}
 }

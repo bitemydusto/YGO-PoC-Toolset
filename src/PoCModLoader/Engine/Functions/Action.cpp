@@ -47,6 +47,8 @@ namespace Engine::Functions::Action
 	{
 		reinterpret_cast<void(__cdecl*)(uint8_t, uint8_t)>(Addresses::Functions::Action::DRAW)(playerIdx, count);
 	}
+	// sideZonePack = (side << 8) | zone
+	// effectPack = (param << 8) | (duration << 4) | (type & 0xf)
 	void AddEffectEntityToZone(uint32_t sideZonePack, uint32_t effectIntID, uint16_t effectPack)
 	{
 		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t, uint16_t)>(Addresses::Functions::Action::ADD_EFFECT_ENTITY_TO_ZONE)(sideZonePack, effectIntID, effectPack);
@@ -111,9 +113,9 @@ namespace Engine::Functions::Action
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t)>(Addresses::Functions::Action::TOGGLE_MONSTER_POSITION)(playerIdx, zoneIdx, toggleSet, param4, param5);
 	}
-	void ToggleFaceUp(uint32_t playerIdx, uint32_t zoneIdx, int param3, uint32_t effectIntID)
+	void ToggleFaceUp(uint32_t playerIdx, uint32_t zoneIdx, int allowFlipTrigger, uint32_t effectIntID)
 	{
-		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t, int, uint32_t)>(Addresses::Functions::Action::TOGGLE_FACE_UP)(playerIdx, zoneIdx, param3, effectIntID);
+		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t, int, uint32_t)>(Addresses::Functions::Action::TOGGLE_FACE_UP)(playerIdx, zoneIdx, allowFlipTrigger, effectIntID);
 	}
 	void FlashCardPortrait(uint32_t side, uint32_t cardIntID, uint32_t zone)
 	{

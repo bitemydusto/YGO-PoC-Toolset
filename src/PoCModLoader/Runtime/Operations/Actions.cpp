@@ -7,4 +7,16 @@ namespace Runtime::Operations::Actions
 		uint16_t cardIntId = Engine::Functions::CardProperty::GetCardIntId(cardId);
 		Engine::Functions::Action::AddEffectEntityToZone((side << 8) | zone, cardIntId, effectPack);
 	}
+	void ChangeSelectionList(std::vector<uint32_t> dwordList, uint8_t flags)
+	{
+		*(uint8_t*)Engine::Addresses::Data::GameState::SELECTION_LIST_SIZE = dwordList.size();
+
+		auto selectionList = (uint32_t*)Engine::Addresses::Data::GameState::SELECTION_LIST;
+		auto selectionPickList = (uint16_t*)Engine::Addresses::Data::GameState::SELECTION_PICK_LIST;
+		for (size_t i = 0; i < dwordList.size(); i++)
+		{
+			selectionList[i] = dwordList[i];
+			selectionPickList[i] = flags;
+		}
+	}
 }

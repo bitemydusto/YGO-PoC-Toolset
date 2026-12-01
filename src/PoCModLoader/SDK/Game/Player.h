@@ -15,6 +15,11 @@ namespace YGO
 		Player(uint8_t index);
 
 		Player opponent();
+		bool isAI();
+		// Returns true if the player belongs to this client
+		bool isLocal();
+		// Returns true if it's this player's turn
+		bool isTurnPlayer();
 
 		uint16_t LP();
 		uint8_t cardsInHand();
@@ -41,10 +46,25 @@ namespace YGO
 		void Mill(uint8_t count = 1, bool banish = false);
 		void Discard(uint8_t handIndex, bool banish = false);
 		void DiscardRandom(uint8_t count = 1, bool banish = false);
+		// Make the player discard the given number of cards
 		void ForceDiscard(uint8_t count = 1, bool banish = false);
 		void MoveCardFromHandToDeck(uint8_t handIndex, bool top);
+		// Plays random hand picker animation and returns a random card from the hand
 		Card GetRandomCardInHand();
 		void RevealTopCard();
+		// Rolls a dice and returns the result (1-6)
+		uint8_t RollDice();
+		// Rolls a dice with a predetermined result (1-6)
+		void RollRiggedDice(uint8_t roll);
+		// Opens the card selection menu for the player. Add cards to the "list" vector inside the callback function to populate the selection menu.
+		// The "selectionCount" parameter specifies how many cards the player can select.
+		// The "location" parameter specifies where the cards are located, for the purpose of displaying the icons above the cards in the selection menu.
+		void OpenSelectionMenu(uint8_t selectionCount, Location location, void(*)(std::vector<Card>& list));
+		void ShuffleDeck();
+		
+		bool CanSummon();
+		// Returns the number of face-up monsters on the field with the given cardID
+		uint32_t IsCardFaceUpOnField(uint16_t cardID);
 	private:
 		uint8_t playerIndex;
 	};

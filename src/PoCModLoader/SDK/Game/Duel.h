@@ -1,14 +1,24 @@
 #pragma once
 
 #include "Player.h"
+#include "../../Shared/Types/Types.h"
+#include "../../Engine/Addresses/Data/GameState.h"
+#include "../../Engine/Functions/Action.h"
+#include "../../Engine/Functions/GameState.h"
 
 namespace YGO
 {
 	class Duel
 	{
+		using DialogMode = Shared::Types::DialogMode;
+		using Phase = Shared::Types::Phase;
+
 	public:
-		static uint8_t turnPlayer();
-		static uint8_t currentPhase();
+		static Player turnPlayer();
+		static Phase currentPhase();
 		static Player getPlayer(uint8_t index);
+
+		static void ShowDialog(const char* dlgText, DialogMode mode, uint16_t cardID = 0);
+		static uint32_t IsCardFaceUpOnTheField(uint16_t cardID);
 	};
 }

@@ -122,6 +122,7 @@ namespace YGO
 	}
 	void Player::Mill(uint8_t count, bool banish)
 	{
+		if (count > this->cardsInDeck()) count = this->cardsInDeck();
 		for (uint8_t i = 0; i < count; i++)
 		{
 			if (banish) RevealTopCard();
@@ -134,6 +135,7 @@ namespace YGO
 	}
 	void Player::DiscardRandom(uint8_t count, bool banish)
 	{
+		if (count > this->cardsInHand()) count = this->cardsInHand();
 		for (uint8_t i = 0; i < count; i++)
 		{
 			GetRandomCardInHand().Move(banish ? Location::BANISHED : Location::GRAVE);
@@ -141,6 +143,7 @@ namespace YGO
 	}
 	void Player::ForceDiscard(uint8_t count, bool byEffect)
 	{
+		if (count > this->cardsInHand()) count = this->cardsInHand();
 		Engine::Functions::Action::SelectCardsToDiscard(this->playerIndex, count, 0, byEffect ? 1 : 0);
 	}
 	void Player::MoveCardFromHandToDeck(uint8_t handIndex, bool top)

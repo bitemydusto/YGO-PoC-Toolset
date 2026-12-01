@@ -2,6 +2,7 @@
 
 #include "Player.h"
 #include "../../Shared/Types/Types.h"
+#include "../../Shared/Structures/EffectBlock.h"
 #include "../../Engine/Addresses/Data/GameState.h"
 #include "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
@@ -17,6 +18,7 @@ namespace YGO
 		static Player turnPlayer();
 		static Phase currentPhase();
 		static Player getPlayer(uint8_t index);
+		static EffectBlock* getCurrentEffectBlock;
 
 		static void ShowDialog(const char* dlgText, DialogMode mode, uint16_t cardID = 0);
 		static uint32_t IsCardFaceUpOnTheField(uint16_t cardID);

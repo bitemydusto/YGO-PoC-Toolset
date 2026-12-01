@@ -254,5 +254,8 @@
     <ClInclude Include="Shared\Types\Phase.h">
       <Filter>Shared\Types</Filter>
     </ClInclude>
+    <ClInclude Include="Shared\Structures\FieldMaskGenerator.h">
+      <Filter>Shared\Structures</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

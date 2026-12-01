@@ -10,6 +10,7 @@ namespace YGO
 	class Zone
 	{
 		using Position = Shared::Types::Position;
+		using Location = Shared::Types::Location;
 
 	public:
 		Zone(uint8_t side, uint8_t index);
@@ -29,6 +30,11 @@ namespace YGO
 		void Set();
 		void Flip(bool allowFlipTrigger = true);
 		void ToggleFaceUp(bool allowFlipTrigger = true);
+		void Destroy();
+		void Banish();
+		void ToHand();
+		void ToDeck(bool top);
+		void ShuffleIntoDeck();
 	private:
 		uint8_t side;
 		uint8_t index;

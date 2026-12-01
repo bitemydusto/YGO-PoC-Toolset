@@ -1,7 +1,10 @@
+#include "../../SDK/Game/Duel.h"
 #include "../../SDK/Game/Zone.h"
 #include "../../Engine/Structures/Duel.h"
 #include "../../Engine/Functions/GameState.h"
 #include "../Operations/Actions.h"
+#include "../../Shared/Structures/FieldMaskGenerator.h"
+#include "../../Shared/Types/Types.h"
 
 namespace YGO
 {
@@ -122,5 +125,36 @@ namespace YGO
 	{
 		if (this->faceUp()) Set();
 		else Flip(allowFlipTrigger);
+	}
+	void Zone::Destroy()
+	{
+		Shared::Structures::FieldMaskGenerator maskGen;
+		maskGen.zones[this->side][this->index] = true;
+
+		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock, maskGen.GenerateMask(), Location::GRAVE, 2);
+	}
+	void Zone::Banish()
+	{
+		Shared::Structures::FieldMaskGenerator maskGen;
+		maskGen.zones[this->side][this->index] = true;
+
+		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock, maskGen.GenerateMask(), Location::BANISHED, 0);
+	}
+	void Zone::ToHand()
+	{
+		Shared::Structures::FieldMaskGenerator maskGen;
+		maskGen.zones[this->side][this->index] = true;
+		bool extra = this->card().subType() == Shared::Types::CardSubType::FUSION;
+
+		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock, maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
+	}
+	void Zone::ToDeck(bool top)
+	{
+		this->card().MoveToDeck(top);
+	}
+	void Zone::ShuffleIntoDeck()
+	{
+		this->card().MoveToDeck(true);
+		Duel::getPlayer(this->side).ShuffleDeck();
 	}
 }

@@ -131,14 +131,14 @@ namespace YGO
 		Shared::Structures::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
-		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock, maskGen.GenerateMask(), Location::GRAVE, 2);
+		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock(), maskGen.GenerateMask(), Location::GRAVE, 2);
 	}
 	void Zone::Banish()
 	{
 		Shared::Structures::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
-		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock, maskGen.GenerateMask(), Location::BANISHED, 0);
+		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock(), maskGen.GenerateMask(), Location::BANISHED, 0);
 	}
 	void Zone::ToHand()
 	{
@@ -146,7 +146,7 @@ namespace YGO
 		maskGen.zones[this->side][this->index] = true;
 		bool extra = this->card().subType() == Shared::Types::CardSubType::FUSION;
 
-		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock, maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
+		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock(), maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
 	}
 	void Zone::ToDeck(bool top)
 	{
@@ -156,5 +156,18 @@ namespace YGO
 	{
 		this->card().MoveToDeck(true);
 		Duel::getPlayer(this->side).ShuffleDeck();
+	}
+
+	bool Zone::CanBeTributed(const Player& tributeBy)
+	{
+		return Engine::Functions::GameState::CanBeTributed(tributeBy.playerIndex, this->side, this->index) != 0;
+	}
+	void Zone::MarkForTribute()
+	{
+		Engine::Functions::Action::MarkZoneForTribute(this->side, this->index);
+	}
+	void Zone::MarkForFusion()
+	{
+		Engine::Functions::Action::MarkCardForFusion(this->side, this->index < 5 ? Location::MONSTERZONE : Location::SPELLTRAPZONE, this->index);
 	}
 }

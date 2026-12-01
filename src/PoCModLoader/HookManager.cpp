@@ -1,7 +1,6 @@
 #include "HookManager.h"
 #include "GameData.h"
 #include "FUN.h"
-#include "ModLoader.h"
 
 namespace
 {
@@ -1042,8 +1041,8 @@ void HookManager::Register_CanMonsterAttack(Condition1 condition)
 }
 bool __stdcall HookManager::Dispatch_CanMonsterAttack(uint8_t side, uint8_t zone)
 {
-	if (side > 1) ModLoader::Log("Invalid side in Dispatch_CanMonsterAttack: " + std::to_string(side));
-	if (zone > 5) ModLoader::Log("Invalid zone in Dispatch_CanMonsterAttack: " + std::to_string(zone));
+	//if (side > 1) ModLoader::Log("Invalid side in Dispatch_CanMonsterAttack: " + std::to_string(side));
+	//if (zone > 5) ModLoader::Log("Invalid zone in Dispatch_CanMonsterAttack: " + std::to_string(zone));
 	for (const auto& item : canMonsterAttackHooks)
 	{
 		if (!item(side, zone)) return false;

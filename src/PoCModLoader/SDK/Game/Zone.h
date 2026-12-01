@@ -7,6 +7,8 @@
 
 namespace YGO
 {
+	class Player;
+
 	class Zone
 	{
 		using Position = Shared::Types::Position;
@@ -35,6 +37,10 @@ namespace YGO
 		void ToHand();
 		void ToDeck(bool top);
 		void ShuffleIntoDeck();
+
+		bool CanBeTributed(const Player& tributeBy);
+		void MarkForTribute();
+		void MarkForFusion();
 	private:
 		uint8_t side;
 		uint8_t index;

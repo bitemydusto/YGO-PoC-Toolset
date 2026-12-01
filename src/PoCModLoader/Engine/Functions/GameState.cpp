@@ -35,4 +35,8 @@ namespace Engine::Functions::GameState
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(unsigned int*)>(Addresses::Functions::GameState::CAN_BE_REVIVED)(cardDWORD);
 	}
+	uint32_t CanBeTributed(uint8_t playerIdx, uint8_t side, uint8_t zone)
+	{
+		return reinterpret_cast<uint32_t(__cdecl*)(uint8_t, uint8_t, uint8_t)>(Addresses::Functions::GameState::CAN_BE_TRIBUTED)(playerIdx, side, zone);
+	}
 }

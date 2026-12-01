@@ -64,12 +64,15 @@
     <Filter Include="SDK\Event">
       <UniqueIdentifier>{c139d739-e3e5-4978-9dba-8dfd2baef6ff}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Loader">
+      <UniqueIdentifier>{db9959f1-c77d-4cc3-8973-89c375eead2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shared\Logger">
+      <UniqueIdentifier>{01943d1c-c894-405e-8667-803f7f2a7522}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DllMain.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="ModLoader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="HookManager.cpp">
@@ -120,11 +123,14 @@
     <ClCompile Include="Runtime\Operations\Actions.cpp">
       <Filter>Runtime\Operations</Filter>
     </ClCompile>
+    <ClCompile Include="Shared\Logger\Logger.cpp">
+      <Filter>Shared\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="Loader\ModLoader.cpp">
+      <Filter>Loader</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ModLoader.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="HookManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -256,6 +262,15 @@
     </ClInclude>
     <ClInclude Include="Shared\Structures\FieldMaskGenerator.h">
       <Filter>Shared\Structures</Filter>
+    </ClInclude>
+    <ClInclude Include="Loader\ModLoader.h">
+      <Filter>Loader</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Logger\Logger.h">
+      <Filter>Shared\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="Loader\CRC.h">
+      <Filter>Loader</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

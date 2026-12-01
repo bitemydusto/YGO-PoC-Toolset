@@ -12,6 +12,8 @@ namespace YGO
 		using Location = Shared::Types::Location;
 
 	public:
+		uint8_t playerIndex;
+
 		Player(uint8_t index);
 
 		Player opponent();
@@ -64,8 +66,6 @@ namespace YGO
 		
 		bool CanSummon();
 		// Returns the number of face-up monsters on the field with the given cardID
-		uint32_t IsCardFaceUpOnField(uint16_t cardID);
-	private:
-		uint8_t playerIndex;
+		uint32_t IsCardFaceUpOnField(uint16_t cardID);		
 	};
 }

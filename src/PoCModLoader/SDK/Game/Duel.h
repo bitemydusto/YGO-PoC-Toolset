@@ -9,6 +9,9 @@
 
 namespace YGO
 {
+	inline Shared::Structures::EffectBlock emptyEffectBlock;
+	inline Shared::Structures::EffectBlock* currentEffectBlock = &emptyEffectBlock;
+
 	class Duel
 	{
 		using DialogMode = Shared::Types::DialogMode;
@@ -18,7 +21,7 @@ namespace YGO
 		static Player turnPlayer();
 		static Phase currentPhase();
 		static Player getPlayer(uint8_t index);
-		static EffectBlock* getCurrentEffectBlock;
+		static Shared::Structures::EffectBlock* getCurrentEffectBlock();
 
 		static void ShowDialog(const char* dlgText, DialogMode mode, uint16_t cardID = 0);
 		static uint32_t IsCardFaceUpOnTheField(uint16_t cardID);

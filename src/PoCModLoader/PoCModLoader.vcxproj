@@ -185,7 +185,6 @@
     <ClCompile Include="Tags.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="CRC.h" />
     <ClInclude Include="Engine\Addresses\Data\GameState.h" />
     <ClInclude Include="Engine\Addresses\Data\Input.h" />
     <ClInclude Include="Engine\Addresses\Functions\Action.h" />

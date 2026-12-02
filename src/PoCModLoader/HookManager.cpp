@@ -165,36 +165,36 @@ void HookManager::InstallHooks()
 	hChainCardFromHand = Utils::InstallHook((void*)0x0059fd00, 6, PatchChainCardFromHand);
 	gChainCardFromHandTrampoline = hChainCardFromHand.Trampoline;
 
-	PatchLoader::LoadPatches();
+	//PatchLoader::LoadPatches();
 
-	for (const auto& id : PatchLoader::InherentSpecialSummons)
-	{
-		Register_InherentSpecialSummon(id, true);
-	}
-	for (const auto& id : PatchLoader::ActivatableCards)
-	{
-		Register_ActivatableEffect(id);
-	}
-	for (const auto& id : PatchLoader::FlipMonsters)
-	{
-		Register_FlipMonster(id);
-	}
-	for (const auto& spellSpeed : PatchLoader::SpellSpeeds)
-	{
-		Register_SpellSpeed(spellSpeed.CardID, spellSpeed.Speed);
-	}
-	for (const auto& script : PatchLoader::EffectScripts)
-	{
-		Register_EffectScript(script);
-	}
-	for (const auto& fusion2 : PatchLoader::FusionRecipes2)
-	{
-		Register_Fusion2(fusion2);
-	}
-	for (const auto& fusion3 : PatchLoader::FusionRecipes3)
-	{
-		Register_Fusion3(fusion3);
-	}
+	//for (const auto& id : PatchLoader::InherentSpecialSummons)
+	//{
+	//	Register_InherentSpecialSummon(id, true);
+	//}
+	//for (const auto& id : PatchLoader::ActivatableCards)
+	//{
+	//	Register_ActivatableEffect(id);
+	//}
+	//for (const auto& id : PatchLoader::FlipMonsters)
+	//{
+	//	Register_FlipMonster(id);
+	//}
+	//for (const auto& spellSpeed : PatchLoader::SpellSpeeds)
+	//{
+	//	Register_SpellSpeed(spellSpeed.CardID, spellSpeed.Speed);
+	//}
+	//for (const auto& script : PatchLoader::EffectScripts)
+	//{
+	//	Register_EffectScript(script);
+	//}
+	//for (const auto& fusion2 : PatchLoader::FusionRecipes2)
+	//{
+	//	Register_Fusion2(fusion2);
+	//}
+	//for (const auto& fusion3 : PatchLoader::FusionRecipes3)
+	//{
+	//	Register_Fusion3(fusion3);
+	//}
 
 	Register_Phase(5, ReturnSpiritsToHand);
 

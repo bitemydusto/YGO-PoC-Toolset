@@ -137,9 +137,6 @@
     <ClInclude Include="PatchLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="CRC.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Addresses\Data\Input.h">
       <Filter>Engine\Addresses\Data</Filter>
     </ClInclude>

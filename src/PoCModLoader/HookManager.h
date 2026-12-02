@@ -1,10 +1,11 @@
 #pragma once
 
 #include "Utils.h"
-#include "PatchLoader.h"
 #include <algorithm>
 #include <string>
 #include <unordered_map>
+#include <filesystem>
+#include <fstream>
 #include <vector>
 #include "FUN.h"
 

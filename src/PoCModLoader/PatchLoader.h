@@ -4,7 +4,6 @@
 #include <vector>
 #include <filesystem>
 #include <fstream>
-#include <nlohmann/json.hpp>
 
 
 #include "Utils.h"
@@ -12,7 +11,6 @@
 namespace fs = std::filesystem;
 namespace PatchLoader
 {
-	using json = nlohmann::json;
 	using EffectScript = Utils::EffectScript;
 	using Fusion2 = Utils::Fusion2;
 	using Fusion3 = Utils::Fusion3;

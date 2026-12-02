@@ -179,6 +179,7 @@
     <ClCompile Include="Runtime\Game\Zone.cpp" />
     <ClCompile Include="Runtime\Game\ZoneEffect.cpp" />
     <ClCompile Include="Runtime\Operations\Actions.cpp" />
+    <ClCompile Include="Runtime\Patch\Patches.cpp" />
     <ClCompile Include="SDK\Cards\CardBuilder.cpp" />
     <ClCompile Include="Shared\Logger\Logger.cpp" />
     <ClCompile Include="StockCards.cpp" />
@@ -205,6 +206,7 @@
     <ClInclude Include="Loader\ModLoader.h" />
     <ClInclude Include="PatchLoader.h" />
     <ClInclude Include="Runtime\Operations\Actions.h" />
+    <ClInclude Include="Runtime\Patch\Patches.h" />
     <ClInclude Include="SDK\Cards\CardBuilder.h" />
     <ClInclude Include="SDK\Cards\CardDefinition.h" />
     <ClInclude Include="SDK\Cards\SummonDefinition.h" />

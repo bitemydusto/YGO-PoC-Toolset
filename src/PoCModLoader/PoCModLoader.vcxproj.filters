@@ -70,6 +70,12 @@
     <Filter Include="Shared\Logger">
       <UniqueIdentifier>{01943d1c-c894-405e-8667-803f7f2a7522}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Runtime\Patch">
+      <UniqueIdentifier>{17d6a1c9-1b80-44cb-81a4-ad72eb87108e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\Predicate">
+      <UniqueIdentifier>{46e73bdb-5118-4c10-b411-fe5cabc7d423}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DllMain.cpp">
@@ -128,6 +134,9 @@
     </ClCompile>
     <ClCompile Include="Loader\ModLoader.cpp">
       <Filter>Loader</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Patches.cpp">
+      <Filter>Runtime\Patch</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -268,6 +277,9 @@
     </ClInclude>
     <ClInclude Include="Loader\CRC.h">
       <Filter>Loader</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Patches.h">
+      <Filter>Runtime\Patch</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

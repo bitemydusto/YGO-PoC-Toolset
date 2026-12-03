@@ -53,6 +53,8 @@ namespace Runtime::Operations::Actions
 			list = &duel->players[side].banish[0].fullValue;
 			listSize = duel->players[side].cardsInBanish;
 			break;
+		default:
+			return -1;
 		}
 
 		for (uint8_t i = 0; i < listSize; i++)
@@ -71,7 +73,7 @@ namespace Runtime::Operations::Actions
 		uint16_t& summonFlags = *(uint16_t*)Engine::Addresses::Data::GameState::SUMMON_FLAGS;
 
 		summonParam = summonParam & 0xffff0000;
-		summonParam = summonParam | side | (zone & 0x1f) << 1 | handIdx << 6 | (attack ? 1 : 0) << 14 | (set ? 1 : 0) << 15;
+		summonParam = summonParam | side | zone << 1 | handIdx << 6 | (attack ? 1 : 0) << 14 | (set ? 1 : 0) << 15;
 
 		summonedCard = *dword & 0xfff;
 		summonedDWORD = *dword;

@@ -101,6 +101,7 @@ namespace YGO
 		uint8_t zone = Engine::Functions::GameState::GetSummonZone(this->side);
 		int handIdx = Runtime::Operations::Actions::GetCardIndexFromLocation(this->side, *this->cardDWORD, Location::HAND);
 		if (handIdx < 0) return;
+
 		Runtime::Operations::Actions::SummonFromHand(this->cardDWORD, this->owner(), this->side, zone, handIdx, set ? false : true, set, false);
 
 		auto duel = Engine::Structures::Duel::getDuel();

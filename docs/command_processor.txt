@@ -1,0 +1,462 @@
+==============================================================================
+ YU-GI-OH! POWER OF CHAOS: JOEY THE PASSION
+ FUN_CommandProcessor / FUN_QueueCommand  --  reverse-engineering notes
+ Source: Joey_PC_exe.c (Ghidra decompile). Static analysis only.
+ Every opcode carries a confidence tag:
+     [HIGH]  behaviour read directly from the code and consistent with its callers
+     [MED]   behaviour read from the code, purpose/naming partly inferred
+     [LOW]   only the plumbing is understood (what it reads / which UI object it drives)
+==============================================================================
+
+------------------------------------------------------------------------------
+ PART 1.  HOW THE COMMAND SYSTEM WORKS
+------------------------------------------------------------------------------
+
+1.1  Overview
+  Almost everything that changes the duel (LP, drawing, moving cards, summons, phases, dialogs,
+  animations) is expressed as an 8-byte "command".  Game logic never mutates the zone arrays
+  directly for these things; it calls FUN_QueueCommand, and FUN_CommandProcessor later applies the
+  command.  The same 8-byte entries are (a) recorded in a log for replays, (b) sent to the other
+  player in a network duel, and (c) fed back through the processor when a replay is played.
+
+      game logic ──FUN_QueueCommand──▶ queue (DAT_00a550a8, 256 x 8 bytes, count DAT_00a558a8)
+                          └────────▶ FUN_0044A080: appends a copy to the duel log (a vector at
+                                      *(DAT_005f3248 + 0xC); this is what replays read back)
+
+      per frame  FUN_005B9D10 (command pump):
+         - network duel and DAT_00a58260 bit 0x80 set (we are executing a command received from
+           the peer): FUN_005B9C60 runs the command held in DAT_00a5828C, then sends opcode
+           0xF042 (acknowledge) and clears bit 0x80.
+         - otherwise: pops the front entry into DAT_00a550a0 (8 bytes, "current command"),
+           shifts the queue, and in a network duel (DAT_TurnPlayer & 0x10) sends the same
+           8 bytes to the peer as network opcode 0xF041 (FUN_005BD100).  Then it runs
+           FUN_CommandProcessor.  While the processor leaves bit 0x4000 of DAT_00a558AC set the
+           pump keeps calling it on the following frames, and only pops the next command after
+           the busy bit is cleared.
+      Network opcodes involved: 0xF041 = command from the active client, 0xF042 = ack.
+      (The peer does NOT re-run the game logic that produced the command; it only executes the
+       command.  Both sides therefore end up in the same state as long as every state change
+       goes through commands.)
+
+      Replay playback: FUN_005BC5F0 reads 8-byte entries from the log (FUN_0044A120) and calls
+      FUN_005B93E0, a "raw" enqueue with no translation, no logging and no guard (see 1.4).
+
+1.2  The 8-byte entry (what the processor sees at DAT_00a550a0)
+      bytes 0-1  OP    bits 0-11 = command code (the processor switches on  OP & 0xFFF)
+                       bit 15    = "side" / player bit (0 or 1).  Bits 12-14 are never set
+                                   by any caller and are masked off.
+      bytes 2-3  W0    first argument  (processor locals: "word0")
+      bytes 4-5  W1    second argument ("word1")
+      bytes 6-7  FLAG  third argument  ("flag" / hi16 of DAT_00a550a4)
+  Queue storage: entry i lives at 0xA550A8 + i*8 as [OP][W0][W1][FLAG].
+  Sub-fields are often packed inside W0/W1 (bytes, bit fields); see each opcode.
+  Layout of the common packed "location" value used by 0x08/0x0F-style commands and 0x8E:
+      location codes   0x0-0x4 monster zones, 0x5-0x9 spell/trap zones, 0xA field-spell zone,
+                       0xB hand, 0xC extra deck, 0xD deck, 0xE graveyard, 0xF banished.
+
+1.3  Multi-frame execution (the busy word DAT_00a558AC)
+      bits 0-6   step counter of the running command (0 on the first frame).
+      bit  0x4000 "command still running".  The pump sets it before the first call; every
+                  handler clears it (DAT_00a558AC &= 0xFFFFBFFF) when it is finished.
+  Handlers that animate (e.g. draw, move, LP change, summons) are small state machines on the
+  step counter: step 0 starts an animation, later steps poll "is any UI effect still running"
+  (the UI effect list at DAT_005f3280 + 0x132C..0x1330) and only then finish.  This is why
+  queued commands execute strictly one after another.
+
+1.4  FUN_QueueCommand(opCode, arg0, arg1, flag)         (0x005B91E0, __cdecl)
+  - If  (DAT_flagAI & 0x180) == 0x80  (DAT_flagAI = 0xA54E5C, same byte GetLocalSide() reads)
+    it returns immediately and queues nothing.  This is very likely "replay playback mode":
+    in that mode only the replay reader (via the raw FUN_005B93E0) may enqueue.  [MED]
+  - arg0 is truncated to 16 bits.  arg1 and flag are stored as 16 bits.
+  - ID translation (internal card id  ->  real card id) is applied for:
+        arg0 (W0) for opcodes: 0x64 0x65 0x66 0x67 0x68 0x6A 0x6B 0x7D 0x7E 0xC2 0xCB 0xD2
+                               0xD3 0xD4 0xD7 0xDC 0xDD 0xDE        (keeps the top 4 bits)
+        arg1 (W1) for opcodes: 0x71 0x77 0xA5 0xA6 0xAA
+    The CALLER therefore passes the INTERNAL id (intID) for those, and the processor converts it
+    back with FUN_GetCardIntID.  For every other opcode no conversion happens: pass exactly what
+    the handler expects (e.g. 0x1E, 0xDF, 0xE6 want a REAL card id).
+  - opcode 0x60: arg0 is replaced by _rand(); W0 = low 16 bits, W1 = high 16 bits.
+    (The random number is stored in the command so that both clients / the replay use the same.)
+  - The queue holds at most 256 entries; when it is full the command is silently dropped
+    from the queue (the log copy is still written).
+
+1.5  How to use it
+  - To apply a side-specific command OR the side bit in:   (side ? 0x8000u : 0u) | OPCODE.
+    Which player "side" means depends on the opcode (see each entry); for many commands it is the
+    owner of the zone/card that is referenced.
+  - ONLY queue a command if you want its effect applied: state-changing commands (Part 2/3)
+    modify the zone arrays themselves.  If you queue "move card X to the grave" you must NOT also
+    move the card yourself, or it will be moved twice.  Conversely commands marked
+    "presentation only" never change the game state; they are used after/before a direct state
+    change to show the animation.
+  - Queue order is execution order, and a command does not start until the previous one is
+    finished (animations included).  Use 0xF1 (wait N frames) to pace things.
+  - In a network duel everything you queue is transmitted to the peer.  Queue commands on one
+    client only (the one that is making the decision); the other client executes them from
+    0xF041.  Do not queue the same command on both clients.
+  - ID rule: use the internal id for the translated opcodes, the real card id otherwise.
+
+------------------------------------------------------------------------------
+ PART 2.  CONTAINER MODEL (needed to read the card-movement opcodes)
+------------------------------------------------------------------------------
+  Per player (Players[side], stride 0xD44, base 0xA55D64):
+     Hand[80]   Deck[80] (index 0 = TOP)   Extra[15]   Grave[95]   Banish[95]
+     11 field CardZones (0-4 monsters, 5-9 spell/trap, 10 field spell), zone stride 0x90,
+     zone 0 at +0x10 (0xA55D74 for side 0), plus a 12th "PlayerZone" (index 0xB) that holds
+     per-player flags/counters.
+  CardZone: +0 card dword, +6 Status (bit0 defence/set, bit1 face-up, bits2-5 turn counter,
+     bits6-8 death counter, bit9 0x200), +8 16-bit counter, +0xA effect count, ... +0x8C StateFlags.
+  Card dword: bits 0-11 internal id, bit 12 owner, bit 14 "properly summoned", bits 19-22
+     assorted flags (0x80000, 0x100000, 0x400000), bits 24-30 instance number.
+  Helper routines (address):
+     remove from Deck 0x5690D0 (by card) / 0x569010 (by index) / 0x5691D0 (top);
+     Extra 0x569200;  Grave 0x56C870 (by card) / 0x56CAC0 (by id);  Banish 0x56CD20;
+     Hand 0x56D010 (by card) / 0x56D190 (compact).
+     add to Hand 0x56CEF0 (fusion-type cards go to the Extra deck instead);
+     Deck TOP 0x568C00;  Deck BOTTOM 0x568CA0;  Grave 0x56C590 (ignores ids 0x780-0x783);
+     Banish 0x56C640;  Extra 0x568D10.
+     field zone -> banish 0x56A600;  -> hand/extra 0x56A680;  -> deck top/extra 0x56A700.
+  "Silent" commands change the arrays only.  "Animated" commands also start a card-move
+  animation (FUN_0040CE00) and wait for it (FUN_0044BD40).
+
+------------------------------------------------------------------------------
+ PART 3.  OPCODE REFERENCE (numeric order)
+------------------------------------------------------------------------------
+ Notation:  W0/W1/FLAG = the three 16-bit arguments, "side" = bit 15 of the opcode word.
+ "zone" = card zone index 0-4 monsters, 5-9 spell/trap, 10 field spell, 0xB player pseudo-zone.
+ "handler" = the function the processor calls (0x00404xxx-0x0040Cxxx are the duel-screen
+ handlers that read DAT_00a550a0 themselves); "inline" = coded in the processor's switch.
+
+---- 0x00 - 0x21 : control flow, flags, UI scenes ----------------------------------------
+0x00  NOT HANDLED -> processor default: just clears the busy bit.
+0x01  ZONE VISIBILITY FLAG REFRESH [LOW]  inline.
+      If FUN_00481180()==0: for both players, marks monster zones holding certain card ids
+      (0x2E6 0x243 0x00F 0x1AC 0x2DA 0x540 0x458 0x536 0x5E9) with zone-status bit 0x2, and marks
+      face-down spell/trap zones (trap type 0x15; spell type 0x16 unless Anti-Spell Fragrance
+      0x49C is on the field) with bit 0x4.  Looks like "recompute what the opponent may see".
+0x02  END-OF-TURN CLEANUP [MED]  inline.
+      FUN_00403F10, then for both players: keeps only the low 16 bits of every zone's
+      StateFlags and clears bits 21-23 (0x00E00000) of every card dword in hand, deck, extra,
+      grave and banish; FUN_0056AEA0.
+0x03  NEXT TURN [HIGH]  handler FUN_00404910.
+      turn counter (_DAT_00a577F8) += 1; toggles the turn-player bit; resets the phase/state
+      nibbles; shows the turn banner (FUN_00481160).
+0x04  UI SCENE (coin/turn style) [LOW]  FUN_004047C0: allocates a 0xA8-byte UI object,
+      W0 < 3 selects the variant.  Presentation only.
+0x05  UI SCENE (hand/deck fan animation) [LOW]  FUN_00409D50 (multi-step).  Presentation only.
+0x06  UI SCENE [LOW]  FUN_00409B00.  Presentation only.
+0x07  UI [LOW]  FUN_00408A10 -> FUN_00403D60(side) then waits for animations.
+0x08  POINT AT / PULSE A CARD [HIGH, presentation only]  handler FUN_004044B0.
+      side = viewing player; W0 = owner of the card; W1 = (index << 8) | location code
+      (0x0-0xF as in Part 1.2; for the graveyard W1 low byte 0xE pulses the whole pile).
+      FLAG bit 0 set = do nothing.  Finds the UI card object (FUN_0041D200 / FUN_0041D280) and
+      starts its pulse animation, then waits.  Used after selections (field select, random hand
+      card, grave pick) to show which card was chosen.
+0x09  NOT HANDLED.
+0x0A  UI MARKER [LOW]  FUN_00408A90 -> FUN_0041F890(side,W0,W1), waits ~5 frames.
+0x0B  UI MARKER [LOW]  FUN_00408B00 -> FUN_0041F8B0(side,W0,W1), waits FUN_0041F8D0.
+0x0C  SET / CLEAR GLOBAL DUEL FLAG BIT [HIGH]  handler FUN_0040B4C0.
+      W0 = bit index (0-31) in the global duel-flag word _DAT_00a577EC; W1 != 0 sets, 0 clears.
+0x0D  SET / CLEAR PLAYER FLAG BIT [HIGH]  handler FUN_0040B520.
+      side = player; W0 = bit (0-31); W1 != 0 sets / 0 clears the bit in
+      Players[side].PlayerZone.StateFlags.
+0x0E  SET / CLEAR ZONE FLAG BIT [HIGH]  handler FUN_0040B5B0.
+      side = player; W0 = zone; W1 = bit (0-31); FLAG != 0 sets, 0 clears
+      Players[side].CardZones[W0].StateFlags.
+0x0F  NOT HANDLED.      0x10  NOT HANDLED.
+0x11  SET FIELD-SPELL BACKGROUND [HIGH]  handler FUN_00408710.
+      W0 & 0xF -> active field-spell code (terrain); starts the field background change and
+      waits.  W0 = 0 returns to the normal field.
+0x12, 0x13  NO-OP (FUN_0040C0A0, only clears busy) [HIGH].
+0x14  UI SCENE [LOW]  FUN_004045D0 (0xA0-byte object, waits).
+0x15..0x1B  SET / CLEAR NAMED GLOBAL FLAG [HIGH]  (second switch at the end of the processor)
+      W0 != 0 sets, W0 == 0 clears a bit of _DAT_00a577EC:
+         0x15 -> bit 0x10   0x16 -> bit 0x11   0x17 -> bit 0x13   0x18 -> bit 0x12
+         0x19 -> bit 0x03   0x1A -> bit 0x02   0x1B -> bit 0x04
+0x1C, 0x1D  NOT HANDLED.
+0x1E  SHOW "CARD ACTIVATED" EFFECT [MED]  handler FUN_0040AA90.
+      W0 = REAL CARD ID (the handler converts it itself), W1 = variant.  Card scripts queue it
+      with constant ids (e.g. 0x148, 0x402, 0x436, 0x464, 0x610).  Presentation only.
+0x1F  CARD-IN-HAND ACTIVATION FLASH [LOW]  FUN_0040ADE0 (UI card object at (side,0xB,W1)).
+0x20  REVEAL A CARD [MED]  FUN_0040AED0.
+      followed by 0xF1.  W0 = card id, W1 = location (0xD deck), FLAG = skip animation.
+0x21  FLASH A RANDOM HAND CARD (setup) [MED]  FUN_0040AF60; used right before 0x08.
+0x22-0x2F  NOT HANDLED.
+
+---- 0x30 - 0x5A : battle, LP, phases ----------------------------------------------------
+0x30  BATTLE DAMAGE CALCULATION STEP [MED]  inline: FUN_005B7CC0(); FUN_DamageCalc().
+0x31  SHOW BATTLE DAMAGE [MED]  FUN_00407A70: runs the damage calc and plays the LP-change
+      animation for both players.
+0x32  BATTLE-PHASE SETUP [MED]  inline: clears Players[side].ZonesAlreadyAttacked, sets zone
+      flag 0x2 for monsters with card id 0x538, calls FUN_005A0D00.
+0x33  DECLARE ATTACK [MED]  FUN_004078D0: writes attacker/target zones into
+      DAT_BattleResult.StateFlags (attacker side/zone bits 8-10, target bits) and starts the
+      attack animation.   (FLAG == 0 = direct attack.)
+0x34  DIRECT-ATTACK VARIANT [MED]  FUN_004079B0 (BattleResult |= 0x2800).
+0x35  END OF ATTACK ANIMATION [LOW]  FUN_0056C180 (queued 5x in battle code with W0 = attacker zone).
+0x36  NOT HANDLED.
+0x37  BATTLE SUB-STATE 0xC [LOW]  inline: clears both players' "can attack" masks and sets the
+      duel sub-state byte to 0xC (only when this client owns the turn / is authoritative).
+0x38  BATTLE SUB-STATE 6 [LOW]  inline.     0x39  SUB-STATE 9 [LOW]  FUN_005B7CC0 + sub-state 9.
+0x3A  BATTLE RESULT |= 0x20 [LOW]  inline.  0x3B  SUB-STATE 0xB [LOW]  like 0x37 + FUN_0056C180.
+0x3C  CANCEL/RESET ATTACK ZONE [LOW]  FUN_00405070.
+0x3D-0x3F  NOT HANDLED.
+0x40  PLAYER LOSES [HIGH]  FUN_00408460: Players[side].LP = 0 and sets the duel-over bits
+      (DAT_flagAI |= 0x240).  Queued with W0 = 1 by the surrender code.
+0x41  NO-OP [HIGH].
+0x42  GAIN LIFE POINTS [HIGH]  FUN_004084C0(1).  W0 = amount.  Starts the animated LP counter
+      (FUN_0047C4F0); FLAG != 0 additionally shows the floating heal/damage number
+      (FUN_00403D30).  FUN_GainLP queues (side|0x42, amount, 0, 1).
+0x43  LOSE LIFE POINTS [HIGH]  FUN_004084C0(0): same with the amount negated.
+      FUN_PayLifePoints queues (amount,0,0), FUN_DealEffectDamage queues (amount,0,1).
+0x44-0x4C  NOT HANDLED.
+0x4D  ZONE DISPLAY UPDATE [LOW]  FUN_0056B1C0, W0 = (zone<<8)|side.
+0x4E, 0x4F  NOT HANDLED.
+0x50..0x55  PHASE CHANGE [MED]  FUN_00404970.
+      Sets the phase bits of the turn-state byte (bits 1-3) and plays the phase banner:
+      0x50 Draw, 0x51 Standby, 0x52 Main 1, 0x53 Battle, 0x54 Main 2, 0x55 End.
+0x56  UI [LOW]  FUN_004078B0 -> FUN_00413E30(W0).
+0x57  MARK TRIBUTE ZONE [MED]  FUN_00407AE0 (FUN_MarkZoneAsTributed(side, W0)); queued by the
+      summon code for each zone used as a tribute.
+0x58  UI [LOW]  FUN_00407B10 -> FUN_00486BD0(side, W1+W0).
+0x59  MARK FUSION MATERIAL [LOW]  FUN_00407B80 (FUN_W_MarkCardForFusion(side,W0,W1)).
+0x5A  UI [LOW]  FUN_00407BC0 -> FUN_00486C10(side,W0,W1).
+0x5B-0x5F  NOT HANDLED.
+
+---- 0x60 - 0x6D : deck / hand ------------------------------------------------------------
+0x60  RANDOM VALUE / SHUFFLE ANIMATION [MED]  FUN_00408BE0.  QueueCommand fills W0/W1 with
+      _rand(); handler needs >= 2 cards and plays the shuffle using those numbers.
+0x61  DRAW [HIGH, state+animation]  inline.  Deck top -> hand.  W1 = number of cards to draw.
+      Empty deck sets Players[side].Status |= 1 (deck-out).  FUN_DrawCardsWithFlag queues
+      (side|0x61, 1, 1, 0).
+0x62  DECK TOP -> GRAVE OR BANISH, N CARDS [HIGH]  inline.  W0 = count, W1 == 0 grave /
+      != 0 banish, FLAG != 0 tags the card (|= 0x400000, "by effect").  FUN_MillCards queues
+      (amount, 0, fxFlag); FUN_00578AD0 queues (count, 1, 0) = banish.
+0x63  DECK TOP -> BANISH, N CARDS [HIGH]  like 0x62 but always banish, W0 = count.
+0x64  DECK -> HAND, SPECIFIC CARD [HIGH]  W0 = card (internal id; translated).
+0x65  REMOVE CARD FROM DECK (silent) [HIGH]  W0 = card (translated).
+0x66  DECK CARD -> TEMP, ANIMATED, then FUN_00568610 [LOW]  W0 translated.
+0x67  DECK -> GRAVE, SPECIFIC CARD [HIGH]  W0 translated; FLAG bit 16 set = banish instead.
+0x68  DECK -> BANISH, SPECIFIC CARD [HIGH]  same as 0x67 with the flag forced.
+0x69  NOT HANDLED.
+0x6A  ADD CARD TO TOP OF DECK (silent) [HIGH]  W0 translated.
+0x6B  ADD CARD TO BOTTOM OF DECK (silent) [HIGH]  W0 translated.
+0x6C  PUT CARD BACK ON DECK TOP BY INSTANCE [MED]  W0 = expected location (0xD), W1 = instance id
+      ((card>>12&1) + ((card>>24)&0x7F)*2).  If the card with that instance is still there it is
+      removed and re-added on top.  Queued per picked entry by FUN_005791F0.
+0x6D  NOT HANDLED.
+
+---- 0x6E - 0x77 : card display / summon animations --------------------------------------
+0x6E, 0x75, 0x76  SHOW / HIDE CARD INFO PANEL [MED]  FUN_00407170: calls the card-detail panel
+      object (DAT_005f3280+0x3C, vtable slot 0x24) with W0 as the card.  FUN_ShowCardDetails
+      queues 0x75.
+0x6F  SUMMON ANIMATION [MED]  FUN_00406200; queued by the Normal Summon / Set routines
+      (FUN_005ABCD0, FUN_005AC960).  Arguments are taken from DAT_SummonParam.
+0x70  SPECIAL SUMMON ANIMATION [MED]  FUN_00406430; queued by FUN_OnSpecialSummon and
+      FUN_005AD320; W0/W1 packed from DAT_SummonParam (side/zone/position bits).
+0x71  CARD ANIMATION [LOW]  FUN_00406820 (W1 translated intID->id); no direct call sites.
+0x72  CARD ANIMATION [LOW]  FUN_00406B70; queued by FUN_005782E0 / FUN_00578310.
+0x73  CARD ANIMATION [LOW]  FUN_00406FC0; queued by FUN_00578350.
+0x74  NO-OP [HIGH].
+0x77  SHOW CARD AT LOCATION [LOW]  FUN_00404A10 (W1 translated); no direct call sites.
+
+---- 0x78 - 0x97 : field-zone state --------------------------------------------------------
+0x78  ERASE FIELD ZONE CARD (silent) [HIGH]  zone W0: card dword &= 0xFFFFF000.
+0x79  CARD MOVE PRESENTATION + DATA [LOW]  FUN_00404B90 (153 lines; uses
+      FUN_AddCardToDestination, source/dest in the byte fields of W0/W1).  Queued by
+      FUN_00577F80 / FUN_00579280.
+0x7A  CARD UI EFFECT [LOW]  FUN_00405670 (UI card object at (side, W0)).
+0x7B  BANISH CARD FROM FIELD ZONE [HIGH]  inline.  zone W0; W1 == 0x11 sets card flag 0x100000
+      (clears 0x80000), W1 == 0x12 sets 0x80000 (clears 0x100000); then field -> banish, animated.
+0x7C  MONSTER DESTROYED IN BATTLE [MED]  FUN_004051E0.  Queued by FUN_OnMonsterBattleLoss
+      (zone, 0, flag).  Animates the losing monster and moves it to its destination.
+0x7D  ADD CARD TO GRAVE (silent) [HIGH]  W0 = card (translated); ignored if 0.
+0x7E  ADD CARD TO BANISH (silent) [HIGH]  W0 = card (translated).
+0x7F  CHANGE BATTLE POSITION [MED]  FUN_00407CC0: toggles Status bit 0 of zone W0 with the
+      flip animation (FUN_00403E60) and then removes position-dependent effects (FUN_0056AF90).
+0x80  FLIP FACE-UP / FACE-DOWN [MED]  FUN_00407EB0 (same structure, animation FUN_00403E20,
+      FLAG bit 17 variant).
+0x81  FIELD ZONE -> HAND (or Extra), animated [MED]  zone W0; ends with FUN_0056A680.
+0x82  FIELD ZONE -> DECK TOP (or Extra), animated [MED]  zone W0; ends with FUN_0056A700.
+0x83  MOVE MONSTER TO AN EMPTY ZONE [HIGH]  W0 = (zone<<8)|side of the source,
+      W1 = (zone<<8)|side of the destination.  Copies the whole 0x90-byte CardZone, clears the
+      source, fixes battle flags (FUN_0056B360).  FUN_005756A0 / FUN_CardLeavingField.
+0x84  CARD EFFECT SPRITE [LOW]  FUN_0040A120 (FLAG = card id, spawns a 0x20-byte effect object).
+0x85  SWAP TWO MONSTER ZONES [HIGH]  W0/W1 as 0x83; both must hold cards; swaps the zone
+      structures and effect back-references.  FUN_00575750.
+0x86  ADD EFFECT ENTITY TO ZONE [HIGH]  = FUN_AddEffectEntityToZone.  W0 = (zone<<8)|side,
+      W1 = effect id, FLAG = type/value.  FUN_00574730 / FUN_00574760.
+0x87  REMOVE EFFECT ENTITIES FROM ZONE [MED]  FLAG byte 1,2,4..8 -> FUN_0056ABE0 else
+      FUN_0056ACA0.  FUN_005747E0 / FUN_00574850.
+0x88  SET / ADD 16-BIT ZONE VALUE [MED]  CardZone+8 of zone W0 (0xB = player pseudo-zone):
+      FLAG == 0 sets it to W1, otherwise adds W1.  Used by FUN_EquipCard, FUN_0059CE30,
+      FUN_0059CED0, FUN_0059D1E0, FUN_0059D500/590 (e.g. FUN_0059CE30(player,1) after a discard).
+0x89  NOT HANDLED.
+0x8A  SET ZONE TURN COUNTER [HIGH]  Status = ((W1 & 0xF) << 2) | (Status & 0xFFC3) for zone W0.
+      FUN_EquipCard, FUN_OnControlChanged.
+0x8B  ZONE UI VALUE [LOW]  FUN_0040B2C0 (queued by FUN_0059C810/FUN_0059C960 with (zone,1,0)).
+0x8C  NOT HANDLED.
+0x8D  CLEAR ZONE EFFECT COUNT [HIGH]  zone W0: CardZone.effectCount = 0 (same as 0xA2).
+0x8E  MOVE CARD (generic, animated) [HIGH]  FUN_MoveCard.  The universal container-to-container
+      move, addressed by INSTANCE:
+        W0 = (instance << 8) | (srcLocation << 1) | srcOwner      (instance resolved by FUN_005687D0)
+        W1 = (destIndex << 8) | (destLocation << 1) | destOwner   (hand destination appends)
+        FLAG bit 0 -> card dword bit 22 (0x400000), FLAG bits 4-5 -> bits 19-20 when leaving the
+        hand, FLAG bit 7 (0x80) forces destination index 0x80 (end of list).
+      The move only happens if the card with that instance is really at the stated source
+      (owner and location must match); otherwise nothing happens.
+      Used by FUN_00575850, 0x5759D0 (hand->banish), 0x575A40 (hand->grave), 0x575B90,
+      0x575DD0, 0x575F30 (grave->banish), 0x575FA0 and others.
+0x8F  CARD MOVE PRESENTATION [LOW]  FUN_00409290 (same helper chain as 0x90).
+0x90  MOVE CARD BY INSTANCE (variant) [MED]  FUN_00409750; FUN_00575FA0 packs a long argument.
+0x91  ZONE FLASH EFFECT [LOW]  FUN_00408080 (queued with the monster zone as W0).
+0x92  FINISH SUMMON: MARK ZONE [MED]  FUN_00573B30.  zone W0; FLAG bit 0 -> card dword |= 0x4000
+      ("properly summoned"); StateFlags |= 0x10000 (or |= 0x8 when FLAG bit 2 set); clears the
+      zone's "already attacked" bit during our battle phase.  Queued by every summon routine
+      (W0 = (DAT_SummonParam >> 1) & 0x1F).
+0x93  NOT HANDLED.
+0x94  SET / CLEAR ZONE STATUS BIT 0x200 [MED]  zone (W0 + FLAG), value = W1 & 1.  10 callers.
+0x95  CARD MOVE PRESENTATION [LOW]  FUN_00407540 (no direct call sites).
+0x96  NOT HANDLED.
+0x97  ZONE COUNTER POPUP [LOW]  FUN_0040B3C0 (uses death counter bits 6-8 and W1); queued by
+      FUN_OnBattleResult (zone,5,0) and FUN_AfterDamageCalc (zone,3,0).
+0x98-0xA0  NOT HANDLED.
+
+---- 0xA1 - 0xDE : more state changes and card animations ---------------------------------
+0xA1  NO-OP [HIGH].
+0xA2  CLEAR ZONE EFFECT COUNT [HIGH]  same as 0x8D.
+0xA3, 0xA4  NOT HANDLED.
+0xA5  SPECIAL SUMMON EFFECT SPRITE [MED]  FUN_0040A410; W1 translated; W0 packs side/zone/flags;
+      queued by FUN_OnSpecialSummon.
+0xA6  PLACE CARD IN ZONE (silent) [MED]  zone W0 := card W1 (translated).
+0xA7  SEND FIELD CARD TO GRAVE / BANISH [MED]  zone W0; W1 != 0 banish (FUN_0056A650).  Sets card
+      flag 0x100000 and (own non-token monster, W1 == 0) player flag 0x1000000.
+0xA8, 0xA9, 0xAA, 0xAB, 0xAC  NOT HANDLED  (0xAA still has an id translation in QueueCommand).
+0xAD  CARD STAT POPUP [LOW]  FUN_00407490 -> FUN_00403CD0(side, cardId, W1); queued by
+      FUN_OnBattleResult / FUN_AfterDamageCalc / FUN_005AC960.
+0xAE  RANDOM FIELD SHUFFLE ANIMATION [LOW]  FUN_0040B010 (125 lines, uses FUN_GetRandomNumber).
+0xAF  NOT HANDLED.
+0xB0  NEGATE TOP CHAIN LINK [HIGH]  if the chain has > 1 link: chainLink[n].flags |= 4, and
+      |= 8 when W0 != 0.
+0xB1  NEGATION ANIMATION [MED]  FUN_00408780.  Queued (place, 1, 0) by W_NegateActivation and
+      the activation routines (8 callers).
+0xB2  EQUIP ANIMATION [MED]  FUN_0040A280.  FUN_EquipCard queues (equipment, target, mode).
+0xB3, 0xB4  NOT HANDLED.
+0xB5  CARD MOVE ANIMATION (explicit src/dest bytes) [LOW]  FUN_00408D80; no direct callers.
+0xB6-0xBF  NOT HANDLED.
+0xC0  HAND CARD (index W0) -> GRAVE [LOW]  same code as 0xCC without forcing FLAG.
+0xC1  HAND CARD (index W0) -> BANISH [LOW]  same code as 0xCD without forcing FLAG.
+0xC2  REMOVE CARD FROM HAND (silent) [HIGH]  W0 translated.
+0xC3  HAND CARD (index W0) -> DECK [HIGH]  W1 == 0 bottom, W1 != 0 top; hand is compacted.
+0xC4  SUMMON/PLACE ANIMATION, unpacking variant of 0xCE [LOW]  FUN_004059B0 -> FUN_00405A10.
+0xC5  same for 0xCF [LOW]  FUN_00405CB0 -> FUN_00405D00.
+0xC6  CARD POSITION ANIMATION [LOW]  FUN_004060B0 (FUN_00579730 queues it).
+0xC7  HAND<->DECK 4-STEP MOVE [LOW]  inline.
+0xC8-0xCA  NOT HANDLED.
+0xCB  ADD CARD TO HAND (silent) [HIGH]  W0 translated.
+0xCC  DISCARD HAND CARD (index W0) -> GRAVE, FLAG forced to 0x20 [MED]  W1 must be non-zero.
+0xCD  HAND CARD (index W0) -> BANISH, FLAG forced to 0x20 [MED]  W1 must be non-zero.
+0xCE  NORMAL SUMMON / SET ANIMATION [LOW]  FUN_00405A10; queued by FUN_005ABCD0.
+0xCF  PLACE CARD ANIMATION (monster or spell/trap) [LOW]  FUN_00405D00; FUN_00579610.
+0xD0  GRAVE CARD (by id W0) -> DECK TOP [HIGH]      0xD1  -> DECK BOTTOM [HIGH].
+0xD2  GRAVE CARD -> HAND (Extra for fusion types) [HIGH]  W0 translated.
+0xD3  REMOVE CARD FROM GRAVE (silent) [HIGH]  W0 translated.
+0xD4  GRAVE CARD -> BANISH [HIGH]  W0 translated.
+0xD5  NOT HANDLED.
+0xD6  LAST GRAVE CARD -> DECK/EXTRA, animated [LOW]  inline.
+0xD7  ADD CARD TO GRAVE (silent) [HIGH]  W0 translated.
+0xD8  GRAVE PILE PRESENTATION [LOW]  FUN_00407300 (card W0, side).
+0xD9-0xDB  NOT HANDLED.
+0xDC  REMOVE CARD FROM EXTRA DECK (silent) [HIGH]  W0 translated.
+0xDD  EXTRA DECK -> GRAVE (FLAG bit 16 -> BANISH) [HIGH]  W0 translated.
+0xDE  BANISH -> GRAVE [HIGH]  W0 translated (FUN_0056CD20 then FUN_0056C590).
+0xDF  GRAVE PILE ADD ANIMATION [MED]  FUN_004071B0.  W0 = REAL card id, W1 = instance/flags.
+      Queued by card scripts followed by 0x08 (e.g. 0xDF cardID, inst, 0 then 0x08 owner, 0xE).
+
+---- 0xE0 - 0x100 : dice, coins, dialogs, UI, replay flow control ---------------------------
+0xE0, 0xE1  COIN-TOSS ANIMATION [MED]  FUN_0040A810 / FUN_0040A950: spawn a 0x134-byte effect
+      object (the game has a duel_effect_coin.txt layout).  W0 == 0 / W1 == 0 select the face
+      shown; FLAG & 0x1F = owner slot.  Queued by card effects with W0 = the stored dialog result
+      (DAT_00a558B4).
+0xE2, 0xE3, 0xE4  DICE ROLL ANIMATION [HIGH]  all three codes run FUN_0040A6F0 (the opcode value is
+      not read by the handler).  W0 = result 1-6, W1 low 5 bits = player slot. The roll itself must 
+	  be chosen by the caller (GetRandomNumber(6)+1) BEFORE queueing, so it is the same on both
+	  clients.
+0xE5  EFFECT SPRITE WITH VARIANT [LOW]  FUN_00409990 (variant = W1 % 5).
+0xE6  SUMMON ANNOUNCEMENT / TRIBUTE EFFECT [MED]  FUN_00407C30 -> FUN_00403C70(side, W0, FLAG).
+      W0 = REAL card id.  Queued by Normal Summon, Set, FUN_OnSpecialSummon and FUN_005AD320.
+0xE7  NOT HANDLED.
+0xE8  SET THREE-CARD DISPLAY GLOBALS [MED]  FUN_00408260: stores the internal ids of W0, W1 and
+      FLAG in DAT_005F25D8 / 25DC / 25E0.  Queued by FUN_005921B0 (fusion/summon preparation).
+0xE9  SHOW SUMMON POSITION UI [LOW]  FUN_004082C0 (FUN_00403D90 + an effect object).  FUN_005921B0
+      queues it with a position-select type and flags.
+0xEA  CLEAR BATTLE RESULT DISPLAY [MED]  FUN_004086C0.
+0xEB  MESSAGE WINDOW TEXT [LOW]  FUN_0040B660 -> FUN_0048CAE0(W0).
+0xEC  HIDE UI ELEMENT [LOW]  FUN_0040B6C0: clears byte +0xC4 of the UI object at
+      DAT_005F3280+0x133C.      0xEE  same for byte +0x170 (FUN_0040B850).
+0xED  OPEN DIALOG [LOW]  FUN_0040B710 (builds a dialog descriptor, FUN_GetDialog / FUN_0048C2B0).
+0xEF  RUN DIALOG AND WAIT [LOW]  FUN_0040B8A0 (FUN_0048D000/0048D0A0, waits for the controller).
+0xF0  CLOSE DIALOG [LOW]  FUN_0040BA10 -> FUN_0048D140.
+0xF1  WAIT W0 FRAMES [HIGH]  FUN_0040BA70: stays busy until the step counter reaches W0, then
+      finishes.  Used for pacing (W_RevealTopCard queues 0xF1 with 0x1E frames).
+0xF2  SET DIALOG/SELECTION UI PARAMETERS [LOW]  FUN_0040BAB0 (writes fields +0x18.. of the object at
+      DAT_005F3280+0x133C from W0/W1/FLAG).
+0xF3  SOUND / MUSIC CUE [LOW]  FUN_0040BB20 (FUN_005BF1E0 / FUN_005BF200 / FUN_00418E70).
+0xF4  REVEAL CARD FACE AT A LOCATION [LOW]  FUN_0040BC00 (UI card object at (side, W0), card = W1).
+0xF5  SHOW DIALOG MESSAGE WITH CARD NAME [MED]  FUN_0040BE50 (FUN_GetCardName + FUN_CombineDLG +
+      FUN_ShowDialog); W0 = card, W1 = dialog id (ids 0xA9..0xCB are handled separately).
+0xF6  BANNER TEXT [LOW]  FUN_0040BF80 -> FUN_00413E50(W0), FUN_00413E80.
+0xF7  SET UI COUNTER [LOW]  FUN_0040BFB0: object+0x1C = (FLAG << 16) + W0.
+0xF8  CONDITIONAL SKIP IN THE COMMAND LOG [MED]  FUN_0040C010: if the stored dialog result
+      (DAT_00A558B4) == W1, run FUN_0040C040.
+0xF9  SKIP TO MARKER [MED]  FUN_0040C040: walks the duel log forward until it finds a 0xFA command
+      whose W0 equals this command's W0.  (Branching inside recorded/replayed command streams.)
+0xFA  MARKER / LABEL [HIGH]  no-op target of 0xF8 / 0xF9 (W0 = label id).
+0xFB  WAIT FOR SELECTION-LIST RESULT [MED]  FUN_0040C0E0: waits until the selection-list UI
+      (DAT_005F3280+0x1308) is closed and then stores DAT_00A558B4 = DAT_SelectedItemIndex.
+0xFC  RESTORE SELECTION RESULT (replay) [LOW]  FUN_0040C190: with W0 == 1, searches the selection
+      list for the entry whose card id equals W1 and selects it.
+0xFD, 0xFE  NOT HANDLED.
+0xFF  SET UI CARD OBJECT'S CARD [LOW]  FUN_0040C200: UI card object at (side, loc = byte of W0,
+      index = byte), calls its vtable slot 4 with the internal id of W1.
+0x100 UI [LOW]  FUN_0040C0B0 -> FUN_0048D5B0(W0).  (The only code above 0xFF; opcode & 0xFFF.)
+
+---- Codes with NO case in the processor (they only clear the busy bit) ---------------------
+0x00 0x09 0x0F 0x10 0x1C 0x1D 0x22-0x2F 0x36 0x3D-0x3F 0x44-0x4C 0x4E 0x4F 0x5B-0x5F 0x69 0x6D
+0x89 0x8C 0x93 0x96 0x98-0xA0 0xA3 0xA4 0xA8-0xAC 0xAF 0xB3 0xB4 0xB6-0xBF 0xC8-0xCA 0xD5
+0xD9-0xDB 0xE7 0xFD 0xFE
+(Everything from 0x101 up is also unhandled.)  172 codes are handled in total.
+
+------------------------------------------------------------------------------
+ PART 4.  RECIPES (verified against existing call sites)
+------------------------------------------------------------------------------
+ sideBit = (side ? 0x8000u : 0u)
+
+ Gain / lose LP with the animated counter and floating number
+     QueueCommand(sideBit | 0x42, amount, 0, 1);       // gain
+     QueueCommand(sideBit | 0x43, amount, 0, 1);       // lose (damage); flag 0 = no number popup
+ Draw N cards
+     QueueCommand(sideBit | 0x61, 1, N, 0);            // W1 = N (game callers pass 1,1 for one card)
+ Mill / banish top of deck
+     QueueCommand(sideBit | 0x62, count, 0 /*grave*/ or 1 /*banish*/, byEffectFlag);
+ Move any card between containers (the most general state change)
+     QueueCommand(sideBit | 0x8E,
+                  (srcInstance << 8) | (srcLoc << 1) | srcOwner,
+                  (destIndex   << 8) | (destLoc << 1) | destOwner,
+                  flag);
+ Deck / grave / hand / extra single-card moves by id (internal id!)
+     0x64 deck->hand, 0x67 deck->grave, 0x68 deck->banish, 0xD2 grave->hand, 0xD0/0xD1
+     grave->deck top/bottom, 0xD4 grave->banish, 0xDE banish->grave, 0xDD extra->grave,
+     0xC3 hand(index)->deck.  Silent versions: 0x65, 0x6A/0x6B, 0x7D, 0x7E, 0xC2, 0xCB, 0xD3,
+     0xD7, 0xDC.
+ Negate the chain link currently on top
+     QueueCommand(sideBit | 0xB0, 0, 0, 0);            // data
+     QueueCommand(sideBit | 0xB1, place, 1, 0);        // animation
+ Roll a die (same result on both clients because only the roller queues it)
+     roll = GetRandomNumber(6) + 1;  QueueCommand(sideBit | 0xE2, roll, slot & 0x1F, 0);
+ Pause between commands
+     QueueCommand(sideBit | 0xF1, frames, 0, 0);
+ Show that a card was activated
+     QueueCommand(sideBit | 0x1E, realCardId, 1, 0);
+ Highlight the card the player picked
+     QueueCommand(sideBit | 0x08, ownerSide, (index << 8) | locationCode, 0);

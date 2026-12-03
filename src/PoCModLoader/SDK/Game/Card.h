@@ -3,12 +3,7 @@
 #include <cstdint>
 #include <vector>
 #include "../../Shared/Types/Types.h"
-
-#ifdef MODLOADER_EXPORTS
-	#define MOD_API __declspec(dllexport)
-#else
-	#define MOD_API __declspec(dllimport)
-#endif
+#include "../Export.h"
 
 namespace YGO
 {
@@ -44,6 +39,7 @@ namespace YGO
 		void Move(Location destination);
 		// Moves the card from anywhere to either the top or bottom of the deck.
 		void MoveToDeck(bool top);
+		void NormalSummon(bool set = false);
 		void ChangeID(uint16_t newID);
 
 		bool CanBeRevived();

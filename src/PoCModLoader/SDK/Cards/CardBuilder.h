@@ -5,10 +5,11 @@
 #include "SummonDefinition.h"
 #include "../Effects/EffectCallbacks.h"
 #include "../../Shared/Types/Types.h"
+#include "../Export.h"
 
 namespace YGO
 {
-	class CardBuilder
+	class MOD_API CardBuilder
 	{
 	public:
 		explicit CardBuilder(uint16_t cardID);

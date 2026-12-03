@@ -16,4 +16,5 @@ namespace Engine::Functions::GameState
 	uint32_t CanPlayerSummon(uint8_t playerIdx);
 	uint32_t CanBeRevived(unsigned int* cardDWORD);
 	uint32_t CanBeTributed(uint8_t playerIdx, uint8_t side, uint8_t zone);
+	uint32_t GetSummonZone(uint8_t playerIdx);
 }

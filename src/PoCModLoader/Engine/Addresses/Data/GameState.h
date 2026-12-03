@@ -24,6 +24,10 @@ namespace Engine::Addresses::Data::GameState
 	// upper byte = summon state
 	inline constexpr uintptr_t GAME_STATE = 0x00a57808;
 	inline constexpr uintptr_t SUMMON_PARAM = 0x00A55080;
+	inline constexpr uintptr_t SUMMONED_CARD = 0x00a55084;
+	inline constexpr uintptr_t SUMMONED_DWORD = 0x00a55088;
+	inline constexpr uintptr_t SUMMON_TYPE = 0X00a5508c;
+	inline constexpr uintptr_t SUMMON_FLAGS = 0x00a5508e;
 	// contains the turn player in the lowest bit, and the current phase in the upper bits
 	inline constexpr uintptr_t TURN_INFO = 0x00a577fa;
 	// contains the local side in the lowest bit and the player type

@@ -94,7 +94,7 @@
       <PreprocessorDefinitions>WIN32;MODLOADER_EXPORTS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <AdditionalIncludeDirectories>$(SolutionDir)src\Mods;$(SolutionDir)include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
@@ -221,6 +221,7 @@
     <ClInclude Include="SDK\Cards\SummonDefinition.h" />
     <ClInclude Include="SDK\Effects\EffectCallbacks.h" />
     <ClInclude Include="SDK\Event\Events.h" />
+    <ClInclude Include="SDK\Export.h" />
     <ClInclude Include="SDK\Game\Card.h" />
     <ClInclude Include="SDK\Game\Duel.h" />
     <ClInclude Include="SDK\Game\Player.h" />

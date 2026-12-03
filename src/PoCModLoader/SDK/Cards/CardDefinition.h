@@ -5,8 +5,7 @@
 #include "../../Shared/Types/Types.h"
 #include "../Effects/EffectCallbacks.h"
 #include "../Game/Duel.h"
-
-#include <vector>
+#include "../Export.h"
 
 namespace YGO
 {
@@ -14,7 +13,7 @@ namespace YGO
 	using CardLimit = Shared::Types::CardLimit;
 	using SpellSpeed = Shared::Types::SpellSpeed;
 	
-	struct CardDefinition
+	struct MOD_API CardDefinition
 	{
 		uint16_t cardID;
 		EffectCallbacks effect = {};

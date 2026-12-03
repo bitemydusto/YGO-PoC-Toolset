@@ -4,12 +4,7 @@
 #include "Card.h"
 #include "ZoneEffect.h"
 #include "../../Shared/Types/Types.h"
-
-#ifdef MODLOADER_EXPORTS
-	#define MOD_API __declspec(dllexport)
-#else
-	#define MOD_API __declspec(dllimport)
-#endif
+#include "../Export.h"
 
 namespace YGO
 {

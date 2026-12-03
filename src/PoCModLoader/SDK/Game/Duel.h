@@ -7,13 +7,7 @@
 #include "../../Engine/Addresses/Data/GameState.h"
 #include "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
-
-#ifdef MODLOADER_EXPORTS
-	#define MOD_API __declspec(dllexport)
-#else
-	#define MOD_API __declspec(dllimport)
-#endif
-
+#include "../Export.h"
 
 namespace YGO
 {

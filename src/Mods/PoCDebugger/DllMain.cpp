@@ -86,6 +86,7 @@ void Start()
     commands.push_back({"ss", "ss <player> <cardID>", 2, (uintptr_t)SummonCommand});
     commands.push_back({"play", "play <player> <handIdx>", 2, (uintptr_t)PlayCommand});
 	commands.push_back({ "shuffle", "shuffle <player>", 1, (uintptr_t)ShuffleCommand });
+	commands.push_back({ "ns", "ns <handIdx> [set]", 2, (uintptr_t)NormalSummonCommand });
 
     std::string line;
 
@@ -177,6 +178,13 @@ void SummonCommand(uint8_t player, uint16_t cardID)
 	//duel->players[player].deck[0].fullValue = topcard;
 
  //   FUN::SpecialSummon(player, &(duel->players[player].deck[0].fullValue), 1, 0x20, 0x0d, player);
+}
+void NormalSummonCommand(uint8_t handIdx, bool set)
+{
+	uint8_t local = YGO::Duel::getPlayer(0).isLocal() ? 0 : 1;
+
+	if (handIdx >= YGO::Duel::getPlayer(local).cardsInHand()) return;
+	YGO::Duel::getPlayer(local).hand(handIdx).NormalSummon(set);
 }
 void PlayCommand(uint8_t player, uint16_t handIdx)
 {

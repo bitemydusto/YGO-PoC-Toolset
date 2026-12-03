@@ -1,16 +1,17 @@
 #pragma once
 
 #include <cstdint>
+#include "../Export.h"
 
 namespace YGO
 {
-	enum class SummonRestriction : uint8_t
+	enum class MOD_API SummonRestriction : uint8_t
 	{
 		None = 0,
 		SpecialFirst = 1,
 		SpecialOnly = 2,
 	};
-	struct SummonDefinition
+	struct MOD_API SummonDefinition
 	{
 		bool canNormalSummon = true;
 		bool hasInherentSpecialSummon = false;

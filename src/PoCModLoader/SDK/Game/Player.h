@@ -4,12 +4,7 @@
 #include "Card.h"
 #include "Zone.h"
 #include "../../Shared/Types/Types.h"
-
-#ifdef MODLOADER_EXPORTS
-#define MOD_API __declspec(dllexport)
-#else
-#define MOD_API __declspec(dllimport)
-#endif
+#include "../Export.h"
 
 namespace YGO
 {
@@ -70,6 +65,7 @@ namespace YGO
 		void OpenSelectionMenu(uint8_t selectionCount, Location location, void(*)(std::vector<Card>& list));
 		void ShuffleDeck();
 		void ClearHardOncePerTurnFlags();
+		void SetNormalSummonedThisTurn(bool summoned);
 		
 		bool CanSummon();
 		bool UsedCardEffectThisTurn(uint16_t cardID);

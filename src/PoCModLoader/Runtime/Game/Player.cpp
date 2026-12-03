@@ -219,6 +219,12 @@ namespace YGO
 	{
 		cardEffectsUsedThisTurn.clear();
 	}
+	void Player::SetNormalSummonedThisTurn(bool summoned)
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		if (summoned) duel->players[this->playerIndex].playerZone.stateFlags |= 0x20000;
+		else duel->players[this->playerIndex].playerZone.stateFlags &= ~0x20000;
+	}
 
 
 	bool Player::CanSummon()

@@ -311,5 +311,8 @@
     <ClInclude Include="Runtime\Patch\UI\UI.h">
       <Filter>Runtime\Patch\UI</Filter>
     </ClInclude>
+    <ClInclude Include="SDK\Export.h">
+      <Filter>SDK</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

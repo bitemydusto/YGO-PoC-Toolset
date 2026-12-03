@@ -1,10 +1,10 @@
-
-
 #include "../../SDK/Game/Card.h"
 #include "../../Engine/Functions/CardProperty.h"
 #include  "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
+#include "../../Engine/Structures/Duel.h"
 #include "../../Shared/Types/Types.h"
+#include "../Operations/Actions.h"
 
 namespace YGO
 {
@@ -93,6 +93,18 @@ namespace YGO
 	{
 		uint32_t newDWORD = *this->cardDWORD & 0xfffff000 | (Engine::Functions::CardProperty::GetCardId(newID) & 0xfff);
 		*this->cardDWORD = newDWORD;
+	}
+	void Card::NormalSummon(bool set)
+	{
+		if (this->location != Location::HAND) return;
+
+		uint8_t zone = Engine::Functions::GameState::GetSummonZone(this->side);
+		int handIdx = Runtime::Operations::Actions::GetCardIndexFromLocation(this->side, *this->cardDWORD, Location::HAND);
+		if (handIdx < 0) return;
+		Runtime::Operations::Actions::SummonFromHand(this->cardDWORD, this->owner(), this->side, zone, handIdx, set ? false : true, set, false);
+
+		auto duel = Engine::Structures::Duel::getDuel();
+		duel->players[this->side].playerZone.stateFlags |= 0x20000;
 	}
 
 

@@ -2,12 +2,7 @@
 
 #include <cstdint>
 #include "Card.h"
-
-#ifdef MODLOADER_EXPORTS
-	#define MOD_API __declspec(dllexport)
-#else
-	#define MOD_API __declspec(dllimport)
-#endif
+#include "../Export.h"
 
 namespace YGO
 {

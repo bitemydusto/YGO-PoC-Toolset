@@ -125,8 +125,7 @@ namespace YGO
 		if (count > this->cardsInDeck()) count = this->cardsInDeck();
 		for (uint8_t i = 0; i < count; i++)
 		{
-			if (banish) RevealTopCard();
-			deck(0).Move(banish ? Location::BANISHED : Location::GRAVE);
+			deck(i).Move(banish ? Location::BANISHED : Location::GRAVE);
 		}
 	}
 	void Player::Discard(uint8_t handIndex, bool banish)

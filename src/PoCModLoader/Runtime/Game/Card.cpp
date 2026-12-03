@@ -89,6 +89,11 @@ namespace YGO
 			0
 		);
 	}
+	void Card::ChangeID(uint16_t newID)
+	{
+		uint32_t newDWORD = *this->cardDWORD & 0xfffff000 | (Engine::Functions::CardProperty::GetCardId(newID) & 0xfff);
+		*this->cardDWORD = newDWORD;
+	}
 
 
 	bool Card::CanBeRevived()

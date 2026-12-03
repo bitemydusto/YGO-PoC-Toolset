@@ -8,9 +8,16 @@
 #include "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
 
+#ifdef MODLOADER_EXPORTS
+	#define MOD_API __declspec(dllexport)
+#else
+	#define MOD_API __declspec(dllimport)
+#endif
+
+
 namespace YGO
 {
-	class Duel
+	class MOD_API Duel
 	{
 		using DialogMode = Shared::Types::DialogMode;
 		using Phase = Shared::Types::Phase;

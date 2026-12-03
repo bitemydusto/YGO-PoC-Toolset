@@ -8,8 +8,7 @@
 #include <string>
 #include <sstream>
 
-#include "GameData.h"
-#include "HookAPI.h"
+#include "YGO.h"
 #include "Command.h"
 
 
@@ -34,3 +33,4 @@ void RollCommand(uint32_t playerIdx, uint32_t sideIdx, uint8_t diceCmd);
 void SummonCommand(uint8_t player, uint16_t cardID);
 void PlayCommand(uint8_t player, uint16_t handIdx);
 void RandomDiscardCommand(uint8_t player, uint32_t amount);
+void ShuffleCommand(uint32_t playerIdx);

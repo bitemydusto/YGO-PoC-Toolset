@@ -3,9 +3,15 @@
 #include <cstdint>
 #include "Card.h"
 
+#ifdef MODLOADER_EXPORTS
+	#define MOD_API __declspec(dllexport)
+#else
+	#define MOD_API __declspec(dllimport)
+#endif
+
 namespace YGO
 {
-	enum class ZoneEffectType : uint8_t
+	enum class MOD_API ZoneEffectType : uint8_t
 	{
 		Equip = 0x1,
 		Absorb = 0x5,
@@ -15,7 +21,7 @@ namespace YGO
 		OncePerTurnFlag = 0xf
 	};
 
-	class ZoneEffect
+	class MOD_API ZoneEffect
 	{
 	public:
 		virtual ~ZoneEffect() = default;

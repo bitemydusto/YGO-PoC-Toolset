@@ -1,8 +1,15 @@
 #include "Patches.h"
+#include "Predicate/Predicate.h"
+#include "UI/UI.h"
 #include "../../Shared/Logger/Logger.h"
 
 namespace Runtime::Patch
 {
+	void InstallAll()
+	{
+		Predicate::Install();
+		UI::Install();
+	}
     void PatchBytes(uintptr_t address, const void* data, size_t size)
     {
         DWORD old;

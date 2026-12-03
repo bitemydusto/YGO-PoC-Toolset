@@ -1,6 +1,5 @@
 #include "Debugger.h"
 
-GameData::Duel* duel = GameData::GetDuel();
 std::vector<Command> commands;
 
 DWORD WINAPI MainThread(LPVOID lpParam)
@@ -86,6 +85,7 @@ void Start()
     commands.push_back({"roll", "roll <player> <side> <diceCmd>", 3, (uintptr_t)RollCommand});
     commands.push_back({"ss", "ss <player> <cardID>", 2, (uintptr_t)SummonCommand});
     commands.push_back({"play", "play <player> <handIdx>", 2, (uintptr_t)PlayCommand});
+	commands.push_back({ "shuffle", "shuffle <player>", 1, (uintptr_t)ShuffleCommand });
 
     std::string line;
 
@@ -158,45 +158,45 @@ void CallCommand(uintptr_t address, uint32_t argsAddress)
 }
 void MillCommand(uint32_t playerIdx, uint32_t amount)
 {
-	FUN::MillCards(playerIdx, amount, 1);
+	YGO::Duel::getPlayer(playerIdx).Mill(amount, true);
 }
 void DrawCommand(uint32_t playerIdx, uint32_t amount)
 {
-	FUN::DrawCards(playerIdx, amount);
+	YGO::Duel::getPlayer(playerIdx).Draw(amount);
 }
 void AddCommand(uint8_t player, uint16_t cardID)
 {
-	uint32_t topcard = Utils::ReadUint32((void*)(GameData::BASE_PLAYER_ADDRESS + GameData::PLAYER_OFFSET * player + 0x810));
-	uint16_t cardIntID = FUN::GetCardIntID(cardID);
-	topcard = (topcard & 0xFFFFF000) | (cardIntID & 0xFFF);
-	Utils::WriteUint32((void*)(GameData::BASE_PLAYER_ADDRESS + GameData::PLAYER_OFFSET * player + 0x810), topcard);
-
-	DrawCommand(player, 1);
+	YGO::Duel::getPlayer(player).deck(0).ChangeID(cardID);
+    YGO::Duel::getPlayer(player).Draw();
 }
 void SummonCommand(uint8_t player, uint16_t cardID)
 {
-    uint32_t topcard = duel->players[player].deck[0].fullValue;
-    uint16_t cardIntID = FUN::GetCardIntID(cardID);
-    topcard = (topcard & 0xFFFFF000) | (cardIntID & 0xFFF);
-	duel->players[player].deck[0].fullValue = topcard;
+ //   uint32_t topcard = duel->players[player].deck[0].fullValue;
+ //   uint16_t cardIntID = FUN::GetCardIntID(cardID);
+ //   topcard = (topcard & 0xFFFFF000) | (cardIntID & 0xFFF);
+	//duel->players[player].deck[0].fullValue = topcard;
 
-    FUN::SpecialSummon(player, &(duel->players[player].deck[0].fullValue), 1, 0x20, 0x0d, player);
+ //   FUN::SpecialSummon(player, &(duel->players[player].deck[0].fullValue), 1, 0x20, 0x0d, player);
 }
 void PlayCommand(uint8_t player, uint16_t handIdx)
 {
-    uint8_t hand = handIdx;
-    uint8_t turn = player;
+ //   uint8_t hand = handIdx;
+ //   uint8_t turn = player;
 
-    uint32_t pack = 0x45C | 0x200000 | (hand << 16) | ((player ^ turn) << 24) | (player << 31);
+ //   uint32_t pack = 0x45C | 0x200000 | (hand << 16) | ((player ^ turn) << 24) | (player << 31);
 
-	FUN::QueueEffect(pack, duel->players[player].hand[hand].GetInstance(), 0);
+	//FUN::QueueEffect(pack, duel->players[player].hand[hand].GetInstance(), 0);
 }
 void RandomDiscardCommand(uint8_t player, uint32_t amount)
 {
-	FUN::DiscardRandomCard(player, 0, amount);
+	YGO::Duel::getPlayer(player).DiscardRandom(amount);
 }
-void RollCommand(uint32_t playerIdx, uint32_t sideIdx, uint8_t diceCmd)
+void RollCommand(uint32_t playerIdx, uint32_t sideIdx, uint8_t diceCmd = 0)
 {
-    uint32_t result = FUN::W_RollDice(playerIdx, sideIdx, diceCmd);
+    uint8_t result = YGO::Duel::getPlayer(playerIdx).RollDice();
     std::cout << "Rolled: " << result << "\n";
+}
+void ShuffleCommand(uint32_t playerIdx)
+{
+	YGO::Duel::getPlayer(playerIdx).ShuffleDeck();
 }

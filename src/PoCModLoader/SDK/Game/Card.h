@@ -4,9 +4,15 @@
 #include <vector>
 #include "../../Shared/Types/Types.h"
 
+#ifdef MODLOADER_EXPORTS
+	#define MOD_API __declspec(dllexport)
+#else
+	#define MOD_API __declspec(dllimport)
+#endif
+
 namespace YGO
 {
-	class Card
+	class MOD_API Card
 	{
 		using Location = Shared::Types::Location;
 		using Attribute = Shared::Types::Attribute;
@@ -38,6 +44,7 @@ namespace YGO
 		void Move(Location destination);
 		// Moves the card from anywhere to either the top or bottom of the deck.
 		void MoveToDeck(bool top);
+		void ChangeID(uint16_t newID);
 
 		bool CanBeRevived();
 	private:

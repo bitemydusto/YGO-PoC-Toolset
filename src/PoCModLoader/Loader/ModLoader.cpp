@@ -1,5 +1,6 @@
 #include "ModLoader.h"
 #include "CRC.h"
+#include "../Runtime/Patch/Patches.h"
 #include "../Shared/Logger/Logger.h"
 
 namespace logger = Shared::Logger;
@@ -9,7 +10,7 @@ bool ModLoader::Initialize()
 {
 	if (!WaitForGameReady()) return false;
 	CRC::CheckGameHash();
-	// Install hooks
+	Runtime::Patch::InstallAll();
 
 	logger::Log("ModLoader initialized!");
 	LoadDLLs();

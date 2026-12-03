@@ -79,6 +79,9 @@
     <Filter Include="Runtime\Registry">
       <UniqueIdentifier>{839bd44c-fee5-4ecf-9792-ebafaab9aea5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Runtime\Patch\UI">
+      <UniqueIdentifier>{814bcf61-4800-4e24-aa61-8a0f62c9100a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DllMain.cpp">
@@ -149,6 +152,12 @@
     </ClCompile>
     <ClCompile Include="Runtime\Patch\Predicate\CanBeRevived.cpp">
       <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\UI\UI.cpp">
+      <Filter>Runtime\Patch\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\UI\SelectionListPopulation.cpp">
+      <Filter>Runtime\Patch\UI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -298,6 +307,9 @@
     </ClInclude>
     <ClInclude Include="Runtime\Registry\Registry.h">
       <Filter>Runtime\Registry</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\UI\UI.h">
+      <Filter>Runtime\Patch\UI</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

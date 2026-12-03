@@ -37,8 +37,10 @@ namespace YGO
 		void ToHand();
 		void ToDeck(bool top);
 		void ShuffleIntoDeck();
+		void AddOncePerTurnFlag();
 
 		bool CanBeTributed(const Player& tributeBy);
+		bool UsedEffectThisTurn();
 		void MarkForTribute();
 		void MarkForFusion();
 	private:

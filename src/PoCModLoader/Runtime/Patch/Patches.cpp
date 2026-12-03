@@ -37,7 +37,7 @@ namespace Runtime::Patch
         }
 
         DWORD old;
-        if (VirtualProtect((void*)address, length, PAGE_EXECUTE_READWRITE, &old)) return;
+        if (!VirtualProtect((void*)address, length, PAGE_EXECUTE_READWRITE, &old)) return;
 
         uintptr_t src_addr = reinterpret_cast<uintptr_t>(address);
         uintptr_t dst_addr = reinterpret_cast<uintptr_t>(dest);

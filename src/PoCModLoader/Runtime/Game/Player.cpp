@@ -207,21 +207,33 @@ namespace YGO
 				flags = 0;
 				break;
 		}
-		// Uses the reusable population function registered for card id 1
-		//reusable_population_function = [dwordList, flags]() { Runtime::Operations::Actions::ChangeSelectionList(dwordList, flags); };
+		// Uses the reusable population function registered for card id 1 (blue-eyes)
+		Duel::selectionListPopulationFunction = [dwordList, flags]() { Runtime::Operations::Actions::ChangeSelectionList(dwordList, flags); };
 
-		// Uses card id 1 as a reusable placeholder for the selection list, since it is not used in the selection process
 		Engine::Functions::Action::InitiateSelectionList(this->playerIndex, selectionCount == 1 ? 6 : selectionCount + 6, 1, (uint8_t)location);
 	}
 	void Player::ShuffleDeck()
 	{
 		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0x60, 0, 0, 0);
 	}
+	void Player::ClearHardOncePerTurnFlags()
+	{
+		cardEffectsUsedThisTurn.clear();
+	}
+
 
 	bool Player::CanSummon()
 	{
 		return Engine::Functions::GameState::CanPlayerSummon(this->playerIndex) != 0 &&
 			   Engine::Functions::GameState::NumberOfEmptyValidSummonZones(this->playerIndex) != 0;
+	}
+	bool Player::UsedCardEffectThisTurn(uint16_t cardID)
+	{
+		for (const auto id : cardEffectsUsedThisTurn)
+		{
+			if (id == cardID) return true;
+		}
+		return false;
 	}
 	uint32_t Player::IsCardFaceUpOnField(uint16_t cardID)
 	{

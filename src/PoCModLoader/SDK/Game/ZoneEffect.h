@@ -12,6 +12,7 @@ namespace YGO
 		Permanent = 0xb,
 		Temporary = 0xc,
 		WithCounter = 0xd,
+		OncePerTurnFlag = 0xf
 	};
 
 	class ZoneEffect

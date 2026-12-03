@@ -183,6 +183,8 @@
     <ClCompile Include="Runtime\Patch\Patches.cpp" />
     <ClCompile Include="Runtime\Patch\Predicate\CanBeRevived.cpp" />
     <ClCompile Include="Runtime\Patch\Predicate\Predicate.cpp" />
+    <ClCompile Include="Runtime\Patch\UI\SelectionListPopulation.cpp" />
+    <ClCompile Include="Runtime\Patch\UI\UI.cpp" />
     <ClCompile Include="Runtime\Registry\Registry.cpp" />
     <ClCompile Include="SDK\Cards\CardBuilder.cpp" />
     <ClCompile Include="Shared\Logger\Logger.cpp" />
@@ -212,6 +214,7 @@
     <ClInclude Include="Runtime\Operations\Actions.h" />
     <ClInclude Include="Runtime\Patch\Patches.h" />
     <ClInclude Include="Runtime\Patch\Predicate\Predicate.h" />
+    <ClInclude Include="Runtime\Patch\UI\UI.h" />
     <ClInclude Include="Runtime\Registry\Registry.h" />
     <ClInclude Include="SDK\Cards\CardBuilder.h" />
     <ClInclude Include="SDK\Cards\CardDefinition.h" />

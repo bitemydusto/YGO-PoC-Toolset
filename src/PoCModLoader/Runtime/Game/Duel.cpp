@@ -16,10 +16,6 @@ namespace YGO
 	{
 		return Player(index);
 	}
-	Shared::Structures::EffectBlock* Duel::getCurrentEffectBlock()
-	{
-		return YGO::currentEffectBlock;
-	}
 
 	void Duel::ShowDialog(const char* dlgText, Shared::Types::DialogMode mode, uint16_t cardID)
 	{

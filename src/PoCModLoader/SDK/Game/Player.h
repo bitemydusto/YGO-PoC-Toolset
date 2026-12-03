@@ -63,9 +63,14 @@ namespace YGO
 		// The "location" parameter specifies where the cards are located, for the purpose of displaying the icons above the cards in the selection menu.
 		void OpenSelectionMenu(uint8_t selectionCount, Location location, void(*)(std::vector<Card>& list));
 		void ShuffleDeck();
+		void ClearHardOncePerTurnFlags();
 		
 		bool CanSummon();
+		bool UsedCardEffectThisTurn(uint16_t cardID);
 		// Returns the number of face-up monsters on the field with the given cardID
-		uint32_t IsCardFaceUpOnField(uint16_t cardID);		
+		uint32_t IsCardFaceUpOnField(uint16_t cardID);	
+
+	private:
+		std::vector<uint16_t> cardEffectsUsedThisTurn;
 	};
 }

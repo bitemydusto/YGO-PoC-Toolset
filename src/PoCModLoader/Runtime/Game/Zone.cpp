@@ -63,7 +63,7 @@ namespace YGO
 		auto duel = Engine::Structures::Duel::getDuel();
 		for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
 		{
-			const auto type = static_cast<ZoneEffectType>(duel->players[this->side].cardZones[this->index].zoneEffects[i].type & 0x0f);
+			const auto type = static_cast<ZoneEffectType>(duel->players[this->side].cardZones[this->index].zoneEffects[i].type & 0xf);
 			switch (type)
 			{
 				case ZoneEffectType::Equip:
@@ -128,14 +128,14 @@ namespace YGO
 		Shared::Structures::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
-		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock(), maskGen.GenerateMask(), Location::GRAVE, 2);
+		Engine::Functions::Action::SendCardFromField(Duel::currentEffectBlock, maskGen.GenerateMask(), Location::GRAVE, 2);
 	}
 	void Zone::Banish()
 	{
 		Shared::Structures::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
-		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock(), maskGen.GenerateMask(), Location::BANISHED, 0);
+		Engine::Functions::Action::SendCardFromField(Duel::currentEffectBlock, maskGen.GenerateMask(), Location::BANISHED, 0);
 	}
 	void Zone::ToHand()
 	{
@@ -143,7 +143,7 @@ namespace YGO
 		maskGen.zones[this->side][this->index] = true;
 		bool extra = this->card().subType() == Shared::Types::CardSubType::FUSION;
 
-		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock(), maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
+		Engine::Functions::Action::SendCardFromField(Duel::currentEffectBlock, maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
 	}
 	void Zone::ToDeck(bool top)
 	{
@@ -154,10 +154,29 @@ namespace YGO
 		this->card().MoveToDeck(true);
 		Duel::getPlayer(this->side).ShuffleDeck();
 	}
+	void Zone::AddOncePerTurnFlag()
+	{
+		Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, 0, 0xf);
+	}
+
 
 	bool Zone::CanBeTributed(const Player& tributeBy)
 	{
 		return Engine::Functions::GameState::CanBeTributed(tributeBy.playerIndex, this->side, this->index) != 0;
+	}
+	bool Zone::UsedEffectThisTurn()
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
+		{
+			const auto type = static_cast<ZoneEffectType>(duel->players[this->side].cardZones[this->index].zoneEffects[i].type & 0xf);
+			if (type == ZoneEffectType::OncePerTurnFlag)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 	void Zone::MarkForTribute()
 	{
@@ -165,6 +184,6 @@ namespace YGO
 	}
 	void Zone::MarkForFusion()
 	{
-		Engine::Functions::Action::MarkCardForFusion(this->side, this->index < 5 ? Location::MONSTERZONE : Location::SPELLTRAPZONE, this->index);
+		Engine::Functions::Action::MarkCardForFusion(this->side, (Location)this->index, this->index);
 	}
 }

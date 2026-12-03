@@ -54,6 +54,7 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.props" />
   </ImportGroup>
   <ImportGroup Label="Shared">
   </ImportGroup>
@@ -180,6 +181,9 @@
     <ClCompile Include="Runtime\Game\ZoneEffect.cpp" />
     <ClCompile Include="Runtime\Operations\Actions.cpp" />
     <ClCompile Include="Runtime\Patch\Patches.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\CanBeRevived.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\Predicate.cpp" />
+    <ClCompile Include="Runtime\Registry\Registry.cpp" />
     <ClCompile Include="SDK\Cards\CardBuilder.cpp" />
     <ClCompile Include="Shared\Logger\Logger.cpp" />
     <ClCompile Include="StockCards.cpp" />
@@ -207,6 +211,8 @@
     <ClInclude Include="PatchLoader.h" />
     <ClInclude Include="Runtime\Operations\Actions.h" />
     <ClInclude Include="Runtime\Patch\Patches.h" />
+    <ClInclude Include="Runtime\Patch\Predicate\Predicate.h" />
+    <ClInclude Include="Runtime\Registry\Registry.h" />
     <ClInclude Include="SDK\Cards\CardBuilder.h" />
     <ClInclude Include="SDK\Cards\CardDefinition.h" />
     <ClInclude Include="SDK\Cards\SummonDefinition.h" />
@@ -236,5 +242,6 @@
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.targets" />
   </ImportGroup>
 </Project>

@@ -37,7 +37,7 @@ namespace Runtime::Patch
         }
 
         DWORD old;
-        VirtualProtect((void*)address, length, PAGE_EXECUTE_READWRITE, &old);
+        if (VirtualProtect((void*)address, length, PAGE_EXECUTE_READWRITE, &old)) return;
 
         uintptr_t src_addr = reinterpret_cast<uintptr_t>(address);
         uintptr_t dst_addr = reinterpret_cast<uintptr_t>(dest);
@@ -54,15 +54,20 @@ namespace Runtime::Patch
             memset(reinterpret_cast<uint8_t*>(address) + 5, 0x90, length - 5);
         }
 
-        VirtualProtect((void*)address, length, old, &old);
+        if (!VirtualProtect((void*)address, length, old, &old)) return;
         FlushInstructionCache(GetCurrentProcess(), (void*)address, length);
     }
-    void PatchFunction(uintptr_t address, void(__cdecl* newFunction)())
+    void PatchFunction(uintptr_t address, void* newFunction)
     {
-		PatchJump(address, 5, reinterpret_cast<void*>(newFunction));
+		PatchJump(address, 5, newFunction);
     }
 	void* InstallHook(uintptr_t address, size_t length, void* hook)
 	{
+		if (length < 5 || length > 32)
+		{
+			Shared::Logger::Log(std::format("Failed to install hook at 0x{:X}: length is incorrect", address));
+			return nullptr;
+		}
 		BYTE original[64];
 
 		memcpy(original, (void*)address, length); // Save the original instructions

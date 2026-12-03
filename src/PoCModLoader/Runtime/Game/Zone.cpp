@@ -22,10 +22,7 @@ namespace YGO
 	Card Zone::card()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(
-			&duel->players[this->side].cardZones[this->index].card.fullValue,
-			this->side,
-			this->index < 5 ? Shared::Types::Location::MONSTERZONE : Shared::Types::Location::SPELLTRAPZONE);
+		return Card(&duel->players[this->side].cardZones[this->index].card.fullValue, this->side, Location(this->index));
 	}
 	bool Zone::faceUp()
 	{

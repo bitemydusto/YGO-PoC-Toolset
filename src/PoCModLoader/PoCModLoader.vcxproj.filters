@@ -314,5 +314,8 @@
     <ClInclude Include="SDK\Export.h">
       <Filter>SDK</Filter>
     </ClInclude>
+    <ClInclude Include="Shared\Cards.h">
+      <Filter>Shared</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

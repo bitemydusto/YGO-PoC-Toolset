@@ -14,6 +14,7 @@ namespace YGO
 		using CardType = Shared::Types::CardType;
 		using CardSubType = Shared::Types::CardSubType;
 		using CardTag = Shared::Types::CardTag;
+		using Position = Shared::Types::Position;
 
 	public:
 		Card(uint32_t* cardDWORD, uint8_t side, Location location);
@@ -40,6 +41,10 @@ namespace YGO
 		// Moves the card from anywhere to either the top or bottom of the deck.
 		void MoveToDeck(bool top);
 		void NormalSummon(bool set = false);
+		// Special summons the card using the specified position
+		void SpecialSummon(uint8_t side, Position pos, bool set = false);
+		// Special summons the card using position selection
+		void SpecialSummon(uint8_t side, bool set = false);
 		void ChangeID(uint16_t newID);
 
 		bool CanBeRevived();

@@ -1,4 +1,5 @@
 #include "../../SDK/Game/Card.h"
+#include "../../SDK/Game/Duel.h"
 #include "../../Engine/Functions/CardProperty.h"
 #include  "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
@@ -91,7 +92,7 @@ namespace YGO
 	}
 	void Card::ChangeID(uint16_t newID)
 	{
-		uint32_t newDWORD = *this->cardDWORD & 0xfffff000 | (Engine::Functions::CardProperty::GetCardId(newID) & 0xfff);
+		uint32_t newDWORD = *this->cardDWORD & 0xfffff000 | (Engine::Functions::CardProperty::GetCardIntId(newID) & 0xfff);
 		*this->cardDWORD = newDWORD;
 	}
 	void Card::NormalSummon(bool set)
@@ -106,6 +107,22 @@ namespace YGO
 
 		auto duel = Engine::Structures::Duel::getDuel();
 		duel->players[this->side].playerZone.stateFlags |= 0x20000;
+	}
+	void Card::SpecialSummon(uint8_t side, Position pos, bool set)
+	{
+		if (this->location == Location::MONSTERZONE) return;
+		if (!Duel::getPlayer(this->owner()).CanSetMonsters()) set = false;
+
+		Engine::Functions::Action::SpecialSummonWithSpecifiedPosition(
+			side, this->cardDWORD, set ? 0 : 1, pos == Position::Attack ? 1 : 0, 0x20, (uint8_t)this->location, this->owner());
+	}
+	void Card::SpecialSummon(uint8_t side, bool set)
+	{
+		if (this->location == Location::MONSTERZONE) return;
+		if (!Duel::getPlayer(this->owner()).CanSetMonsters()) set = false;
+
+		Engine::Functions::Action::SpecialSummonWithPositionSelection(
+			(uint32_t)side, this->cardDWORD, set ? 0 : 1, 0x20, (uint32_t)this->location, (uint32_t)this->owner());
 	}
 
 

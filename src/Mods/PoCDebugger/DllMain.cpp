@@ -159,7 +159,7 @@ void CallCommand(uintptr_t address, uint32_t argsAddress)
 }
 void MillCommand(uint32_t playerIdx, uint32_t amount)
 {
-	YGO::Duel::getPlayer(playerIdx).Mill(amount, true);
+	YGO::Duel::getPlayer(playerIdx).Mill(amount);
 }
 void DrawCommand(uint32_t playerIdx, uint32_t amount)
 {
@@ -170,14 +170,10 @@ void AddCommand(uint8_t player, uint16_t cardID)
 	YGO::Duel::getPlayer(player).deck(0).ChangeID(cardID);
     YGO::Duel::getPlayer(player).Draw();
 }
-void SummonCommand(uint8_t player, uint16_t cardID)
+void SummonCommand(uint8_t side, uint16_t cardID)
 {
- //   uint32_t topcard = duel->players[player].deck[0].fullValue;
- //   uint16_t cardIntID = FUN::GetCardIntID(cardID);
- //   topcard = (topcard & 0xFFFFF000) | (cardIntID & 0xFFF);
-	//duel->players[player].deck[0].fullValue = topcard;
-
- //   FUN::SpecialSummon(player, &(duel->players[player].deck[0].fullValue), 1, 0x20, 0x0d, player);
+	YGO::Duel::getPlayer(side).deck(0).ChangeID(cardID);
+    YGO::Duel::getPlayer(side).deck(0).SpecialSummon(side);
 }
 void NormalSummonCommand(uint8_t handIdx, bool set)
 {

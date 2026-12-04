@@ -6,6 +6,7 @@
 #include "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
 #include "../Operations/Actions.h"
+#include "../../Shared/Cards.h"
 
 namespace YGO
 {
@@ -206,10 +207,10 @@ namespace YGO
 				flags = 0;
 				break;
 		}
-		// Uses the reusable population function registered for card id 1 (blue-eyes)
+		// Uses the reusable population function registered for card id 0 (blue-eyes)
 		Duel::selectionListPopulationFunction = [dwordList, flags]() { Runtime::Operations::Actions::ChangeSelectionList(dwordList, flags); };
 
-		Engine::Functions::Action::InitiateSelectionList(this->playerIndex, selectionCount == 1 ? 6 : selectionCount + 6, 1, (uint8_t)location);
+		Engine::Functions::Action::InitiateSelectionList(this->playerIndex, selectionCount == 1 ? 6 : selectionCount + 6, 0, (uint8_t)location);
 	}
 	void Player::ShuffleDeck()
 	{
@@ -243,5 +244,11 @@ namespace YGO
 	uint32_t Player::IsCardFaceUpOnField(uint16_t cardID)
 	{
 		return Engine::Functions::GameState::IsCardFaceUpOnField(cardID);
+	}
+	bool Player::CanSetMonsters()
+	{
+		if (Duel::IsCardFaceUpOnTheField(Shared::Cards::LIGHT_OF_INTERVENTION)) return false;
+
+		return true;
 	}
 }

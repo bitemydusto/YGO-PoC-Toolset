@@ -71,6 +71,7 @@ namespace YGO
 		bool UsedCardEffectThisTurn(uint16_t cardID);
 		// Returns the number of face-up monsters on the field with the given cardID
 		uint32_t IsCardFaceUpOnField(uint16_t cardID);	
+		bool CanSetMonsters();
 
 	private:
 		std::vector<uint16_t> cardEffectsUsedThisTurn;

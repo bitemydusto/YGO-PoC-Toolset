@@ -7,7 +7,7 @@ namespace Runtime::Patch::UI
 	{
 		bool __stdcall Dispatch_SelectionListPopulation(uint16_t cardID, uint32_t playerIdx)
 		{
-			if (cardID == 1 && YGO::Duel::selectionListPopulationFunction)
+			if (cardID == 0 && YGO::Duel::selectionListPopulationFunction)
 			{
 				YGO::Duel::selectionListPopulationFunction();
 				return true;

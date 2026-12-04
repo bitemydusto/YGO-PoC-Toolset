@@ -1,4 +1,7 @@
 #include "../../SDK/Game/Duel.h"
+#include "../../Engine/Addresses/Data/GameState.h"
+#include "../../Engine/Functions/Action.h"
+#include "../../Engine/Functions/GameState.h"
 
 namespace YGO
 {
@@ -37,5 +40,18 @@ namespace YGO
 	uint32_t Duel::IsCardFaceUpOnTheField(uint16_t cardID)
 	{
 		return Engine::Functions::GameState::IsCardFaceUpOnField(cardID);
+	}
+	bool UsedCardEffectThisTurn(uint8_t player, uint16_t cardID)
+	{
+		for (uint16_t id : Duel::cardEffectsUsedThisTurn[player])
+		{
+			if (id == cardID) return true;
+		}
+		return false;
+	}
+	void ClearHardOncePerTurnFlags()
+	{
+		Duel::cardEffectsUsedThisTurn[0].clear();
+		Duel::cardEffectsUsedThisTurn[1].clear();
 	}
 }

@@ -20,6 +20,7 @@ namespace YGO
 		Card(uint32_t* cardDWORD, uint8_t side, Location location);
 
 		uint32_t* dword();
+		Location getLocation();
 		uint16_t intId();
 		uint16_t id();
 		uint8_t owner();

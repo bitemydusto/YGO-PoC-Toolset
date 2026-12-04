@@ -56,24 +56,21 @@ namespace YGO
 		Card GetRandomCardInHand();
 		void RevealTopCard();
 		// Rolls a dice and returns the result (1-6)
-		uint8_t RollDice();
+		uint8_t RollDice(Card* source = nullptr);
 		// Rolls a dice with a predetermined result (1-6)
-		void RollRiggedDice(uint8_t roll);
+		void RollRiggedDice(uint8_t roll, Card* source = nullptr);
 		// Opens the card selection menu for the player. Add cards to the "list" vector inside the callback function to populate the selection menu.
 		// The "selectionCount" parameter specifies how many cards the player can select.
 		// The "location" parameter specifies where the cards are located, for the purpose of displaying the icons above the cards in the selection menu.
 		void OpenSelectionMenu(uint8_t selectionCount, Location location, void(*)(std::vector<Card>& list));
 		void ShuffleDeck();
-		void ClearHardOncePerTurnFlags();
 		void SetNormalSummonedThisTurn(bool summoned);
 		
 		bool CanSummon();
-		bool UsedCardEffectThisTurn(uint16_t cardID);
 		// Returns the number of face-up monsters on the field with the given cardID
 		uint32_t IsCardFaceUpOnField(uint16_t cardID);	
 		bool CanSetMonsters();
 
-	private:
-		std::vector<uint16_t> cardEffectsUsedThisTurn;
+
 	};
 }

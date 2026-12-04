@@ -4,9 +4,6 @@
 #include "Player.h"
 #include "../../Shared/Types/Types.h"
 #include "../../Shared/Structures/EffectBlock.h"
-#include "../../Engine/Addresses/Data/GameState.h"
-#include "../../Engine/Functions/Action.h"
-#include "../../Engine/Functions/GameState.h"
 #include "../Export.h"
 
 namespace YGO
@@ -20,6 +17,9 @@ namespace YGO
 	public:
 		inline static EffectBlock* currentEffectBlock = nullptr;
 		inline static std::function<void()> selectionListPopulationFunction = nullptr;
+		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];
+
+		Duel() = delete;
 
 		static Player turnPlayer();
 		static Phase currentPhase();
@@ -27,5 +27,7 @@ namespace YGO
 
 		static void ShowDialog(const char* dlgText, DialogMode mode, uint16_t cardID = 0);
 		static uint32_t IsCardFaceUpOnTheField(uint16_t cardID);
+		static bool UsedCardEffectThisTurn(uint8_t player,uint16_t cardID);
+		static void ClearHardOncePerTurnFlags();
 	};
 }

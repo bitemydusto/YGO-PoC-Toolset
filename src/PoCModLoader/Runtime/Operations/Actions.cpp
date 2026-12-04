@@ -64,6 +64,17 @@ namespace Runtime::Operations::Actions
 
 		return -1;
 	}
+	int GetZoneIndex(uint8_t side, uint32_t cardDWORD)
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+
+		for (uint8_t i = 0; i < 10; i++)
+		{
+			if (duel->players[side].cardZones[i].card.fullValue == cardDWORD) return i;
+		}
+
+		return -1;
+	}
 	void SummonFromHand(uint32_t* dword, uint8_t summoner,uint8_t side, uint8_t zone, uint8_t handIdx, bool attack, bool set, bool special)
 	{
 		uint32_t& summonParam = *(uint32_t*)Engine::Addresses::Data::GameState::SUMMON_PARAM;

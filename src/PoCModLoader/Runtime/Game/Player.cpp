@@ -166,16 +166,40 @@ namespace YGO
 		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0x20, cardID, 0x0D, 0);
 		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0xf1, 0x1E, 0, 0);
 	}
-	uint8_t Player::RollDice()
+	uint8_t Player::RollDice(Card* source)
 	{
+		uint8_t src = (uint8_t)Location::HAND;
+		if (source)
+		{
+			auto loc = source->getLocation();
+			if (loc == Location::MONSTERZONE || loc == Location::SPELLTRAPZONE || loc == Location::FIELDZONE)
+			{
+				int z = Runtime::Operations::Actions::GetZoneIndex(this->playerIndex, *source->dword());
+				if (z >= 0) src = z;
+			}
+			else src = (uint8_t)loc;
+		}
+
 		int roll = Engine::Functions::Action::GetRandomNumber(6) + 1;
-		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, (this->playerIndex >> 1) & 0x1F, 0);
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, src, 0);
 
 		return roll;
 	}
-	void Player::RollRiggedDice(uint8_t roll)
+	void Player::RollRiggedDice(uint8_t roll, Card* source)
 	{
-		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, (this->playerIndex >> 1) & 0x1F, 0);
+		uint8_t src = (uint8_t)Location::HAND;
+		if (source)
+		{
+			auto loc = source->getLocation();
+			if (loc == Location::MONSTERZONE || loc == Location::SPELLTRAPZONE || loc == Location::FIELDZONE)
+			{
+				int z = Runtime::Operations::Actions::GetZoneIndex(this->playerIndex, *source->dword());
+				if (z >= 0) src = z;
+			}
+			else src = (uint8_t)loc;
+		}
+
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, src, 0);
 	}
 	void Player::OpenSelectionMenu(uint8_t selectionCount, Location location, void(*filter)(std::vector<Card>& list))
 	{
@@ -216,10 +240,6 @@ namespace YGO
 	{
 		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0x60, 0, 0, 0);
 	}
-	void Player::ClearHardOncePerTurnFlags()
-	{
-		cardEffectsUsedThisTurn.clear();
-	}
 	void Player::SetNormalSummonedThisTurn(bool summoned)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
@@ -232,14 +252,6 @@ namespace YGO
 	{
 		return Engine::Functions::GameState::CanPlayerSummon(this->playerIndex) != 0 &&
 			   Engine::Functions::GameState::NumberOfEmptyValidSummonZones(this->playerIndex) != 0;
-	}
-	bool Player::UsedCardEffectThisTurn(uint16_t cardID)
-	{
-		for (const auto id : cardEffectsUsedThisTurn)
-		{
-			if (id == cardID) return true;
-		}
-		return false;
 	}
 	uint32_t Player::IsCardFaceUpOnField(uint16_t cardID)
 	{

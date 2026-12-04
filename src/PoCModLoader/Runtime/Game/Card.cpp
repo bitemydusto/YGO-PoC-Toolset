@@ -20,6 +20,10 @@ namespace YGO
 	{
 		return this->cardDWORD;
 	}
+	Card::Location Card::getLocation()
+	{
+		return this->location;
+	}
 	uint16_t Card::intId()
 	{
 		return *(uint16_t*)(this->cardDWORD) & 0xFFF;

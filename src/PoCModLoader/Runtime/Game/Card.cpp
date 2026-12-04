@@ -124,6 +124,16 @@ namespace YGO
 		Engine::Functions::Action::SpecialSummonWithPositionSelection(
 			(uint32_t)side, this->cardDWORD, set ? 0 : 1, 0x20, (uint32_t)this->location, (uint32_t)this->owner());
 	}
+	void Card::Reveal()
+	{
+		if (this->location != Location::HAND) return;
+
+		uint32_t sideBit = this->side ? 0x8000u : 0u;
+		uint8_t handIdx = Runtime::Operations::Actions::GetCardIndexFromLocation(this->side, *this->cardDWORD, Location::HAND);
+
+		Engine::Functions::Action::QueueCommand(sideBit | 0x1F, this->id(), handIdx, 0);
+		Engine::Functions::Action::QueueCommand(sideBit | 0xF1, 0x1E, 0, 0);   // hold for ~30 frames
+	}
 
 
 	bool Card::CanBeRevived()

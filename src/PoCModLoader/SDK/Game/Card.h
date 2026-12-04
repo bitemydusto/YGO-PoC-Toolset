@@ -46,6 +46,8 @@ namespace YGO
 		// Special summons the card using position selection
 		void SpecialSummon(uint8_t side, bool set = false);
 		void ChangeID(uint16_t newID);
+		// Reveals the card in the player's hand
+		void Reveal();
 
 		bool CanBeRevived();
 	private:

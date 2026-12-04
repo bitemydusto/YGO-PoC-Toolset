@@ -87,6 +87,7 @@ void Start()
     commands.push_back({"play", "play <player> <handIdx>", 2, (uintptr_t)PlayCommand});
 	commands.push_back({ "shuffle", "shuffle <player>", 1, (uintptr_t)ShuffleCommand });
 	commands.push_back({ "ns", "ns <handIdx> [set]", 2, (uintptr_t)NormalSummonCommand });
+	commands.push_back({ "reveal", "reveal <player> <handIdx>", 2, (uintptr_t)RevealCommand });
 
     std::string line;
 
@@ -203,4 +204,9 @@ void RollCommand(uint32_t playerIdx, uint32_t sideIdx, uint8_t diceCmd = 0)
 void ShuffleCommand(uint32_t playerIdx)
 {
 	YGO::Duel::getPlayer(playerIdx).ShuffleDeck();
+}
+void RevealCommand(uint8_t playerIdx, uint8_t handIdx)
+{
+	if (handIdx >= YGO::Duel::getPlayer(playerIdx).cardsInHand()) return;
+	YGO::Duel::getPlayer(playerIdx).hand(handIdx).Reveal();
 }

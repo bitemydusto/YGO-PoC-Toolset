@@ -252,7 +252,7 @@ namespace YGO
 		Duel::handCardSelectionFilter = filter;
 
 		// arg0: reuseable filter function registered for card id 0 (blue-eyes)
-		Engine::Functions::Action::InitiateInteraction(this->playerIndex, 6, 0, 0);
+		Engine::Functions::Action::InitiateInteraction(this->playerIndex, 6, Engine::Functions::CardProperty::GetCardIntId(0), 0);
 	}
 
 

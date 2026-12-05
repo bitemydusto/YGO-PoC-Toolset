@@ -5,13 +5,13 @@ namespace Runtime::Patch::UI
 {
 	namespace
 	{
-		bool __stdcall Dispatch_HandCardSelection(uint8_t side, uint16_t cardID)
+		bool __stdcall Dispatch_HandCardSelection(uint8_t side)
 		{
-			if (cardID == 0 && YGO::Duel::handCardSelectionFilter)
+			if (YGO::Duel::handCardSelectionFilter)
 			{
 				return YGO::Duel::handCardSelectionFilter(YGO::Duel::getPlayer(side).SelectedCardInHand());
 			}
-			return true;
+			return true; // shouldn't happen, but just in case
 		}
 	}
 	__declspec(naked) void HandCardSelection()
@@ -19,16 +19,20 @@ namespace Runtime::Patch::UI
 		__asm
 		{
 		hook:
-			PUSH EAX
+			TEST AX, AX
+			JZ hook_end
+
 			PUSH EAX
 			PUSH ESI
 			CALL Dispatch_HandCardSelection
 			TEST AL, AL
 			POP EAX
-			JNZ hook_end
+			JZ hook_null
+			PUSH 0x005a9e53 // fall through
+			RET
+		hook_null:
 			PUSH 0x005a9f15 // return 0
 			RET
-
 		hook_end :
 			JMP[gHandCardSelectionTrampoline]
 		}

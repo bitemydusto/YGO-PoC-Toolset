@@ -68,4 +68,5 @@ namespace Engine::Functions::Action
 	void SpecialSummonWithSpecifiedPosition(uint32_t side, uint32_t* card, uint32_t faceUp, uint32_t position, uint32_t flags, uint32_t sourceLocation, uint32_t owner);
 	uint32_t DestroyEffect(uint32_t* param, uint32_t* param2, int param3);
 	uint32_t TargetFieldCard(uint32_t* param, int param2, int param3);
+	void InitiateInteraction(uint8_t playerIdx, uint8_t mode, uint16_t arg0, uint16_t arg1);
 }

@@ -2,6 +2,7 @@
 
 #include <functional>
 #include "Player.h"
+#include "Card.h"
 #include "../../Shared/Types/Types.h"
 #include "../../Shared/Structures/EffectBlock.h"
 #include "../Export.h"
@@ -17,6 +18,7 @@ namespace YGO
 	public:
 		inline static EffectBlock* currentEffectBlock = nullptr;
 		inline static std::function<void()> selectionListPopulationFunction = nullptr;
+		inline static std::function<bool(Card)> handCardSelectionFilter = nullptr;
 		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];
 
 		Duel() = delete;

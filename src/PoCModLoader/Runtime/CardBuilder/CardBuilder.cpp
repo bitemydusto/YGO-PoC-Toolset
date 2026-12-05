@@ -1,0 +1,226 @@
+#include "../../SDK/CardBuilder/CardBuilder.h"
+#include "../../SDK/Effects/EffectContext.h"
+#include "../../Engine/Addresses/Data/GameState.h"
+#include "../Registry/Registry.h"
+#include "../../Engine/Structures/EffectScript.h"
+#include "../../Shared/Structures/EffectBlock.h"
+#include "../../Engine/Functions/CardProperty.h"
+
+namespace YGO
+{
+	namespace
+	{
+		static EffectCallbacks effectCallbacks[4096] = {};
+
+		using EffectBlock = Shared::Structures::EffectBlock;
+
+		uint32_t DispatchMainEffect(EffectCallback callback, EffectBlock* self, EffectBlock* target, int mode)
+		{
+			uint8_t effectState = *(uint8_t*)Engine::Addresses::Data::GameState::EFFECT_STATE;
+			int state = 0x80 - effectState;
+
+			auto selfCtx = EffectContext(self);
+			auto targetCtx = EffectContext(target);
+
+			if (callback(state, &selfCtx, target ? &targetCtx : nullptr)) return 0;
+			else return (uint8_t)(0x80 - state);
+		}
+		uint32_t DispatchSubEffect(EffectCallback callback, EffectBlock* self, EffectBlock* target, int mode)
+		{
+			uint8_t& subState = *(uint8_t*)Engine::Addresses::Data::GameState::EFFECT_SUBSTATE;
+			int state = subState;
+
+			auto selfCtx = EffectContext(self);
+			auto targetCtx = EffectContext(target);
+
+			bool done = callback(state, &selfCtx, target ? &targetCtx : nullptr);
+			if (done) subState = 0;
+			else subState = (uint8_t)state;
+
+			return done ? 1 : 0;
+		}
+
+		uint32_t __cdecl DispatchEffect(EffectBlock* self, EffectBlock* target, int mode)
+		{
+			auto callback = effectCallbacks[self->GetIntID()].effect;
+			if (!callback) return 0;
+
+			return DispatchMainEffect(callback, self, target, mode);
+		}
+		bool __cdecl DispatchFilter(EffectBlock* self, EffectBlock* target, int mode)
+		{
+			auto callback = effectCallbacks[self->GetIntID()].filter;
+			if (!callback) return true;
+
+			return DispatchSubEffect(callback, self, target, mode);
+		}
+		uint32_t __cdecl DispatchCondition(EffectBlock* self, EffectBlock* target, int mode)
+		{
+			auto callback = effectCallbacks[self->GetIntID()].condition;
+			if (!callback) return 1;
+
+			return DispatchSubEffect(callback, self, target, mode);
+		}
+		uint32_t __cdecl DispatchCost(EffectBlock* self, EffectBlock* target, int mode)
+		{
+			auto callback = effectCallbacks[self->GetIntID()].cost;
+			if (!callback) return 1;
+
+			return DispatchSubEffect(callback, self, target, mode);
+		}
+		uint32_t __cdecl DispatchTarget(EffectBlock* self, EffectBlock* target, int mode)
+		{
+			auto callback = effectCallbacks[self->GetIntID()].target;
+			if (!callback) return 1;
+
+			return DispatchSubEffect(callback, self, target, mode);
+		}
+	}
+
+	CardBuilder::CardBuilder(uint16_t cardID)
+	{
+		definition.cardID = cardID;
+	}
+	CardBuilder& CardBuilder::Effect(EffectCallbacks effect)
+	{
+		definition.effect = effect;
+		return *this;
+	}
+	CardBuilder& CardBuilder::AddTag(CardTag tag)
+	{
+		definition.tags.push_back(tag);
+		return *this;
+	}
+	CardBuilder& CardBuilder::Tuner()
+	{
+		definition.isTuner = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::Synchro()
+	{
+		definition.isSynchro = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::Spirit()
+	{
+		definition.isSpirit = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::Flip()
+	{
+		definition.isFlip = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::NormalSummonTrigger()
+	{
+		definition.hasNormalSummonTrigger = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::SpecialSummonTrigger()
+	{
+		definition.hasSpecialSummonTrigger = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::Activatable()
+	{
+		definition.isActivatable = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::ActivatableGrave()
+	{
+		definition.isActivatableGrave = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::ActivatableSt()
+	{
+		definition.isActivatableSt = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::ActivatableHand()
+	{
+		definition.isActivatableHand = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::SpellSpeed(Shared::Types::SpellSpeed speed)
+	{
+		if (speed != Shared::Types::SpellSpeed::Normal &&
+			speed != Shared::Types::SpellSpeed::Quick &&
+			speed != Shared::Types::SpellSpeed::Counter)
+		{
+			// Log an error message here, as the spell speed is invalid
+			hasErrors = true;
+			return *this;
+		}
+
+		definition.spellSpeed = speed;
+		return *this;
+	}
+	CardBuilder& CardBuilder::LimitStatus(CardLimit limit)
+	{
+		if (limit != CardLimit::Forbidden && 
+			limit != CardLimit::Limited && 
+			limit != CardLimit::SemiLimited && 
+			limit != CardLimit::Unlimited)
+		{
+			// Log an error message here, as the limit status is invalid
+			hasErrors = true;
+			return *this;
+		}
+
+		definition.limitStatus = limit;
+		return *this;
+	}
+	CardBuilder& CardBuilder::UnRevivable()
+	{
+		definition.isUnrevivable = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::UnTargetable(bool(*condition)(Zone zone))
+	{
+		definition.untargetableCondition = condition;
+		return *this;
+	}
+	CardBuilder& CardBuilder::UnAffectedBySpells(bool(*condition)(Zone zone))
+	{
+		definition.unaffectedBySpellsCondition = condition;
+		return *this;
+	}
+	CardBuilder& CardBuilder::FusionMaterials(const std::initializer_list<uint16_t>& materials)
+	{
+		if (materials.size() < 2 || materials.size() > 3)
+		{
+			// Log an error message here, as fusion materials must be 2 or 3 cards
+			hasErrors = true;
+			return *this;
+		}
+		definition.fusionMaterials = materials;
+		return *this;
+	}
+
+	bool CardBuilder::Build()
+	{
+		if (hasErrors)
+		{
+			return false;
+		}
+
+		auto idx = Engine::Functions::CardProperty::GetCardIntId(definition.cardID);
+		effectCallbacks[idx].effect = this->definition.effect.effect;
+		effectCallbacks[idx].filter = this->definition.effect.filter;
+		effectCallbacks[idx].condition = this->definition.effect.condition;
+		effectCallbacks[idx].cost = this->definition.effect.cost;
+		effectCallbacks[idx].target = this->definition.effect.target;
+
+		Engine::Structures::EffectScript script;
+		script.cardID = definition.cardID;
+		script.effect = reinterpret_cast<uintptr_t>(&DispatchEffect);
+		script.filter = reinterpret_cast<uintptr_t>(&DispatchFilter);
+		script.condition = reinterpret_cast<uintptr_t>(&DispatchCondition);
+		script.cost = reinterpret_cast<uintptr_t>(&DispatchCost);
+		script.target = reinterpret_cast<uintptr_t>(&DispatchTarget);
+
+		Runtime::Registry::RegisterEffectScript(definition.cardID, script);
+
+		return true;
+	}
+}

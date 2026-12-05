@@ -8,4 +8,7 @@ namespace Runtime::Patch::UI
 
 	inline void* gSelectionListPopulationTrampoline = nullptr;
 	void SelectionListPopulation();
+
+	inline void* gHandCardSelectionTrampoline = nullptr;
+	void HandCardSelection();
 }

@@ -52,4 +52,5 @@ namespace Engine::Addresses::Functions::Action
 	inline constexpr uintptr_t SPECIAL_SUMMON_WITH_SPECIFIED_POSITION = 0x005ad9f0;
 	inline constexpr uintptr_t DESTROY_EFFECT = 0x00585C10;
 	inline constexpr uintptr_t TARGET_FIELD_CARD = 0x00596570;
+	inline constexpr uintptr_t INITIATE_INTERACTION = 0x005bcce0;
 }

@@ -31,9 +31,6 @@
     <Filter Include="SDK">
       <UniqueIdentifier>{8054e3ed-0e84-4fb3-9f38-c7ca96da0676}</UniqueIdentifier>
     </Filter>
-    <Filter Include="SDK\Cards">
-      <UniqueIdentifier>{3b176840-2967-4de2-8a31-4a685274b24c}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Shared">
       <UniqueIdentifier>{03e7fd14-97e9-41e0-a3be-de73f273a750}</UniqueIdentifier>
     </Filter>
@@ -82,6 +79,15 @@
     <Filter Include="Runtime\Patch\UI">
       <UniqueIdentifier>{814bcf61-4800-4e24-aa61-8a0f62c9100a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Runtime\CardBuilder">
+      <UniqueIdentifier>{f7f32038-3272-47bf-987a-3198603ff8d6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="SDK\CardBuilder">
+      <UniqueIdentifier>{3b176840-2967-4de2-8a31-4a685274b24c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Effects">
+      <UniqueIdentifier>{e48f03d0-a64e-4b39-b0b1-826d60727a73}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DllMain.cpp">
@@ -110,9 +116,6 @@
     </ClCompile>
     <ClCompile Include="Engine\Functions\Action.cpp">
       <Filter>Engine\Functions</Filter>
-    </ClCompile>
-    <ClCompile Include="SDK\Cards\CardBuilder.cpp">
-      <Filter>SDK\Cards</Filter>
     </ClCompile>
     <ClCompile Include="Runtime\Game\Duel.cpp">
       <Filter>Runtime\Game</Filter>
@@ -159,6 +162,15 @@
     <ClCompile Include="Runtime\Patch\UI\SelectionListPopulation.cpp">
       <Filter>Runtime\Patch\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Patch\UI\HandCardSelection.cpp">
+      <Filter>Runtime\Patch\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\CardBuilder\CardBuilder.cpp">
+      <Filter>Runtime\CardBuilder</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Effects\EffectContextcpp.cpp">
+      <Filter>Runtime\Effects</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HookManager.h">
@@ -187,9 +199,6 @@
     </ClInclude>
     <ClInclude Include="SDK\YGO.h">
       <Filter>SDK</Filter>
-    </ClInclude>
-    <ClInclude Include="SDK\Cards\CardDefinition.h">
-      <Filter>SDK\Cards</Filter>
     </ClInclude>
     <ClInclude Include="Shared\Types\Attribute.h">
       <Filter>Shared\Types</Filter>
@@ -242,9 +251,6 @@
     <ClInclude Include="Engine\Structures\EffectScript.h">
       <Filter>Engine\Structures</Filter>
     </ClInclude>
-    <ClInclude Include="SDK\Cards\CardBuilder.h">
-      <Filter>SDK\Cards</Filter>
-    </ClInclude>
     <ClInclude Include="SDK\Game\Card.h">
       <Filter>SDK\Game</Filter>
     </ClInclude>
@@ -274,9 +280,6 @@
     </ClInclude>
     <ClInclude Include="Shared\Types\CardLimit.h">
       <Filter>Shared\Types</Filter>
-    </ClInclude>
-    <ClInclude Include="SDK\Cards\SummonDefinition.h">
-      <Filter>SDK\Cards</Filter>
     </ClInclude>
     <ClInclude Include="Shared\Types\SpellSpeed.h">
       <Filter>Shared\Types</Filter>
@@ -316,6 +319,18 @@
     </ClInclude>
     <ClInclude Include="Shared\Cards.h">
       <Filter>Shared</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Effects\EffectContext.h">
+      <Filter>SDK\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\CardBuilder\CardBuilder.h">
+      <Filter>SDK\CardBuilder</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\CardBuilder\CardDefinition.h">
+      <Filter>SDK\CardBuilder</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\CardBuilder\SummonDefinition.h">
+      <Filter>SDK\CardBuilder</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

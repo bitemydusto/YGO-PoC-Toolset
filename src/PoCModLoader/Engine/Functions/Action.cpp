@@ -205,4 +205,8 @@ namespace Engine::Functions::Action
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(uint32_t*, int, int)>(Addresses::Functions::Action::TARGET_FIELD_CARD)(param, param2, param3);
 	}
+	void InitiateInteraction(uint8_t playerIdx, uint8_t mode, uint16_t arg0, uint16_t arg1)
+	{
+		reinterpret_cast<void(__cdecl*)(uint8_t, uint8_t, uint16_t, uint16_t)>(Addresses::Functions::Action::INITIATE_INTERACTION)(playerIdx, mode, arg0, arg1);
+	}
 }

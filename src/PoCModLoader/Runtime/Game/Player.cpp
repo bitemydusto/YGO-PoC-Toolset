@@ -2,6 +2,7 @@
 #include "../../SDK/Game/Duel.h"
 #include "../../Engine/Structures/Duel.h"
 #include "../../Engine/Addresses/Data/GameState.h"
+#include "../../Engine/Addresses/Data/Input.h"
 #include "../../Engine/Addresses/Functions/Action.h"
 #include "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
@@ -246,6 +247,13 @@ namespace YGO
 		if (summoned) duel->players[this->playerIndex].playerZone.stateFlags |= 0x20000;
 		else duel->players[this->playerIndex].playerZone.stateFlags &= ~0x20000;
 	}
+	void Player::SelectCardInHand(bool(*filter)(Card card))
+	{
+		Duel::handCardSelectionFilter = filter;
+
+		// arg0: reuseable filter function registered for card id 0 (blue-eyes)
+		Engine::Functions::Action::InitiateInteraction(this->playerIndex, 6, 0, 0);
+	}
 
 
 	bool Player::CanSummon()
@@ -262,5 +270,9 @@ namespace YGO
 		if (Duel::IsCardFaceUpOnTheField(Shared::Cards::LIGHT_OF_INTERVENTION)) return false;
 
 		return true;
+	}
+	Card Player::SelectedCardInHand()
+	{
+		return this->hand(Engine::Addresses::Data::Input::CONFIRMED_HAND_IDX);
 	}
 }

@@ -65,11 +65,13 @@ namespace YGO
 		void OpenSelectionMenu(uint8_t selectionCount, Location location, void(*)(std::vector<Card>& list));
 		void ShuffleDeck();
 		void SetNormalSummonedThisTurn(bool summoned);
+		void SelectCardInHand(bool(*filter)(Card card) = [](Card card) { return true; });
 		
 		bool CanSummon();
 		// Returns the number of face-up monsters on the field with the given cardID
 		uint32_t IsCardFaceUpOnField(uint16_t cardID);	
 		bool CanSetMonsters();
+		Card SelectedCardInHand();
 
 
 	};

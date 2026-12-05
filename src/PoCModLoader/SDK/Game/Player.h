@@ -65,7 +65,9 @@ namespace YGO
 		void OpenSelectionMenu(uint8_t selectionCount, Location location, void(*)(std::vector<Card>& list));
 		void ShuffleDeck();
 		void SetNormalSummonedThisTurn(bool summoned);
-		void SelectCardInHand(bool(*filter)(Card card) = [](Card card) { return true; });
+		// Makes the player select a card from their hand that satisfies the given filter function (optional)
+		// Returns true only if there were valid cards to select
+		bool SelectCardInHand(bool(*filter)(Card card) = [](Card card) { return true; });
 		
 		bool CanSummon();
 		// Returns the number of face-up monsters on the field with the given cardID

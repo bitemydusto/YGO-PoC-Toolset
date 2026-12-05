@@ -8,4 +8,7 @@ namespace Runtime::Patch::Predicate
 
 	inline void* gCanBeRevivedTrampoline = nullptr;
 	void CanBeRevived();
+
+	inline void* gIsFlipMonsterTrampoline = nullptr;
+	void IsFlipMonster();
 }

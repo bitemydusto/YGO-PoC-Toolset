@@ -10,8 +10,6 @@ namespace YGO
 {
 	namespace
 	{
-		static EffectCallbacks effectCallbacks[4096] = {};
-
 		using EffectBlock = Shared::Structures::EffectBlock;
 
 		uint32_t DispatchMainEffect(EffectCallback callback, EffectBlock* self, EffectBlock* target, int mode)
@@ -42,35 +40,35 @@ namespace YGO
 
 		uint32_t __cdecl DispatchEffect(EffectBlock* self, EffectBlock* target, int mode)
 		{
-			auto callback = effectCallbacks[self->GetIntID()].effect;
+			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].effect;
 			if (!callback) return 0;
 
 			return DispatchMainEffect(callback, self, target, mode);
 		}
 		bool __cdecl DispatchFilter(EffectBlock* self, EffectBlock* target, int mode)
 		{
-			auto callback = effectCallbacks[self->GetIntID()].filter;
+			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].filter;
 			if (!callback) return true;
 
 			return DispatchSubEffect(callback, self, target, mode);
 		}
 		uint32_t __cdecl DispatchCondition(EffectBlock* self, EffectBlock* target, int mode)
 		{
-			auto callback = effectCallbacks[self->GetIntID()].condition;
+			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].condition;
 			if (!callback) return 1;
 
 			return DispatchSubEffect(callback, self, target, mode);
 		}
 		uint32_t __cdecl DispatchCost(EffectBlock* self, EffectBlock* target, int mode)
 		{
-			auto callback = effectCallbacks[self->GetIntID()].cost;
+			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].cost;
 			if (!callback) return 1;
 
 			return DispatchSubEffect(callback, self, target, mode);
 		}
 		uint32_t __cdecl DispatchTarget(EffectBlock* self, EffectBlock* target, int mode)
 		{
-			auto callback = effectCallbacks[self->GetIntID()].target;
+			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].target;
 			if (!callback) return 1;
 
 			return DispatchSubEffect(callback, self, target, mode);
@@ -147,7 +145,7 @@ namespace YGO
 			speed != Shared::Types::SpellSpeed::Quick &&
 			speed != Shared::Types::SpellSpeed::Counter)
 		{
-			// Log an error message here, as the spell speed is invalid
+			logger::Log("Invalid spell speed specified for card ID: " + std::to_string(definition.cardID));
 			hasErrors = true;
 			return *this;
 		}
@@ -162,7 +160,7 @@ namespace YGO
 			limit != CardLimit::SemiLimited && 
 			limit != CardLimit::Unlimited)
 		{
-			// Log an error message here, as the limit status is invalid
+			logger::Log("Invalid limit status specified for card ID: " + std::to_string(definition.cardID));
 			hasErrors = true;
 			return *this;
 		}
@@ -189,7 +187,7 @@ namespace YGO
 	{
 		if (materials.size() < 2 || materials.size() > 3)
 		{
-			// Log an error message here, as fusion materials must be 2 or 3 cards
+			logger::Log("Invalid number of fusion materials specified for card ID: " + std::to_string(definition.cardID) + ". Must be 2 or 3.");
 			hasErrors = true;
 			return *this;
 		}
@@ -199,27 +197,35 @@ namespace YGO
 
 	bool CardBuilder::Build()
 	{
-		if (hasErrors)
-		{
-			return false;
-		}
+		if (hasErrors) return false;
 
 		auto idx = Engine::Functions::CardProperty::GetCardIntId(definition.cardID);
-		effectCallbacks[idx].effect = this->definition.effect.effect;
-		effectCallbacks[idx].filter = this->definition.effect.filter;
-		effectCallbacks[idx].condition = this->definition.effect.condition;
-		effectCallbacks[idx].cost = this->definition.effect.cost;
-		effectCallbacks[idx].target = this->definition.effect.target;
+		auto callbacks = &Runtime::Registry::effectCallbacks[idx];
+
+		callbacks->effect = this->definition.effect.effect;
+		callbacks->filter = this->definition.effect.filter;
+		callbacks->condition = this->definition.effect.condition;
+		callbacks->cost = this->definition.effect.cost;
+		callbacks->target = this->definition.effect.target;
 
 		Engine::Structures::EffectScript script;
 		script.cardID = definition.cardID;
-		script.effect = reinterpret_cast<uintptr_t>(&DispatchEffect);
-		script.filter = reinterpret_cast<uintptr_t>(&DispatchFilter);
-		script.condition = reinterpret_cast<uintptr_t>(&DispatchCondition);
-		script.cost = reinterpret_cast<uintptr_t>(&DispatchCost);
-		script.target = reinterpret_cast<uintptr_t>(&DispatchTarget);
+		script.effect = callbacks->effect ? reinterpret_cast<uintptr_t>(&DispatchEffect) : 0;
+		script.filter = callbacks->filter ? reinterpret_cast<uintptr_t>(&DispatchFilter) : 0;
+		script.condition = callbacks->condition ? reinterpret_cast<uintptr_t>(&DispatchCondition) : 0;
+		script.cost = callbacks->cost ? reinterpret_cast<uintptr_t>(&DispatchCost) : 0;
+		script.target = callbacks->target ? reinterpret_cast<uintptr_t>(&DispatchTarget) : 0;
 
 		Runtime::Registry::RegisterEffectScript(definition.cardID, script);
+
+		for (const auto& tag : definition.tags)
+		{
+			Runtime::Registry::AddCardTag(definition.cardID, tag);
+		}
+		if (definition.isSpirit) Runtime::Registry::RegisterSpiritMonster(definition.cardID);
+		if (definition.isFlip) Runtime::Registry::RegisterFlipMonster(definition.cardID);
+		if (definition.isTuner) Runtime::Registry::RegisterTunerMonster(definition.cardID);
+		if (definition.isSynchro) Runtime::Registry::RegisterSynchroMonster(definition.cardID);
 
 		return true;
 	}

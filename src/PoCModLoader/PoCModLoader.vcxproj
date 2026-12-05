@@ -184,6 +184,7 @@
     <ClCompile Include="Runtime\Operations\Actions.cpp" />
     <ClCompile Include="Runtime\Patch\Patches.cpp" />
     <ClCompile Include="Runtime\Patch\Predicate\CanBeRevived.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\IsFlipMonster.cpp" />
     <ClCompile Include="Runtime\Patch\Predicate\Predicate.cpp" />
     <ClCompile Include="Runtime\Patch\UI\HandCardSelection.cpp" />
     <ClCompile Include="Runtime\Patch\UI\SelectionListPopulation.cpp" />

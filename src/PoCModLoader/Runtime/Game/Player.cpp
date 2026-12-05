@@ -247,7 +247,7 @@ namespace YGO
 		if (summoned) duel->players[this->playerIndex].playerZone.stateFlags |= 0x20000;
 		else duel->players[this->playerIndex].playerZone.stateFlags &= ~0x20000;
 	}
-	void Player::SelectCardInHand(bool(*filter)(Card card))
+	bool Player::SelectCardInHand(bool(*filter)(Card card))
 	{
 		bool validFilter = false;
 		for (uint8_t i = 0; i < this->cardsInHand(); i++)
@@ -260,14 +260,15 @@ namespace YGO
 		}
 		if (!validFilter)
 		{
-			Duel::ShowDialog("No valid cards in hand to select.", Shared::Types::DialogMode::OK);
-			return;
+			if (this->isLocal() && !this->isAI()) Duel::ShowDialog("No valid cards in hand to select.", Shared::Types::DialogMode::OK);
+			return false;
 		}
 
 		Duel::handCardSelectionFilter = filter;
 
 		// arg0: reuseable filter function registered for card id 0 (blue-eyes)
 		Engine::Functions::Action::InitiateInteraction(this->playerIndex, 6, Engine::Functions::CardProperty::GetCardIntId(0), 0);
+		return true;
 	}
 
 

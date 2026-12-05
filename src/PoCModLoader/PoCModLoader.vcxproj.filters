@@ -171,6 +171,9 @@
     <ClCompile Include="Runtime\Effects\EffectContext.cpp">
       <Filter>Runtime\Effects</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\IsFlipMonster.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HookManager.h">

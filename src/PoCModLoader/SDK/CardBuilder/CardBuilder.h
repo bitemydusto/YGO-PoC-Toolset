@@ -6,9 +6,12 @@
 #include "../Effects/EffectCallbacks.h"
 #include "../../Shared/Types/Types.h"
 #include "../Export.h"
+#include "../../Shared/Logger/Logger.h"
 
 namespace YGO
 {
+	namespace logger = Shared::Logger;
+
 	class MOD_API CardBuilder
 	{
 	public:

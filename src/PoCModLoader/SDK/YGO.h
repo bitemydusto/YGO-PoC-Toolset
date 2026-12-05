@@ -6,6 +6,6 @@
 #include "Game/Zone.h"
 #include "Game/ZoneEffect.h"
 
-#include "Cards/CardBuilder.h"
+#include "CardBuilder/CardBuilder.h"
 #include "Effects/EffectCallbacks.h"
 #include "Event/Events.h"

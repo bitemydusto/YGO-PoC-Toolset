@@ -20,7 +20,7 @@ namespace Runtime::Patch::UI
 		{
 		hook:
 			TEST AX, AX
-			JZ hook_end
+			JNZ hook_end
 
 			PUSH EAX
 			PUSH ESI

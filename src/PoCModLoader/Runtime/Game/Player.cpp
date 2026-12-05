@@ -249,6 +249,21 @@ namespace YGO
 	}
 	void Player::SelectCardInHand(bool(*filter)(Card card))
 	{
+		bool validFilter = false;
+		for (uint8_t i = 0; i < this->cardsInHand(); i++)
+		{
+			if (filter(this->hand(i)))
+			{
+				validFilter = true;
+				break;
+			}
+		}
+		if (!validFilter)
+		{
+			Duel::ShowDialog("No valid cards in hand to select.", Shared::Types::DialogMode::OK);
+			return;
+		}
+
 		Duel::handCardSelectionFilter = filter;
 
 		// arg0: reuseable filter function registered for card id 0 (blue-eyes)

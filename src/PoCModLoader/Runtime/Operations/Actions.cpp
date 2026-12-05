@@ -68,7 +68,7 @@ namespace Runtime::Operations::Actions
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
 
-		for (uint8_t i = 0; i < 10; i++)
+		for (uint8_t i = 0; i < 11; i++)
 		{
 			if (duel->players[side].cardZones[i].card.fullValue == cardDWORD) return i;
 		}

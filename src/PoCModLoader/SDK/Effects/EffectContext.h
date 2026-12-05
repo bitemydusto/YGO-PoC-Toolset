@@ -13,7 +13,7 @@ namespace YGO
 
 		uint8_t playerIdx();
 		Card sourceCard();
-		uint8_t& leavesAfterResulving();
+		uint8_t& leavesAfterResolving();
 		uint8_t targetCount();
 		std::vector<Card> targets();
 

@@ -168,7 +168,7 @@
     <ClCompile Include="Runtime\CardBuilder\CardBuilder.cpp">
       <Filter>Runtime\CardBuilder</Filter>
     </ClCompile>
-    <ClCompile Include="Runtime\Effects\EffectContextcpp.cpp">
+    <ClCompile Include="Runtime\Effects\EffectContext.cpp">
       <Filter>Runtime\Effects</Filter>
     </ClCompile>
   </ItemGroup>

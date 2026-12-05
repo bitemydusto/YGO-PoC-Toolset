@@ -175,7 +175,7 @@
     <ClCompile Include="Loader\ModLoader.cpp" />
     <ClCompile Include="PatchLoader.cpp" />
     <ClCompile Include="Runtime\CardBuilder\CardBuilder.cpp" />
-    <ClCompile Include="Runtime\Effects\EffectContextcpp.cpp" />
+    <ClCompile Include="Runtime\Effects\EffectContext.cpp" />
     <ClCompile Include="Runtime\Game\Card.cpp" />
     <ClCompile Include="Runtime\Game\Duel.cpp" />
     <ClCompile Include="Runtime\Game\Player.cpp" />

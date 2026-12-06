@@ -1,0 +1,66 @@
+#include "Event.h"
+#include "../../Registry/EventRegistry.h"
+#include "../../../Engine/Functions/CardProperty.h"
+
+namespace Runtime::Patch::Event
+{
+	namespace
+	{
+		bool __stdcall Dispatch_SentToGrave(uint16_t cardID, uint32_t playerIdx, uint32_t zoneIdx)
+		{
+			uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+			auto& trigger = Runtime::Registry::GetSentToGraveTriggers()[idx];
+			if (!trigger.registered) return false;
+
+			if (trigger.event != nullptr)
+			{
+				trigger.event(playerIdx, zoneIdx);
+				return false;
+			}
+			else
+			{
+				return true;
+			}
+		}
+	}
+	__declspec(naked) void SentToGrave()
+	{
+		__asm
+		{
+		hook:
+			PUSH EAX
+			PUSH DWORD PTR DS : [ESP + 0x18]
+			PUSH EDI
+			PUSH EAX
+			CALL Dispatch_SentToGrave
+			TEST AL, AL
+			POP EAX
+			JZ hook_end
+
+			PUSH 0x00577080
+			RET
+		hook_end :
+			JMP[gSentToGraveTrampoline]
+		}
+	}
+	__declspec(naked) void SentToGrave2()
+	{
+		__asm
+		{
+		hook:
+			PUSH EAX
+			PUSH DWORD PTR DS : [ESP + 0x18]
+			PUSH EDI
+			PUSH EAX
+			CALL Dispatch_SentToGrave
+			TEST AL, AL
+			POP EAX
+			JZ hook_end
+
+			PUSH 0x00577e19
+			RET
+		hook_end :
+			JMP[gSentToGraveTrampoline2]
+		}
+	}
+}

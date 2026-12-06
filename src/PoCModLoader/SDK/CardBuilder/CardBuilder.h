@@ -35,12 +35,16 @@ namespace YGO
 		CardBuilder& UnTargetable(bool(*condition)(Zone zone) = [](Zone zone) { return true; });
 		CardBuilder& UnAffectedBySpells(bool(*condition)(Zone zone) = [](Zone zone) { return true; });
 		CardBuilder& FusionMaterials(const std::initializer_list<uint16_t>& materials);
-		CardBuilder& SummonDetails(SummonDefinition definition);
+
+		CardBuilder& InherentSpecialSummon(SummonRestriction restriction = SummonRestriction::None);
+		CardBuilder& CustomNormalSummon(bool(*condition)(uint8_t side), SummonProcedure procedure);
+		CardBuilder& CustomSpecialSummon(bool(*condition)(uint8_t side), SummonProcedure procedure);
 
 		bool Build();
 
 	private:
 		CardDefinition definition;
+
 		bool hasErrors = false;
 	};
 }

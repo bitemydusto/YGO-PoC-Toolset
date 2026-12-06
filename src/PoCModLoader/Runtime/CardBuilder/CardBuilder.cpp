@@ -2,6 +2,8 @@
 #include "../../SDK/Effects/EffectContext.h"
 #include "../../Engine/Addresses/Data/GameState.h"
 #include "../Registry/Registry.h"
+#include "../Registry/CardFlags.h"
+#include "../Registry/SummonRegistry.h"
 #include "../../Engine/Structures/EffectScript.h"
 #include "../../Shared/Structures/EffectBlock.h"
 #include "../../Engine/Functions/CardProperty.h"
@@ -145,10 +147,35 @@ namespace YGO
 		{
 			Runtime::Registry::AddCardTag(definition.cardID, tag);
 		}
-		if (definition.isSpirit) Runtime::Registry::RegisterSpiritMonster(definition.cardID);
+		if (definition.isSpirit)
+		{
+			Runtime::Registry::RegisterSpiritMonster(definition.cardID);
+			Runtime::Registry::RegisterCanBeSpecialSummonedByEffect(definition.cardID, false);
+		}
 		if (definition.isFlip) Runtime::Registry::RegisterFlipMonster(definition.cardID);
 		if (definition.isTuner) Runtime::Registry::RegisterTunerMonster(definition.cardID);
 		if (definition.isSynchro) Runtime::Registry::RegisterSynchroMonster(definition.cardID);
+		if (definition.isActivatable) Runtime::Registry::RegisterActivatable(definition.cardID);
+		if (definition.isActivatableGrave) Runtime::Registry::RegisterActivatableGrave(definition.cardID);
+		if (definition.isActivatableSt) Runtime::Registry::RegisterActivatableSt(definition.cardID);
+		if (definition.isActivatableHand) Runtime::Registry::RegisterActivatableHand(definition.cardID);
+		if (definition.hasNormalSummonTrigger) Runtime::Registry::RegisterNormalSummonTrigger(definition.cardID);
+		if (definition.hasSpecialSummonTrigger) Runtime::Registry::RegisterSpecialSummonTrigger(definition.cardID);
+		if (definition.isUnrevivable) Runtime::Registry::RegisterUnRevivable(definition.cardID);
+		// Normal and Unlimited are the defaults of the definition, so they can't be told apart from "not set".
+		// Registering them would override the stock spell speed / limit status of the card.
+		if (definition.spellSpeed != Shared::Types::SpellSpeed::Normal) Runtime::Registry::RegisterSpellSpeed(definition.cardID, definition.spellSpeed);
+		if (definition.limitStatus != CardLimit::Unlimited) Runtime::Registry::RegisterCardLimit(definition.cardID, definition.limitStatus);
+		
+		if (definition.untargetableCondition) Runtime::Registry::RegisterUnTargetable(definition.cardID, definition.untargetableCondition);
+		if (definition.unaffectedBySpellsCondition) Runtime::Registry::RegisterUnAffectedBySpells(definition.cardID, definition.unaffectedBySpellsCondition);
+		if (!definition.fusionMaterials.empty()) Runtime::Registry::RegisterFusion(definition.cardID, definition.fusionMaterials);
+		
+		const auto& summon = definition.summonDefinition;
+		if (summon.hasInherentSpecialSummon) Runtime::Registry::RegisterInherentSpecialSummon(definition.cardID, summon.summonRestriction != SummonRestriction::SpecialOnly);
+		if (summon.normalSummonCondition) Runtime::Registry::RegisterNormalSummonCondition(definition.cardID, summon.normalSummonCondition);
+		//if (summon.hasExtraSummon) Runtime::Registry::RegisterExtraSummon(definition.cardID, summon.specialSummonCondition, summon.specialProcedure);
+		else if (summon.specialSummonCondition) Runtime::Registry::RegisterSpecialSummonCondition(definition.cardID, summon.specialSummonCondition);
 
 		return true;
 	}

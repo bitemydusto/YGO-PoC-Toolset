@@ -1,0 +1,9 @@
+#pragma once
+
+#include <cstdint>
+
+namespace Engine::Addresses::Functions::Selection
+{
+	inline constexpr uintptr_t GET_SELECTION_LIST_COUNT = 0x0040cb30;
+	inline constexpr uintptr_t GET_SELECTED_ITEM = 0x0040cb00;
+}

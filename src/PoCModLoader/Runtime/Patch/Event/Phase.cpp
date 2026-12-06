@@ -1,0 +1,40 @@
+#include "Event.h"
+#include "../../Registry/EventRegistry.h"
+
+namespace Runtime::Patch::Event
+{
+	namespace
+	{
+		void __stdcall Dispatch_Phase(uint32_t phase)
+		{
+			auto& hooks = Runtime::Registry::GetPhaseHooks();
+			if (phase == 0)
+			{
+				for (auto& hook : hooks)
+				{
+					hook.resolved = false;
+				}
+			}
+
+			for (auto& hook : hooks)
+			{
+				if (static_cast<uint32_t>(hook.phase) == phase && !hook.resolved)
+				{
+					hook.resolved = true;
+					hook.event();
+				}
+			}
+		}
+	}
+	__declspec(naked) void Phase()
+	{
+		__asm
+		{
+		hook:
+			PUSH DWORD PTR DS : [ESP + 4]
+			CALL Dispatch_Phase
+		hook_end :
+			JMP[gPhaseTrampoline]
+		}
+	}
+}

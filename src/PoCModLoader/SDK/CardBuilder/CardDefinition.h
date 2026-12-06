@@ -6,6 +6,7 @@
 #include "../Effects/EffectCallbacks.h"
 #include "../Game/Duel.h"
 #include "../Export.h"
+#include "SummonDefinition.h"
 
 namespace YGO
 {
@@ -31,6 +32,7 @@ namespace YGO
 		SpellSpeed spellSpeed = SpellSpeed::Normal;
 		CardLimit limitStatus = CardLimit::Unlimited;
 		void* summonProcedure = nullptr;
+		SummonDefinition summonDefinition = {};
 		bool isUnrevivable = false;
 		bool(*untargetableCondition)(Zone zone) = nullptr;
 		bool(*unaffectedBySpellsCondition)(Zone zone) = nullptr;

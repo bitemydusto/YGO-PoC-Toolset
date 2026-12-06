@@ -5,6 +5,7 @@
 
 namespace YGO
 {
+	using SummonProcedure = bool(*)(int& state);
 	enum class MOD_API SummonRestriction : uint8_t
 	{
 		None = 0,
@@ -13,7 +14,6 @@ namespace YGO
 	};
 	struct MOD_API SummonDefinition
 	{
-		bool canNormalSummon = true;
 		bool hasInherentSpecialSummon = false;
 		SummonRestriction summonRestriction = SummonRestriction::None;
 		bool hasExtraSummon = false;
@@ -21,6 +21,7 @@ namespace YGO
 		bool(*normalSummonCondition)(uint8_t side) = nullptr;
 		bool (*specialSummonCondition)(uint8_t side) = nullptr;
 
-		uint32_t(*summonState)() = nullptr;
+		SummonProcedure normalProcedure = nullptr;
+		SummonProcedure specialProcedure = nullptr;
 	};
 }

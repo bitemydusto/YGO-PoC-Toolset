@@ -1,14 +1,30 @@
 #include "Patches.h"
+#include "Library/Library.h"
 #include "Predicate/Predicate.h"
 #include "UI/UI.h"
+#include "Summon/Summon.h"
+#include "Input/Input.h"
+#include "Event/Event.h"
+#include "Battle/Battle.h"
+#include "Chain/Chain.h"
+#include "Effect/Effect.h"
+#include "Render/Render.h"
 #include "../../Shared/Logger/Logger.h"
 
 namespace Runtime::Patch
 {
 	void InstallAll()
 	{
-		Predicate::Install();
-		UI::Install();
+        Library::Install();
+        Predicate::Install();
+        UI::Install();
+        Summon::Install();
+        Input::Install();
+        Event::Install();
+        Battle::Install();
+        Chain::Install();
+        Effect::Install();
+        Render::Install();
 	}
     void PatchBytes(uintptr_t address, const void* data, size_t size)
     {

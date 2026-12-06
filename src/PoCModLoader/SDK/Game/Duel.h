@@ -15,10 +15,9 @@ namespace YGO
 		using Phase = Shared::Types::Phase;
 
 	public:
-		inline static void* currentEffectBlock = nullptr;
+		inline static void* currentEffectBlock = new uint8_t[32]();
 		inline static std::function<void()> selectionListPopulationFunction = nullptr;
 		inline static std::function<bool(Card)> handCardSelectionFilter = nullptr;
-		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];
 
 		Duel() = delete;
 
@@ -30,5 +29,8 @@ namespace YGO
 		static uint32_t IsCardFaceUpOnTheField(uint16_t cardID);
 		static bool UsedCardEffectThisTurn(uint8_t player,uint16_t cardID);
 		static void ClearHardOncePerTurnFlags();
+
+	private:
+		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];
 	};
 }

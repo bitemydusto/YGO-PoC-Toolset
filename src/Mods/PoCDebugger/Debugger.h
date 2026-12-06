@@ -28,7 +28,7 @@ void HelpCommand();
 void MenuCommand();
 void CallCommand(uintptr_t address, uint32_t argsAddress);
 
-static const char* kBanner = R"BANNER(
+inline constexpr const char* kBanner = R"BANNER(
 =========================================================================
  ____          ____  ____         _
 |  _ \  ___   / ___||  _ \   ___ | |__   _   _   __ _   __ _   ___  _ __

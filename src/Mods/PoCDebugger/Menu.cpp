@@ -521,7 +521,6 @@ namespace DebugMenu
 					Done();
 					});
 
-				uint16_t intId = card.intId();
 				m.Add("Destroy (send to graveyard)", [=] {
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Destroy();
 					DoneAndBack();

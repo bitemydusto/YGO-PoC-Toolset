@@ -5,10 +5,9 @@ namespace Runtime::Patch::Predicate
 {
 	namespace
 	{
-		bool __stdcall Dispatch_CanBeRevived(uint16_t cardID)
+		bool __stdcall Dispatch_CanBeRevived(uint16_t cardIntID)
 		{
-			uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
-			return !Runtime::Registry::GetUnRevivableCards()[idx];
+			return !Runtime::Registry::GetUnRevivableCards()[cardIntID];
 		}
 	}
 	__declspec(naked) void CanBeRevived()

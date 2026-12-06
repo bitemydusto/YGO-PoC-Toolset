@@ -151,6 +151,7 @@ namespace Runtime::Registry
 	void RegisterEffectCallbacks(uint16_t cardID, EffectCallbacks callbacks)
 	{
 		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		effectCallbacks[idx] = callbacks;
 		auto script = &effectScripts[idx];
 
 		script->cardID = cardID;

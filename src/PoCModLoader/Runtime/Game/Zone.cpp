@@ -130,7 +130,7 @@ namespace YGO
 		Shared::Structures::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
-		auto block = Duel::currentEffectBlock ? Duel::currentEffectBlock : new uint8_t[32]();
+		auto block = Duel::currentEffectBlock;
 		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::GRAVE, 2);
 	}
 	void Zone::Banish()
@@ -138,7 +138,7 @@ namespace YGO
 		Shared::Structures::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
-		auto block = Duel::currentEffectBlock ? Duel::currentEffectBlock : new uint8_t[32]();
+		auto block = Duel::currentEffectBlock;
 		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::BANISHED, 0);
 	}
 	void Zone::ToHand()
@@ -147,7 +147,7 @@ namespace YGO
 		maskGen.zones[this->side][this->index] = true;
 		bool extra = this->card().subType() == Shared::Types::CardSubType::FUSION;
 
-		auto block = Duel::currentEffectBlock ? Duel::currentEffectBlock : new uint8_t[32]();
+		auto block = Duel::currentEffectBlock;
 		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
 	}
 	void Zone::ToDeck(bool top)

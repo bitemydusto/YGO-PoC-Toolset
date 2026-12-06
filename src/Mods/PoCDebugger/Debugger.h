@@ -25,14 +25,17 @@ void Start();
 uint32_t CallFunction(uintptr_t address, const std::vector<uint32_t>& args);
 
 void HelpCommand();
+void MenuCommand();
 void CallCommand(uintptr_t address, uint32_t argsAddress);
-void MillCommand(uint32_t playerIdx, uint32_t amount);
-void DrawCommand(uint32_t playerIdx, uint32_t amount);
-void AddCommand(uint8_t player, uint16_t cardID);
-void RollCommand(uint32_t playerIdx, uint32_t sideIdx, uint8_t diceCmd);
-void SummonCommand(uint8_t player, uint16_t cardID);
-void NormalSummonCommand(uint8_t handIdx, bool set);
-void PlayCommand(uint8_t player, uint16_t handIdx);
-void RandomDiscardCommand(uint8_t player, uint32_t amount);
-void ShuffleCommand(uint32_t playerIdx);
-void RevealCommand(uint8_t player, uint8_t handIdx);
+
+static const char* kBanner = R"BANNER(
+=========================================================================
+ ____          ____  ____         _
+|  _ \  ___   / ___||  _ \   ___ | |__   _   _   __ _   __ _   ___  _ __
+| |_) |/ _ \ | |    | | | | / _ \| '_ \ | | | | / _` | / _` | / _ \| '__|
+|  __/| (_) || |___ | |_| ||  __/| |_) || |_| || (_| || (_| ||  __/| |
+|_|    \___/  \____||____/  \___||_.__/  \__,_| \__, | \__, | \___||_|
+                                                |___/  |___/
+                                                              by Kekhan
+=========================================================================
+)BANNER";

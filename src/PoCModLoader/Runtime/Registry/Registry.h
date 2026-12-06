@@ -9,23 +9,26 @@
 namespace Runtime::Registry
 {
 	using namespace Engine::Structures;
+	using namespace YGO;
+	using namespace Shared::Types;
 
-	inline static EffectScript effectScripts[4096];
-	inline static YGO::EffectCallbacks effectCallbacks[4096];
-	inline static std::vector<Shared::Types::CardTag> cardTags[4096];
+	void RegisterEffectCallbacks(uint16_t cardID, EffectCallbacks callbacks);
 
-	inline static std::vector<uint16_t> unrevivableCards;
-	inline static std::vector<uint16_t> spiritMonsters;
-	inline static std::vector<uint16_t> flipMonsters;
-	inline static std::vector<uint16_t> tunerMonsters;
-	inline static std::vector<uint16_t> synchroMonsters;
-
-	void RegisterEffectScript(uint16_t cardID, EffectScript script);
 	void RegisterUnRevivable(uint16_t cardID);
-	void RegisterSpiritMonster(uint16_t cardID);
-	void RegisterFlipMonster(uint16_t cardID);
-	void RegisterTunerMonster(uint16_t cardID);
-	void RegisterSynchroMonster(uint16_t cardID);
+	bool* GetUnRevivableCards();
 
-	void AddCardTag(uint16_t cardID, Shared::Types::CardTag tag);
+	void RegisterSpiritMonster(uint16_t cardID);
+	bool* GetSpiritMonsters();
+
+	void RegisterFlipMonster(uint16_t cardID);
+	bool* GetFlipMonsters();
+
+	void RegisterTunerMonster(uint16_t cardID);
+	bool* GetTunerMonsters();
+
+	void RegisterSynchroMonster(uint16_t cardID);
+	bool* GetSynchroMonsters();
+
+	void AddCardTag(uint16_t cardID, CardTag tag);
+	std::vector<CardTag>* GetCardTags(uint16_t cardID);
 }

@@ -1,67 +1,164 @@
 #include "Registry.h"
 #include <vector>
 #include "../../Engine/Functions/CardProperty.h"
+#include "../../Shared/Structures/EffectBlock.h"
+#include "../../Engine/Addresses/Data/GameState.h"
+#include "../../SDK/Game/Duel.h"
 
 namespace Runtime::Registry
 {
-	void RegisterEffectScript(uint16_t cardID, EffectScript script)
-	{
-		uint16_t index = Engine::Functions::CardProperty::GetCardIntId(cardID);
-		effectScripts[index].cardID = script.cardID;
-		effectScripts[index].effect = script.effect;
-		effectScripts[index].filter = script.filter;
-		effectScripts[index].condition = script.condition;
-		effectScripts[index].cost = script.cost;
-		effectScripts[index].target = script.target;
-	}
+	EffectScript effectScripts[4096] = {};
+	YGO::EffectCallbacks effectCallbacks[4096] = {};
+	std::vector<CardTag> cardTags[4096] = {};
+
+	bool unrevivableCards[4096] = { false };
+	bool spiritMonsters[4096] = { false };
+	bool flipMonsters[4096] = { false };
+	bool tunerMonsters[4096] = { false };
+	bool synchroMonsters[4096] = { false };
+
 	void RegisterUnRevivable(uint16_t cardID)
 	{
-		for (const auto& id : unrevivableCards)
-		{
-			if (id == cardID) return;
-		}
-		unrevivableCards.push_back(cardID);
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		unrevivableCards[idx] = true;
 	}
-	void AddCardTag(uint16_t cardID, Shared::Types::CardTag tag)
+	bool* GetUnRevivableCards()
 	{
-		uint16_t index = Engine::Functions::CardProperty::GetCardIntId(cardID);
-		for (const auto& existingTag : cardTags[index])
+		return unrevivableCards;
+	}
+	void AddCardTag(uint16_t cardID, CardTag tag)
+	{
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		for (const auto& existingTag : cardTags[idx])
 		{
 			if (existingTag == tag) return;
 		}
 
-		cardTags[index].push_back(tag);
+		cardTags[idx].push_back(tag);
+	}
+	std::vector<CardTag>* GetCardTags(uint16_t cardID)
+	{
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		return &cardTags[idx];
 	}
 	void RegisterSpiritMonster(uint16_t cardID)
 	{
-		for (const auto& id : spiritMonsters)
-		{
-			if (id == cardID) return;
-		}
-		spiritMonsters.push_back(cardID);
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		spiritMonsters[idx] = true;
+	}
+	bool* GetSpiritMonsters()
+	{
+		return spiritMonsters;
 	}
 	void RegisterFlipMonster(uint16_t cardID)
 	{
-		for (const auto& id : flipMonsters)
-		{
-			if (id == cardID) return;
-		}
-		flipMonsters.push_back(cardID);
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		flipMonsters[idx] = true;
+	}
+	bool* GetFlipMonsters()
+	{
+		return flipMonsters;
 	}
 	void RegisterTunerMonster(uint16_t cardID)
 	{
-		for (const auto& id : tunerMonsters)
-		{
-			if (id == cardID) return;
-		}
-		tunerMonsters.push_back(cardID);
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		tunerMonsters[idx] = true;
+	}
+	bool* GetTunerMonsters()
+	{
+		return tunerMonsters;
 	}
 	void RegisterSynchroMonster(uint16_t cardID)
 	{
-		for (const auto& id : synchroMonsters)
-		{
-			if (id == cardID) return;
-		}
-		synchroMonsters.push_back(cardID);
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		synchroMonsters[idx] = true;
 	}
+	bool* GetSynchroMonsters()
+	{
+		return synchroMonsters;
+	}
+	namespace
+	{
+		using EffectBlock = Shared::Structures::EffectBlock;
+
+		uint32_t DispatchMainEffect(EffectCallback callback, EffectBlock* self, EffectBlock* target, int mode)
+		{
+			uint8_t effectState = *(uint8_t*)Engine::Addresses::Data::GameState::EFFECT_STATE;
+			int state = 0x80 - effectState;
+
+			auto selfCtx = EffectContext(self);
+			auto targetCtx = EffectContext(target);
+
+			if (callback(state, &selfCtx, target ? &targetCtx : nullptr)) return 0;
+			else return (uint8_t)(0x80 - state);
+		}
+		uint32_t DispatchSubEffect(EffectCallback callback, EffectBlock* self, EffectBlock* target, int mode)
+		{
+			uint8_t& subState = *(uint8_t*)Engine::Addresses::Data::GameState::EFFECT_SUBSTATE;
+			int state = subState;
+
+			auto selfCtx = EffectContext(self);
+			auto targetCtx = EffectContext(target);
+
+			bool done = callback(state, &selfCtx, target ? &targetCtx : nullptr);
+			if (done) subState = 0;
+			else subState = (uint8_t)state;
+
+			return done ? 1 : 0;
+		}
+
+		uint32_t __cdecl DispatchEffect(EffectBlock* self, EffectBlock* target, int mode)
+		{
+			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].effect;
+			if (!callback) return 0;
+
+			YGO::Duel::currentEffectBlock = self;
+			return DispatchMainEffect(callback, self, target, mode);
+		}
+		bool __cdecl DispatchFilter(EffectBlock* self, EffectBlock* target, int mode)
+		{
+			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].filter;
+			if (!callback) return true;
+
+			YGO::Duel::currentEffectBlock = self;
+			return DispatchSubEffect(callback, self, target, mode);
+		}
+		uint32_t __cdecl DispatchCondition(EffectBlock* self, EffectBlock* target, int mode)
+		{
+			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].condition;
+			if (!callback) return 1;
+			
+			YGO::Duel::currentEffectBlock = self;
+			return DispatchSubEffect(callback, self, target, mode);
+		}
+		uint32_t __cdecl DispatchCost(EffectBlock* self, EffectBlock* target, int mode)
+		{
+			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].cost;
+			if (!callback) return 1;
+
+			YGO::Duel::currentEffectBlock = self;
+			return DispatchSubEffect(callback, self, target, mode);
+		}
+		uint32_t __cdecl DispatchTarget(EffectBlock* self, EffectBlock* target, int mode)
+		{
+			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].target;
+			if (!callback) return 1;
+
+			YGO::Duel::currentEffectBlock = self;
+			return DispatchSubEffect(callback, self, target, mode);
+		}
+	}
+	void RegisterEffectCallbacks(uint16_t cardID, EffectCallbacks callbacks)
+	{
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		auto script = &effectScripts[idx];
+
+		script->cardID = cardID;
+		script->effect = callbacks.effect ? reinterpret_cast<uintptr_t>(&DispatchEffect) : 0;
+		script->filter = callbacks.filter ? reinterpret_cast<uintptr_t>(&DispatchFilter) : 0;
+		script->condition = callbacks.condition ? reinterpret_cast<uintptr_t>(&DispatchCondition) : 0;
+		script->cost = callbacks.cost ? reinterpret_cast<uintptr_t>(&DispatchCost) : 0;
+		script->target = callbacks.target ? reinterpret_cast<uintptr_t>(&DispatchTarget) : 0;
+	}
+
 }

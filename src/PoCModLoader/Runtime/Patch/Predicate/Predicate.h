@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include "../../../Engine/Functions/CardProperty.h"
 
 namespace Runtime::Patch::Predicate
 {

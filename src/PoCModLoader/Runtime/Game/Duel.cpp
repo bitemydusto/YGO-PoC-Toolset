@@ -41,7 +41,7 @@ namespace YGO
 	{
 		return Engine::Functions::GameState::IsCardFaceUpOnField(cardID);
 	}
-	bool UsedCardEffectThisTurn(uint8_t player, uint16_t cardID)
+	bool Duel::UsedCardEffectThisTurn(uint8_t player, uint16_t cardID)
 	{
 		for (uint16_t id : Duel::cardEffectsUsedThisTurn[player])
 		{
@@ -49,7 +49,7 @@ namespace YGO
 		}
 		return false;
 	}
-	void ClearHardOncePerTurnFlags()
+	void Duel::ClearHardOncePerTurnFlags()
 	{
 		Duel::cardEffectsUsedThisTurn[0].clear();
 		Duel::cardEffectsUsedThisTurn[1].clear();

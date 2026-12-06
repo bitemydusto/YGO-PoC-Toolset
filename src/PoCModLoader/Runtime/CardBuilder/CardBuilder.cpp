@@ -8,72 +8,6 @@
 
 namespace YGO
 {
-	namespace
-	{
-		using EffectBlock = Shared::Structures::EffectBlock;
-
-		uint32_t DispatchMainEffect(EffectCallback callback, EffectBlock* self, EffectBlock* target, int mode)
-		{
-			uint8_t effectState = *(uint8_t*)Engine::Addresses::Data::GameState::EFFECT_STATE;
-			int state = 0x80 - effectState;
-
-			auto selfCtx = EffectContext(self);
-			auto targetCtx = EffectContext(target);
-
-			if (callback(state, &selfCtx, target ? &targetCtx : nullptr)) return 0;
-			else return (uint8_t)(0x80 - state);
-		}
-		uint32_t DispatchSubEffect(EffectCallback callback, EffectBlock* self, EffectBlock* target, int mode)
-		{
-			uint8_t& subState = *(uint8_t*)Engine::Addresses::Data::GameState::EFFECT_SUBSTATE;
-			int state = subState;
-
-			auto selfCtx = EffectContext(self);
-			auto targetCtx = EffectContext(target);
-
-			bool done = callback(state, &selfCtx, target ? &targetCtx : nullptr);
-			if (done) subState = 0;
-			else subState = (uint8_t)state;
-
-			return done ? 1 : 0;
-		}
-
-		uint32_t __cdecl DispatchEffect(EffectBlock* self, EffectBlock* target, int mode)
-		{
-			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].effect;
-			if (!callback) return 0;
-
-			return DispatchMainEffect(callback, self, target, mode);
-		}
-		bool __cdecl DispatchFilter(EffectBlock* self, EffectBlock* target, int mode)
-		{
-			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].filter;
-			if (!callback) return true;
-
-			return DispatchSubEffect(callback, self, target, mode);
-		}
-		uint32_t __cdecl DispatchCondition(EffectBlock* self, EffectBlock* target, int mode)
-		{
-			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].condition;
-			if (!callback) return 1;
-
-			return DispatchSubEffect(callback, self, target, mode);
-		}
-		uint32_t __cdecl DispatchCost(EffectBlock* self, EffectBlock* target, int mode)
-		{
-			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].cost;
-			if (!callback) return 1;
-
-			return DispatchSubEffect(callback, self, target, mode);
-		}
-		uint32_t __cdecl DispatchTarget(EffectBlock* self, EffectBlock* target, int mode)
-		{
-			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].target;
-			if (!callback) return 1;
-
-			return DispatchSubEffect(callback, self, target, mode);
-		}
-	}
 
 	CardBuilder::CardBuilder(uint16_t cardID)
 	{
@@ -199,24 +133,13 @@ namespace YGO
 	{
 		if (hasErrors) return false;
 
-		auto idx = Engine::Functions::CardProperty::GetCardIntId(definition.cardID);
-		auto callbacks = &Runtime::Registry::effectCallbacks[idx];
-
-		callbacks->effect = this->definition.effect.effect;
-		callbacks->filter = this->definition.effect.filter;
-		callbacks->condition = this->definition.effect.condition;
-		callbacks->cost = this->definition.effect.cost;
-		callbacks->target = this->definition.effect.target;
-
-		Engine::Structures::EffectScript script;
-		script.cardID = definition.cardID;
-		script.effect = callbacks->effect ? reinterpret_cast<uintptr_t>(&DispatchEffect) : 0;
-		script.filter = callbacks->filter ? reinterpret_cast<uintptr_t>(&DispatchFilter) : 0;
-		script.condition = callbacks->condition ? reinterpret_cast<uintptr_t>(&DispatchCondition) : 0;
-		script.cost = callbacks->cost ? reinterpret_cast<uintptr_t>(&DispatchCost) : 0;
-		script.target = callbacks->target ? reinterpret_cast<uintptr_t>(&DispatchTarget) : 0;
-
-		Runtime::Registry::RegisterEffectScript(definition.cardID, script);
+		EffectCallbacks callbacks;
+		callbacks.effect = this->definition.effect.effect;
+		callbacks.filter = this->definition.effect.filter;
+		callbacks.condition = this->definition.effect.condition;
+		callbacks.cost = this->definition.effect.cost;
+		callbacks.target = this->definition.effect.target;
+		Runtime::Registry::RegisterEffectCallbacks(definition.cardID, callbacks);
 
 		for (const auto& tag : definition.tags)
 		{

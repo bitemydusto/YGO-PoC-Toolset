@@ -7,14 +7,8 @@ namespace Runtime::Patch::Predicate
 	{
 		bool __stdcall Dispatch_CanBeRevived(uint16_t cardID)
 		{
-			for (const auto& id : Runtime::Registry::unrevivableCards)
-			{
-				if (id == cardID)
-				{
-					return false;
-				}
-			}
-			return true;
+			uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+			return !Runtime::Registry::GetUnRevivableCards()[idx];
 		}
 	}
 	__declspec(naked) void CanBeRevived()

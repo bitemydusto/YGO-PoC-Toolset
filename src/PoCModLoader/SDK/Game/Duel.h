@@ -13,10 +13,9 @@ namespace YGO
 	{
 		using DialogMode = Shared::Types::DialogMode;
 		using Phase = Shared::Types::Phase;
-		using EffectBlock = Shared::Structures::EffectBlock;
 
 	public:
-		inline static EffectBlock* currentEffectBlock = nullptr;
+		inline static void* currentEffectBlock = nullptr;
 		inline static std::function<void()> selectionListPopulationFunction = nullptr;
 		inline static std::function<bool(Card)> handCardSelectionFilter = nullptr;
 		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];

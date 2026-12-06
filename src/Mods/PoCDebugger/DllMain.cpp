@@ -1,4 +1,5 @@
 #include "Debugger.h"
+#include "Menu.h"
 
 std::vector<Command> commands;
 
@@ -74,20 +75,12 @@ void Start()
     freopen_s(&f, "CONOUT$", "w", stdout);
     freopen_s(&f, "CONOUT$", "w", stderr);
 
-    std::cout << "Debugger ready.\n";
+	std::cout << kBanner << "\n";
+	std::cout << "Type 'help' for the list of commands.\n\n";
 
     commands.push_back({"help", "", 0, (uintptr_t)HelpCommand});
+    commands.push_back({ "menu", "menu", 0, (uintptr_t)MenuCommand });
 	commands.push_back({"call", "call <address> [arg0] [arg1] ... [arg5]", 2, (uintptr_t)CallCommand});
-    commands.push_back({"disrand", "disrand <player> <amount>", 2, (uintptr_t)RandomDiscardCommand});
-    commands.push_back({"mill", "mill <player> <amount>", 2, (uintptr_t)MillCommand});
-    commands.push_back({"draw", "draw <player> <amount>", 2, (uintptr_t)DrawCommand});
-    commands.push_back({"add", "add <player> <cardID>", 2, (uintptr_t)AddCommand});
-    commands.push_back({"roll", "roll <player> <side> <diceCmd>", 3, (uintptr_t)RollCommand});
-    commands.push_back({"ss", "ss <player> <cardID>", 2, (uintptr_t)SummonCommand});
-    commands.push_back({"play", "play <player> <handIdx>", 2, (uintptr_t)PlayCommand});
-	commands.push_back({ "shuffle", "shuffle <player>", 1, (uintptr_t)ShuffleCommand });
-	commands.push_back({ "ns", "ns <handIdx> [set]", 2, (uintptr_t)NormalSummonCommand });
-	commands.push_back({ "reveal", "reveal <player> <handIdx>", 2, (uintptr_t)RevealCommand });
 
     std::string line;
 
@@ -148,6 +141,14 @@ void HelpCommand()
         std::cout << cmd.usage << "\n";
     }
 }
+void MenuCommand()
+{
+	system("cls");
+    DebugMenu::OpenMainMenu();
+	system("cls");
+	std::cout << kBanner << "\n";
+    std::cout << "Type 'help' for the list of commands.\n\n";
+}
 void CallCommand(uintptr_t address, uint32_t argsAddress)
 {
 	const std::vector<uint32_t>& args = *reinterpret_cast<const std::vector<uint32_t>*>(argsAddress);
@@ -157,56 +158,4 @@ void CallCommand(uintptr_t address, uint32_t argsAddress)
         << std::hex << result
         << std::dec
         << " (" << result << ")\n";
-}
-void MillCommand(uint32_t playerIdx, uint32_t amount)
-{
-	YGO::Duel::getPlayer(playerIdx).Mill(amount);
-}
-void DrawCommand(uint32_t playerIdx, uint32_t amount)
-{
-	YGO::Duel::getPlayer(playerIdx).Draw(amount);
-}
-void AddCommand(uint8_t player, uint16_t cardID)
-{
-	YGO::Duel::getPlayer(player).deck(0).ChangeID(cardID);
-    YGO::Duel::getPlayer(player).Draw();
-}
-void SummonCommand(uint8_t side, uint16_t cardID)
-{
-	YGO::Duel::getPlayer(side).deck(0).ChangeID(cardID);
-    YGO::Duel::getPlayer(side).deck(0).SpecialSummon(side);
-}
-void NormalSummonCommand(uint8_t handIdx, bool set)
-{
-	uint8_t local = YGO::Duel::getPlayer(0).isLocal() ? 0 : 1;
-
-	if (handIdx >= YGO::Duel::getPlayer(local).cardsInHand()) return;
-	YGO::Duel::getPlayer(local).hand(handIdx).NormalSummon(set);
-}
-void PlayCommand(uint8_t player, uint16_t handIdx)
-{
- //   uint8_t hand = handIdx;
- //   uint8_t turn = player;
-
- //   uint32_t pack = 0x45C | 0x200000 | (hand << 16) | ((player ^ turn) << 24) | (player << 31);
-
-	//FUN::QueueEffect(pack, duel->players[player].hand[hand].GetInstance(), 0);
-}
-void RandomDiscardCommand(uint8_t player, uint32_t amount)
-{
-	YGO::Duel::getPlayer(player).DiscardRandom(amount);
-}
-void RollCommand(uint32_t playerIdx, uint32_t sideIdx, uint8_t diceCmd = 0)
-{
-    uint8_t result = YGO::Duel::getPlayer(playerIdx).RollDice();
-    std::cout << "Rolled: " << result << "\n";
-}
-void ShuffleCommand(uint32_t playerIdx)
-{
-	YGO::Duel::getPlayer(playerIdx).ShuffleDeck();
-}
-void RevealCommand(uint8_t playerIdx, uint8_t handIdx)
-{
-	if (handIdx >= YGO::Duel::getPlayer(playerIdx).cardsInHand()) return;
-	YGO::Duel::getPlayer(playerIdx).hand(handIdx).Reveal();
 }

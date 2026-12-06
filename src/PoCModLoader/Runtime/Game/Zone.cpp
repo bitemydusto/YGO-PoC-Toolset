@@ -8,6 +8,8 @@
 
 namespace YGO
 {
+	using EffectBlock = Shared::Structures::EffectBlock;
+
 	Zone::Zone(uint8_t side, uint8_t index)
 	{
 		this->side = side;
@@ -128,14 +130,16 @@ namespace YGO
 		Shared::Structures::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
-		Engine::Functions::Action::SendCardFromField(Duel::currentEffectBlock, maskGen.GenerateMask(), Location::GRAVE, 2);
+		auto block = Duel::currentEffectBlock ? Duel::currentEffectBlock : new uint8_t[32]();
+		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::GRAVE, 2);
 	}
 	void Zone::Banish()
 	{
 		Shared::Structures::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
-		Engine::Functions::Action::SendCardFromField(Duel::currentEffectBlock, maskGen.GenerateMask(), Location::BANISHED, 0);
+		auto block = Duel::currentEffectBlock ? Duel::currentEffectBlock : new uint8_t[32]();
+		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::BANISHED, 0);
 	}
 	void Zone::ToHand()
 	{
@@ -143,7 +147,8 @@ namespace YGO
 		maskGen.zones[this->side][this->index] = true;
 		bool extra = this->card().subType() == Shared::Types::CardSubType::FUSION;
 
-		Engine::Functions::Action::SendCardFromField(Duel::currentEffectBlock, maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
+		auto block = Duel::currentEffectBlock ? Duel::currentEffectBlock : new uint8_t[32]();
+		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
 	}
 	void Zone::ToDeck(bool top)
 	{

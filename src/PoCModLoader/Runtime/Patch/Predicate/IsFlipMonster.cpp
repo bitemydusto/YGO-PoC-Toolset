@@ -7,14 +7,8 @@ namespace Runtime::Patch::Predicate
 	{
 		bool __stdcall Dispatch_IsFlipMonster(uint16_t cardID)
 		{
-			for (const auto& id : Runtime::Registry::flipMonsters)
-			{
-				if (id == cardID)
-				{
-					return true;
-				}
-			}
-			return false;
+			uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+			return Runtime::Registry::GetFlipMonsters()[idx];
 		}
 	}
 	__declspec(naked) void IsFlipMonster()

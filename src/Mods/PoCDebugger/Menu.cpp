@@ -1,0 +1,842 @@
+#include "Menu.h"
+
+#include <cstdlib>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+
+#include "YGO.h"
+
+namespace DebugMenu
+{
+	// ------------------------------------------------------------------ Menu
+
+	Menu::Menu(std::string title) : title_(std::move(title)) {}
+
+	void Menu::Info(std::string text)
+	{
+		lines_.push_back({ Line::Kind::Info, std::move(text), nullptr });
+	}
+	void Menu::Header(std::string text)
+	{
+		lines_.push_back({ Line::Kind::Header, std::move(text), nullptr });
+	}
+	void Menu::Add(std::string label, std::function<void()> action)
+	{
+		lines_.push_back({ Line::Kind::Item, std::move(label), std::move(action) });
+		itemCount_++;
+	}
+	size_t Menu::ItemCount() const
+	{
+		return itemCount_;
+	}
+	void Menu::Print(const std::string& exitLabel) const
+	{
+		std::cout << "\n=== " << title_ << " ===\n";
+
+		size_t number = 1;
+		for (const auto& line : lines_)
+		{
+			switch (line.kind)
+			{
+			case Line::Kind::Info:
+				std::cout << "  " << line.text << "\n";
+				break;
+			case Line::Kind::Header:
+				std::cout << "-- " << line.text << " --\n";
+				break;
+			case Line::Kind::Item:
+				std::cout << std::setw(3) << number++ << ") " << line.text << "\n";
+				break;
+			}
+		}
+		std::cout << std::setw(3) << 0 << ") " << exitLabel << "\n";
+	}
+	void Menu::Invoke(size_t index) const
+	{
+		size_t current = 0;
+		for (const auto& line : lines_)
+		{
+			if (line.kind != Line::Kind::Item) continue;
+			if (current++ == index)
+			{
+				if (line.action) line.action();
+				return;
+			}
+		}
+	}
+
+	// --------------------------------------------------------------- Helpers
+
+	namespace
+	{
+		using Location = Shared::Types::Location;
+		using Phase = Shared::Types::Phase;
+		using Position = Shared::Types::Position;
+		using Attribute = Shared::Types::Attribute;
+		using CardType = Shared::Types::CardType;
+		using CardSubType = Shared::Types::CardSubType;
+		using DialogMode = Shared::Types::DialogMode;
+
+		enum class Container { Hand, Deck, Grave, Extra, Banished };
+		constexpr Container kContainers[] = { Container::Hand, Container::Deck, Container::Grave, Container::Extra, Container::Banished };
+
+		bool g_goBack = false;
+
+		// ---- input
+
+		std::string Trim(const std::string& s)
+		{
+			const char* ws = " \t\r\n";
+			size_t b = s.find_first_not_of(ws);
+			if (b == std::string::npos) return "";
+			size_t e = s.find_last_not_of(ws);
+			return s.substr(b, e - b + 1);
+		}
+		// Accepts decimal or 0x-prefixed hex
+		bool ParseInt(const std::string& text, long& out)
+		{
+			std::string t = Trim(text);
+			if (t.empty()) return false;
+
+			int base = 10;
+			bool negative = t[0] == '-';
+			size_t start = negative ? 1 : 0;
+			if (t.size() > start + 2 && t[start] == '0' && (t[start + 1] == 'x' || t[start + 1] == 'X')) base = 16;
+
+			char* end = nullptr;
+			out = std::strtol(t.c_str(), &end, base);
+			return end != t.c_str() && *end == '\0';
+		}
+		bool ReadLine(std::string& line)
+		{
+			return static_cast<bool>(std::getline(std::cin, line));
+		}
+		// Returns false when cancelled (empty line) or invalid
+		bool AskInt(const char* prompt, long min, long max, long& out)
+		{
+			std::cout << prompt << " [" << min << "-" << max << ", empty = cancel]: ";
+			std::string line;
+			if (!ReadLine(line)) return false;
+			if (Trim(line).empty())
+			{
+				std::cout << "Cancelled.\n";
+				return false;
+			}
+			if (!ParseInt(line, out) || out < min || out > max)
+			{
+				std::cout << "Invalid value.\n";
+				return false;
+			}
+			return true;
+		}
+		bool AskCardId(long& out)
+		{
+			return AskInt("Card ID (decimal or 0x..)", 0, 4095, out);
+		}
+		// Empty line = default
+		bool AskFlag(const char* prompt, bool defaultValue)
+		{
+			std::cout << prompt << (defaultValue ? " [Y/n]: " : " [y/N]: ");
+			std::string line;
+			if (!ReadLine(line)) return defaultValue;
+			line = Trim(line);
+			if (line.empty()) return defaultValue;
+			char c = line[0];
+			if (c == 'y' || c == 'Y' || c == '1') return true;
+			if (c == 'n' || c == 'N' || c == '0') return false;
+			return defaultValue;
+		}
+		bool AskText(const char* prompt, std::string& out)
+		{
+			std::cout << prompt << " [empty = cancel]: ";
+			if (!ReadLine(out)) return false;
+			out = Trim(out);
+			if (out.empty())
+			{
+				std::cout << "Cancelled.\n";
+				return false;
+			}
+			return true;
+		}
+		void Done()
+		{
+			std::cout << "Done.\n";
+		}
+		void DoneAndBack()
+		{
+			std::cout << "Done.\n";
+			g_goBack = true;
+		}
+
+		// ---- formatting
+
+		std::string Hex(uint32_t value)
+		{
+			std::ostringstream s;
+			s << "0x" << std::hex << value;
+			return s.str();
+		}
+		const char* PhaseName(Phase phase)
+		{
+			switch (phase)
+			{
+			case Phase::DrawPhase: return "Draw Phase";
+			case Phase::StandbyPhase: return "Standby Phase";
+			case Phase::MainPhase: return "Main Phase 1";
+			case Phase::BattlePhase: return "Battle Phase";
+			case Phase::MainPhase2: return "Main Phase 2";
+			case Phase::EndPhase: return "End Phase";
+			}
+			return "?";
+		}
+		const char* AttributeName(Attribute attribute)
+		{
+			switch (attribute)
+			{
+			case Attribute::DEVINE: return "DIVINE";
+			case Attribute::LIGHT: return "LIGHT";
+			case Attribute::DARK: return "DARK";
+			case Attribute::WATER: return "WATER";
+			case Attribute::FIRE: return "FIRE";
+			case Attribute::EARTH: return "EARTH";
+			case Attribute::WIND: return "WIND";
+			}
+			return "?";
+		}
+		const char* SubTypeName(CardSubType subType)
+		{
+			switch (subType)
+			{
+			case CardSubType::NORMAL: return "Normal";
+			case CardSubType::EFFECT: return "Effect";
+			case CardSubType::FUSION: return "Fusion";
+			case CardSubType::RITUAL: return "Ritual";
+			}
+			return "?";
+		}
+		const char* TypeName(CardType type)
+		{
+			switch (type)
+			{
+			case CardType::Dragon: return "Dragon";
+			case CardType::Zombie: return "Zombie";
+			case CardType::Fiend: return "Fiend";
+			case CardType::Pyro: return "Pyro";
+			case CardType::SeaSerpent: return "Sea Serpent";
+			case CardType::Rock: return "Rock";
+			case CardType::Machine: return "Machine";
+			case CardType::Fish: return "Fish";
+			case CardType::Dinosaur: return "Dinosaur";
+			case CardType::Insect: return "Insect";
+			case CardType::Beast: return "Beast";
+			case CardType::BeastWarrior: return "Beast-Warrior";
+			case CardType::Plant: return "Plant";
+			case CardType::Aqua: return "Aqua";
+			case CardType::Warrior: return "Warrior";
+			case CardType::WingedBeast: return "Winged Beast";
+			case CardType::Fairy: return "Fairy";
+			case CardType::Spellcaster: return "Spellcaster";
+			case CardType::Thunder: return "Thunder";
+			case CardType::Reptile: return "Reptile";
+			case CardType::Trap: return "Trap";
+			case CardType::Spell: return "Spell";
+			}
+			return "?";
+		}
+		bool IsMonster(CardType type)
+		{
+			return type != CardType::Spell && type != CardType::Trap;
+		}
+		const char* ContainerName(Container c)
+		{
+			switch (c)
+			{
+			case Container::Hand: return "Hand";
+			case Container::Deck: return "Deck";
+			case Container::Grave: return "Graveyard";
+			case Container::Extra: return "Extra Deck";
+			case Container::Banished: return "Banished";
+			}
+			return "?";
+		}
+		Location ContainerLocation(Container c)
+		{
+			switch (c)
+			{
+			case Container::Hand: return Location::HAND;
+			case Container::Deck: return Location::DECK;
+			case Container::Grave: return Location::GRAVE;
+			case Container::Extra: return Location::EXTRA;
+			case Container::Banished: return Location::BANISHED;
+			}
+			return Location::HAND;
+		}
+		std::string SafeName(YGO::Card& card)
+		{
+			const char* name = card.name();
+			return name ? name : "?";
+		}
+		std::string ZoneName(int zone)
+		{
+			if (zone < 5) return "Monster Zone " + std::to_string(zone + 1);
+			if (zone < 10) return "Spell/Trap Zone " + std::to_string(zone - 4);
+			return "Field Spell Zone";
+		}
+		std::string PlayerLabel(uint8_t side)
+		{
+			YGO::Player player = YGO::Duel::getPlayer(side);
+			std::ostringstream s;
+			s << "Player " << int(side) << "  LP " << player.LP();
+			if (player.isAI()) s << " [AI]";
+			if (player.isLocal()) s << " [Local]";
+			if (player.isTurnPlayer()) s << " [Turn]";
+			return s.str();
+		}
+		std::string ZoneLabel(uint8_t side, int zoneIdx)
+		{
+			YGO::Zone zone = YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx);
+			std::string label = ZoneName(zoneIdx) + ": ";
+			if (zone.isEmpty()) return label + "(empty)";
+
+			YGO::Card card = zone.card();
+			label += SafeName(card);
+			if (!zone.faceUp()) label += zoneIdx < 5 ? " [Set]" : " [Face-down]";
+			else if (zoneIdx < 5) label += zone.position() == Position::Attack ? " [ATK]" : " [DEF]";
+			return label;
+		}
+
+		// ---- container access
+
+		int CountOf(YGO::Player& player, Container c)
+		{
+			switch (c)
+			{
+			case Container::Hand: return player.cardsInHand();
+			case Container::Deck: return player.cardsInDeck();
+			case Container::Grave: return player.cardsInGrave();
+			case Container::Extra: return player.cardsInExtra();
+			case Container::Banished: return player.cardsInBanish();
+			}
+			return 0;
+		}
+		YGO::Card GetCard(YGO::Player& player, Container c, int index)
+		{
+			switch (c)
+			{
+			case Container::Hand: return player.hand((uint8_t)index);
+			case Container::Deck: return player.deck((uint8_t)index);
+			case Container::Grave: return player.grave((uint8_t)index);
+			case Container::Extra: return player.extra((uint8_t)index);
+			case Container::Banished: return player.banish((uint8_t)index);
+			}
+			return player.hand(0);
+		}
+
+		void AddCardInfo(Menu& m, YGO::Card& card)
+		{
+			CardType type = card.cardType();
+
+			m.Info("Name: " + SafeName(card));
+			m.Info("Card ID: " + std::to_string(card.id()) + " (" + Hex(card.id()) + ")  Internal ID: " + std::to_string(card.intId()));
+			m.Info("Instance: " + std::to_string(card.instance()) + "  Owner: Player " + std::to_string(card.owner()));
+			if (IsMonster(type))
+			{
+				m.Info(std::string("Type: ") + TypeName(type) + " / " + SubTypeName(card.subType()) + "  Attribute: " + AttributeName(card.attribute()));
+				m.Info("Level: " + std::to_string(card.level()) + "  Base ATK/DEF: " + std::to_string(card.defaultATK()) + " / " + std::to_string(card.defaultDEF()));
+			}
+			else
+			{
+				m.Info(std::string("Type: ") + TypeName(type));
+			}
+			const char* text = card.description();
+			if (text && *text) m.Info(std::string("Text: ") + text);
+		}
+
+		// -------------------------------------------------------------- Menus
+
+		void CardMenu(uint8_t side, Container container, int index);
+		void ContainerMenu(uint8_t side, Container container);
+		void ZoneMenu(uint8_t side, int zoneIdx);
+		void PlayerMenu(uint8_t side);
+
+		void AddSummonFunctions(Menu& m, uint8_t side, Container container, int index)
+		{
+			m.Add("Special summon (choose position)", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				GetCard(p, container, index).SpecialSummon(side, false);
+				DoneAndBack();
+				});
+			m.Add("Special summon in Attack Position", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				GetCard(p, container, index).SpecialSummon(side, Position::Attack, false);
+				DoneAndBack();
+				});
+			m.Add("Special summon in Defense Position", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				GetCard(p, container, index).SpecialSummon(side, Position::Defense, false);
+				DoneAndBack();
+				});
+			m.Add("Special summon face-down (Set)", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				GetCard(p, container, index).SpecialSummon(side, Position::Defense, true);
+				DoneAndBack();
+				});
+		}
+		void AddMoveFunctions(Menu& m, uint8_t side, Container container, int index)
+		{
+			struct Target { const char* label; Location location; };
+			const Target targets[] = {
+				{ "Move to hand", Location::HAND },
+				{ "Move to graveyard", Location::GRAVE },
+				{ "Move to banished", Location::BANISHED },
+			};
+			for (const auto& target : targets)
+			{
+				if (target.location == ContainerLocation(container)) continue;
+				Location destination = target.location;
+				m.Add(target.label, [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					GetCard(p, container, index).Move(destination);
+					DoneAndBack();
+					});
+			}
+			if (container != Container::Deck)
+			{
+				m.Add("Move to top of the deck", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					GetCard(p, container, index).MoveToDeck(true);
+					DoneAndBack();
+					});
+				m.Add("Move to bottom of the deck", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					GetCard(p, container, index).MoveToDeck(false);
+					DoneAndBack();
+					});
+			}
+		}
+
+		void CardMenu(uint8_t side, Container container, int index)
+		{
+			std::string title = std::string(ContainerName(container)) + " [" + std::to_string(index) + "] of Player " + std::to_string(side);
+			Run(title, [=](Menu& m) {
+				YGO::Player player = YGO::Duel::getPlayer(side);
+				if (index >= CountOf(player, container))
+				{
+					m.Info("This card is no longer in the " + std::string(ContainerName(container)) + ".");
+					return;
+				}
+
+				YGO::Card card = GetCard(player, container, index);
+				AddCardInfo(m, card);
+				if (container == Container::Grave) m.Info(std::string("Can be revived: ") + (card.CanBeRevived() ? "yes" : "no"));
+
+				m.Header("Functions");
+				if (container == Container::Hand)
+				{
+					m.Add("Normal summon", [=] {
+						YGO::Player p = YGO::Duel::getPlayer(side);
+						GetCard(p, container, index).NormalSummon(false);
+						DoneAndBack();
+						});
+					m.Add("Normal set", [=] {
+						YGO::Player p = YGO::Duel::getPlayer(side);
+						GetCard(p, container, index).NormalSummon(true);
+						DoneAndBack();
+						});
+					m.Add("Reveal to the opponent", [=] {
+						YGO::Player p = YGO::Duel::getPlayer(side);
+						GetCard(p, container, index).Reveal();
+						DoneAndBack();
+						});
+				}
+				AddSummonFunctions(m, side, container, index);
+				AddMoveFunctions(m, side, container, index);
+				m.Add("Change card ID", [=] {
+					long id;
+					if (!AskCardId(id)) return;
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					GetCard(p, container, index).ChangeID((uint16_t)id);
+					Done();
+					});
+				});
+		}
+
+		void ContainerMenu(uint8_t side, Container container)
+		{
+			Run(std::string(ContainerName(container)) + " of Player " + std::to_string(side), [=](Menu& m) {
+				YGO::Player player = YGO::Duel::getPlayer(side);
+				int count = CountOf(player, container);
+
+				m.Info(std::to_string(count) + " card(s)");
+				for (int i = 0; i < count; i++)
+				{
+					YGO::Card card = GetCard(player, container, i);
+					m.Add("[" + std::to_string(i) + "] " + SafeName(card) + " (" + std::to_string(card.id()) + ")", [=] {
+						CardMenu(side, container, i);
+						});
+				}
+				});
+		}
+
+		void ZoneMenu(uint8_t side, int zoneIdx)
+		{
+			Run(ZoneName(zoneIdx) + " of Player " + std::to_string(side), [=](Menu& m) {
+				YGO::Player player = YGO::Duel::getPlayer(side);
+				YGO::Zone zone = player.zone((uint8_t)zoneIdx);
+				if (zone.isEmpty())
+				{
+					m.Info("(empty)");
+					return;
+				}
+
+				YGO::Card card = zone.card();
+				bool monsterZone = zoneIdx < 5;
+
+				AddCardInfo(m, card);
+				m.Info(std::string("State: ") + (zone.faceUp() ? "face-up" : "face-down") +
+					(monsterZone ? (zone.position() == Position::Attack ? ", Attack Position" : ", Defense Position") : ""));
+				if (monsterZone) m.Info("Current ATK/DEF: " + std::to_string(zone.currentATK()) + " / " + std::to_string(zone.currentDEF()));
+				m.Info("Turn counters: " + std::to_string(zone.turnCounters()) + "  Death counters: " + std::to_string(zone.deathCounters()));
+				m.Info("Zone effects: " + std::to_string(zone.effectCount()) + "  Effect used this turn: " + (zone.UsedEffectThisTurn() ? "yes" : "no"));
+
+				m.Header("Functions");
+				if (monsterZone)
+				{
+					m.Add("Set (ATK -> DEF, DEF -> face-down)", [=] {
+						YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Set();
+						Done();
+						});
+				}
+				m.Add("Flip face-up (with flip trigger)", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Flip(true);
+					Done();
+					});
+				m.Add("Flip face-up (no flip trigger)", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Flip(false);
+					Done();
+					});
+				m.Add("Toggle face-up / face-down", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).ToggleFaceUp(true);
+					Done();
+					});
+
+				uint16_t intId = card.intId();
+				m.Add("Destroy (send to graveyard)", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Destroy();
+					DoneAndBack();
+					});
+				m.Add("Banish", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Banish();
+					DoneAndBack();
+					});
+				m.Add("Return to hand (Extra Deck for Fusions)", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).ToHand();
+					DoneAndBack();
+					});
+
+				m.Add("Return to top of the deck", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).ToDeck(true);
+					DoneAndBack();
+					});
+				m.Add("Return to bottom of the deck", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).ToDeck(false);
+					DoneAndBack();
+					});
+				m.Add("Shuffle into the deck", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).ShuffleIntoDeck();
+					DoneAndBack();
+					});
+				m.Add("Add once-per-turn flag", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).AddOncePerTurnFlag();
+					Done();
+					});
+				if (monsterZone)
+				{
+					m.Add("Mark for tribute", [=] {
+						YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).MarkForTribute();
+						Done();
+						});
+					m.Add("Mark for fusion", [=] {
+						YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).MarkForFusion();
+						Done();
+						});
+					m.Add("Check: can be tributed (by owner / by opponent)", [=] {
+						YGO::Player owner = YGO::Duel::getPlayer(side);
+						YGO::Player other = owner.opponent();
+						YGO::Zone z = owner.zone((uint8_t)zoneIdx);
+						std::cout << "By owner: " << (z.CanBeTributed(owner) ? "yes" : "no")
+							<< ", by opponent: " << (z.CanBeTributed(other) ? "yes" : "no") << "\n";
+						});
+				}
+				m.Add("Change card ID", [=] {
+					long id;
+					if (!AskCardId(id)) return;
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).card().ChangeID((uint16_t)id);
+					Done();
+					});
+				});
+		}
+
+		void AddPlayerFunctions(Menu& m, uint8_t side)
+		{
+			m.Add("Draw", [=] {
+				long n;
+				if (!AskInt("Cards to draw", 1, 60, n)) return;
+				YGO::Duel::getPlayer(side).Draw((uint8_t)n);
+				Done();
+				});
+			m.Add("Deal effect damage", [=] {
+				long n;
+				if (!AskInt("Damage", 1, 65535, n)) return;
+				YGO::Duel::getPlayer(side).DealDamage((uint16_t)n);
+				Done();
+				});
+			m.Add("Gain LP", [=] {
+				long n;
+				if (!AskInt("LP to gain", 1, 65535, n)) return;
+				YGO::Duel::getPlayer(side).GainLP((uint16_t)n);
+				Done();
+				});
+			m.Add("Pay LP", [=] {
+				long n;
+				if (!AskInt("LP to pay", 1, 65535, n)) return;
+				YGO::Duel::getPlayer(side).PayLP((uint16_t)n);
+				Done();
+				});
+			m.Add("Mill", [=] {
+				long n;
+				if (!AskInt("Cards to mill", 1, 80, n)) return;
+				bool banish = AskFlag("Banish instead of sending to the graveyard?", false);
+				YGO::Duel::getPlayer(side).Mill((uint8_t)n, banish);
+				Done();
+				});
+			m.Add("Discard a hand card by index", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				if (p.cardsInHand() == 0)
+				{
+					std::cout << "The hand is empty.\n";
+					return;
+				}
+				long idx;
+				if (!AskInt("Hand index", 0, p.cardsInHand() - 1, idx)) return;
+				bool banish = AskFlag("Banish instead of sending to the graveyard?", false);
+				p.Discard((uint8_t)idx, banish);
+				Done();
+				});
+			m.Add("Discard random hand cards", [=] {
+				long n;
+				if (!AskInt("Cards to discard", 1, 80, n)) return;
+				bool banish = AskFlag("Banish instead of sending to the graveyard?", false);
+				YGO::Duel::getPlayer(side).DiscardRandom((uint8_t)n, banish);
+				Done();
+				});
+			m.Add("Force discard (player chooses)", [=] {
+				long n;
+				if (!AskInt("Cards to discard", 1, 80, n)) return;
+				bool byEffect = AskFlag("Discard by effect?", true);
+				YGO::Duel::getPlayer(side).ForceDiscard((uint8_t)n, byEffect);
+				Done();
+				});
+			m.Add("Move a hand card to the deck", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				if (p.cardsInHand() == 0)
+				{
+					std::cout << "The hand is empty.\n";
+					return;
+				}
+				long idx;
+				if (!AskInt("Hand index", 0, p.cardsInHand() - 1, idx)) return;
+				bool top = AskFlag("Put on top of the deck? (no = bottom)", true);
+				p.MoveCardFromHandToDeck((uint8_t)idx, top);
+				Done();
+				});
+			m.Add("Pick a random hand card (animation)", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				if (p.cardsInHand() == 0)
+				{
+					std::cout << "The hand is empty.\n";
+					return;
+				}
+				YGO::Card picked = p.GetRandomCardInHand();
+				std::cout << "Picked: " << SafeName(picked) << "\n";
+				});
+			m.Add("Reveal the top card of the deck", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				if (p.cardsInDeck() == 0)
+				{
+					std::cout << "The deck is empty.\n";
+					return;
+				}
+				p.RevealTopCard();
+				Done();
+				});
+			m.Add("Roll a dice", [=] {
+				std::cout << "Rolled: " << int(YGO::Duel::getPlayer(side).RollDice()) << "\n";
+				});
+			m.Add("Roll a dice with a chosen result", [=] {
+				long n;
+				if (!AskInt("Result", 1, 6, n)) return;
+				YGO::Duel::getPlayer(side).RollRiggedDice((uint8_t)n);
+				Done();
+				});
+			m.Add("Shuffle the deck", [=] {
+				YGO::Duel::getPlayer(side).ShuffleDeck();
+				Done();
+				});
+			m.Add("Set the 'normal summoned this turn' flag", [=] {
+				bool summoned = AskFlag("Normal summoned this turn?", true);
+				YGO::Duel::getPlayer(side).SetNormalSummonedThisTurn(summoned);
+				Done();
+				});
+			m.Add("Select a card in hand (in-game prompt)", [=] {
+				bool started = YGO::Duel::getPlayer(side).SelectCardInHand();
+				std::cout << (started ? "Selection started.\n" : "There was nothing to select.\n");
+				});
+			m.Add("Check: can summon / can set monsters", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				std::cout << "Can summon: " << (p.CanSummon() ? "yes" : "no")
+					<< ", can set monsters: " << (p.CanSetMonsters() ? "yes" : "no") << "\n";
+				});
+			m.Add("Add a card to hand (by card ID)", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				if (p.cardsInDeck() == 0)
+				{
+					std::cout << "The deck is empty.\n";
+					return;
+				}
+				long id;
+				if (!AskCardId(id)) return;
+
+				p.deck(0).ChangeID((uint16_t)id);
+				p.Draw();
+				Done();
+				});
+			m.Add("Special summon a card (by card ID)", [=] {
+				YGO::Player p = YGO::Duel::getPlayer(side);
+				if (p.cardsInDeck() == 0)
+				{
+					std::cout << "The deck is empty.\n";
+					return;
+				}
+				long id;
+				if (!AskCardId(id)) return;
+				bool set = AskFlag("Set it face-down?", false);
+
+				p.deck(0).ChangeID((uint16_t)id);
+				p.deck(0).SpecialSummon(side, set);
+				Done();
+				});
+		}
+
+		void PlayerMenu(uint8_t side)
+		{
+			Run("Player " + std::to_string(side), [=](Menu& m) {
+				YGO::Player player = YGO::Duel::getPlayer(side);
+
+				m.Info(PlayerLabel(side));
+				m.Info("Hand " + std::to_string(player.cardsInHand()) + " | Deck " + std::to_string(player.cardsInDeck()) +
+					" | Grave " + std::to_string(player.cardsInGrave()) + " | Extra " + std::to_string(player.cardsInExtra()) +
+					" | Banished " + std::to_string(player.cardsInBanish()));
+
+				m.Header("Field");
+				for (int z = 0; z < 11; z++)
+				{
+					m.Add(ZoneLabel(side, z), [=] {
+						if (YGO::Duel::getPlayer(side).zone((uint8_t)z).isEmpty())
+						{
+							std::cout << "That zone is empty.\n";
+							return;
+						}
+						ZoneMenu(side, z);
+						});
+				}
+
+				m.Header("Containers");
+				for (Container c : kContainers)
+				{
+					m.Add(std::string(ContainerName(c)) + " (" + std::to_string(CountOf(player, c)) + ")", [=] {
+						ContainerMenu(side, c);
+						});
+				}
+
+				m.Header("Functions");
+				AddPlayerFunctions(m, side);
+				});
+		}
+
+		void AddDuelFunctions(Menu& m)
+		{
+			m.Add("Show a dialog", [] {
+				static std::string text;
+				if (!AskText("Dialog text", text)) return;
+				YGO::Duel::ShowDialog(text.c_str(), DialogMode::OK);
+				Done();
+				});
+			m.Add("Clear the once-per-turn flags", [] {
+				YGO::Duel::ClearHardOncePerTurnFlags();
+				Done();
+				});
+			m.Add("Check: face-up copies of a card on the field", [] {
+				long id;
+				if (!AskCardId(id)) return;
+				std::cout << "Face-up copies: " << YGO::Duel::IsCardFaceUpOnTheField((uint16_t)id) << "\n";
+				});
+			m.Add("Check: card effect used this turn (hard once per turn)", [] {
+				long player, id;
+				if (!AskInt("Player", 0, 1, player)) return;
+				if (!AskCardId(id)) return;
+				std::cout << (YGO::Duel::UsedCardEffectThisTurn((uint8_t)player, (uint16_t)id) ? "Used.\n" : "Not used.\n");
+				});
+		}
+	}
+
+	// ------------------------------------------------------------------- API
+
+	void Run(const std::string& title, const std::function<void(Menu&)>& build, const std::string& exitLabel)
+	{
+		for (;;)
+		{
+			Menu menu(title);
+			build(menu);
+			menu.Print(exitLabel);
+
+			std::cout << "> ";
+			std::string line;
+			if (!ReadLine(line)) return;
+
+			long choice;
+			if (!ParseInt(line, choice) || choice < 0 || choice > static_cast<long>(menu.ItemCount()))
+			{
+				std::cout << "Invalid choice.\n";
+				continue;
+			}
+			system("cls");
+			if (choice == 0) return;
+
+			menu.Invoke(static_cast<size_t>(choice - 1));
+			if (g_goBack)
+			{
+				g_goBack = false;
+				return;
+			}
+		}
+	}
+
+	void OpenMainMenu()
+	{
+		Run("Duel", [](Menu& m) {
+			m.Info(std::string("Phase: ") + PhaseName(YGO::Duel::currentPhase()) +
+				"  |  Turn player: " + std::to_string(YGO::Duel::turnPlayer().playerIndex));
+
+			m.Header("Players");
+			for (uint8_t side = 0; side < 2; side++)
+			{
+				m.Add(PlayerLabel(side), [side] { PlayerMenu(side); });
+			}
+
+			m.Header("Duel functions");
+			AddDuelFunctions(m);
+			}, "Quit");
+	}
+}

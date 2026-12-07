@@ -6,6 +6,7 @@
 #include "../../Shared/Structures/FieldMaskGenerator.h"
 #include "../../Shared/Types/Types.h"
 #include "../../Engine/Functions/CardProperty.h"
+#include "../../Shared/Logger/Logger.h"
 #include <fstream>
 
 
@@ -27,7 +28,7 @@ namespace YGO
 	Card Zone::card()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(&duel->players[this->side].cardZones[this->index].card.fullValue, this->side, Location(this->index));
+		return Card(&duel->players[this->side].cardZones[this->index].card.fullValue, this->side, Location(this->index < 5 ? 0 : (this->index < 10 ? 5 : 10)), this->index);
 	}
 	bool Zone::faceUp()
 	{
@@ -218,5 +219,40 @@ namespace YGO
 				i++;
 			}
 		}
+
+		Shared::Logger::Log("Could not find \"" + counterName + "_counter.bmp\" in data/j/duel/card/card.txt");
+	}
+	uint8_t Zone::GetCustomCounter(std::string counterName)
+	{
+		std::ifstream file("data/j/duel/card/card.txt");
+		std::string line;
+		int i = 0;
+		while (std::getline(file, line))
+		{
+			std::size_t pos = line.find(".bmp");
+			if (pos != std::string::npos)
+			{
+				line.erase(pos + 4);
+				if (line == (counterName + "_counter.bmp"))
+				{
+					uint8_t spriteIndex = i;
+					auto duel = Engine::Structures::Duel::getDuel();
+					for (size_t j = 0; j < duel->players[this->side].cardZones[this->index].effectCount; j++)
+					{
+						const auto type = static_cast<ZoneEffectType>(duel->players[this->side].cardZones[this->index].zoneEffects[j].type & 0xf);
+						if (type == ZoneEffectType::WithCounter)
+						{
+							if (duel->players[this->side].cardZones[this->index].zoneEffects[j].value == spriteIndex)
+							{
+								return duel->players[this->side].cardZones[this->index].zoneEffects[j].type >> 4;
+							}
+						}
+					}
+					return 0;
+				}
+				i++;
+			}
+		}
+		return 0;
 	}
 }

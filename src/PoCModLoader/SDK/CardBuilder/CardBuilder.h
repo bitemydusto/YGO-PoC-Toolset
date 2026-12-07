@@ -15,8 +15,7 @@ namespace YGO
 	class MOD_API CardBuilder
 	{
 	public:
-		explicit CardBuilder(uint16_t cardID);
-
+		CardBuilder& ID(uint16_t cardID);
 		CardBuilder& Effect(EffectCallbacks effect);
 		CardBuilder& AddTag(CardTag tag);
 		CardBuilder& Tuner();

@@ -9,16 +9,21 @@
 
 namespace YGO
 {
-	Card::Card(uint32_t* cardDWORD, uint8_t side, Location location)
+	Card::Card(uint32_t* cardDWORD, uint8_t side, Location location, int zone)
 	{
 		this->cardDWORD = cardDWORD;
 		this->side = side;
 		this->location = location;
+		zone < 0 ? this->zone = (uint8_t)location : this->zone = (uint8_t)zone;
 	}
 
 	uint32_t* Card::dword()
 	{
 		return this->cardDWORD;
+	}
+	uint8_t Card::zoneIndex()
+	{
+		return this->zone;
 	}
 	Card::Location Card::getLocation()
 	{

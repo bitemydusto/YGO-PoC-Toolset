@@ -11,9 +11,10 @@
 namespace YGO
 {
 
-	CardBuilder::CardBuilder(uint16_t cardID)
+	CardBuilder& CardBuilder::ID(uint16_t cardID)
 	{
 		definition.cardID = cardID;
+		return *this;
 	}
 	CardBuilder& CardBuilder::Effect(EffectCallbacks effect)
 	{

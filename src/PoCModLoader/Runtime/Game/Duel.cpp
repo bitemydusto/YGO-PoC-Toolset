@@ -2,6 +2,8 @@
 #include "../../Engine/Addresses/Data/GameState.h"
 #include "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
+#include "../../Engine/Functions/Selection.h"
+#include "../../Engine/Addresses/Data/Input.h"
 #include "../Operations/Actions.h"
 
 namespace YGO
@@ -119,5 +121,35 @@ namespace YGO
 		}
 
 		return selectedCards;
+	}
+	bool Duel::FieldSelectionConfirmed()
+	{
+		uint8_t loc = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_LOCATION;
+
+		if (loc > 10) return false;
+		return Engine::Functions::Selection::SelectionConfirmed();
+	}
+	bool Duel::HandSelectionConfirmed()
+	{
+		uint8_t loc = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_LOCATION;
+
+		if (loc != 0xb) return false;
+		return Engine::Functions::Selection::SelectionConfirmed();
+	}
+	Zone Duel::SelectedZone()
+	{
+		uint8_t side = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_SIDE;
+		uint8_t loc = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_LOCATION;
+		uint8_t col = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_COLUMN;
+
+		return Duel::getPlayer(side).zone(loc + col);
+	}
+	Card Duel::SelectedHandCard()
+	{
+		uint8_t side = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_SIDE;
+		uint8_t loc = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_LOCATION;
+		uint8_t col = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_COLUMN;
+
+		return Duel::getPlayer(side).hand(col);
 	}
 }

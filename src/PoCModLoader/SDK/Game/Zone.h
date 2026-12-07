@@ -6,6 +6,7 @@
 #include "ZoneEffect.h"
 #include "../../Shared/Types/Types.h"
 #include "../Export.h"
+#include "../Effects/EffectContext.h"
 
 namespace YGO
 {
@@ -30,6 +31,7 @@ namespace YGO
 
 		uint16_t effectCount();
 		std::vector<ZoneEffect> effects();
+		void Target(EffectContext* context);
 		void AddEffect(ZoneEffect* effect);
 		void Set();
 		void Flip(bool allowFlipTrigger = true);
@@ -41,6 +43,7 @@ namespace YGO
 		void ShuffleIntoDeck();
 		void AddOncePerTurnFlag();
 		void AddCustomCounter(std::string counterName);
+		void RemoveCustomCounter(std::string counterName);
 		uint8_t GetCustomCounter(std::string counterName);
 
 		bool CanBeTributed(const Player& tributeBy);

@@ -30,6 +30,10 @@ namespace YGO
 		static bool UsedCardEffectThisTurn(uint8_t player,uint16_t cardID);
 		static void ClearHardOncePerTurnFlags();
 		static std::vector<Card> SelectedCards();
+		static bool FieldSelectionConfirmed();
+		static bool HandSelectionConfirmed();
+		static Zone SelectedZone();
+		static Card SelectedHandCard();
 
 	private:
 		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];

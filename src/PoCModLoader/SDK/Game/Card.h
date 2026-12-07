@@ -17,10 +17,11 @@ namespace YGO
 		using Position = Shared::Types::Position;
 
 	public:
-		Card(uint32_t* cardDWORD, uint8_t side, Location location);
+		Card(uint32_t* cardDWORD, uint8_t side, Location location, int zone = -1);
 
 		uint32_t* dword();
 		Location getLocation();
+		uint8_t zoneIndex();
 		uint16_t intId();
 		uint16_t id();
 		uint8_t owner();
@@ -37,6 +38,7 @@ namespace YGO
 
 		std::vector<CardTag> tags();
 
+		void Target(EffectContext* context);
 		// Moves the card, that isn't on the field, to the specified location.
 		void Move(Location destination);
 		// Moves the card from anywhere to either the top or bottom of the deck.
@@ -54,6 +56,7 @@ namespace YGO
 	private:
 		uint32_t* cardDWORD;
 		uint8_t side;
+		uint8_t zone;
 		Location location;
 	};
 }

@@ -13,4 +13,6 @@ namespace YGO::Event
 	void OnPhase(Phase phase, void(*event)());
 	void OnSummon(void(*event)(Zone zone));
 	void OnEffectActivated(void(*event)(EffectBlock* source, uint8_t respondingSide));
+
+	void StatModifier(void(*modifier)(Zone zone, uint32_t& atk, uint32_t& def));
 }

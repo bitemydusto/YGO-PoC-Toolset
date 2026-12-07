@@ -9,3 +9,7 @@
 #include "CardBuilder/CardBuilder.h"
 #include "Effects/EffectCallbacks.h"
 #include "Event/Events.h"
+
+#include "../Shared/Cards.h"
+#include "../Shared/Logger/Logger.h"
+#include "../Shared/Types/Types.h"

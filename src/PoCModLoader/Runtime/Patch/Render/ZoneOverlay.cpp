@@ -9,13 +9,13 @@ namespace Runtime::Patch::Render
 {
 	namespace
 	{
-		struct CustomCunter
+		struct CustomCounter
 		{
 			uint8_t spriteIndex;
 			uint8_t count;
 		};
 
-		void __fastcall DrawSpellCounter(int actor, int renderer, int spriteIndex, int count)
+		void __fastcall DrawSpellCounter(int actor, int renderer, int spriteIndex, int count, int slot)
 		{
 			if (!actor) return;
 
@@ -40,6 +40,15 @@ namespace Runtime::Patch::Render
 
 			int x = *(int*)(actor + 0x30) - 15 * (1 - (2 * side));
 			int y = *(int*)(actor + 0x34) + 65 * (1 - (2 * side));
+
+			constexpr int COLS = 3;       // counters per row
+			constexpr int STEP_X = 24;    // distance between icons, tune in game
+			constexpr int STEP_Y = 18;    // distance between rows
+			int dir = 1 - 2 * side;
+
+			x += (slot % COLS) * STEP_X * dir;
+			y += (slot / COLS) * STEP_Y * dir;
+
 			int local = *(uint8_t*)0x00A54E5C & 1;
 			int flip = ((~local & 1) ^ (~side & 1)) * -2 + 1;
 			y += flip * ((*(int*)0x005F3008) / 2 - 5);
@@ -89,7 +98,7 @@ namespace Runtime::Patch::Render
 
 			drawNum(fontBox, renderer, x + 16, y - 5, n, 0xA0, 0, 0);
 		}
-		void AddCustomCounter(std::vector<CustomCunter>& list, CustomCunter counter)
+		void AddCustomCounter(std::vector<CustomCounter>& list, CustomCounter counter)
 		{
 			for (auto& c : list)
 			{
@@ -103,12 +112,14 @@ namespace Runtime::Patch::Render
 		}
 		void __stdcall Dispatch_ZoneOverlay(int actor, int renderer)
 		{
+			if (!actor) return;
+
 			uint16_t loc = *(uint16_t*)(actor + 0x24);
 			uint8_t  side = loc & 1;
 			uint8_t  place = ((loc & 0x3E) >> 1) + ((loc >> 6) & 0xFF);
 			if (place > 10) return;
 
-			std::vector<CustomCunter> customCounters;
+			std::vector<CustomCounter> customCounters;
 
 			auto duel = Engine::Structures::Duel::getDuel();
 			for (size_t i = 0; i < duel->players[side].cardZones[place].effectCount; i++)
@@ -120,9 +131,9 @@ namespace Runtime::Patch::Render
 					AddCustomCounter(customCounters, { spriteIndex, 1 });
 				}
 			}
-			for (const auto& counter : customCounters)
+			for (size_t i = 0; i < customCounters.size(); i++)
 			{
-				DrawSpellCounter(actor, renderer, counter.spriteIndex, counter.count);
+				DrawSpellCounter(actor, renderer, customCounters[i].spriteIndex, customCounters[i].count, i);
 			}
 		}
 	}

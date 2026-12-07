@@ -23,4 +23,8 @@ namespace Engine::Functions::Selection
 			*reinterpret_cast<uint16_t*>(SELECTION_PICK_LIST + (i * 2)) = location;
 		}
 	}
+	bool SelectionConfirmed()
+	{
+		return *reinterpret_cast<uint32_t*>(Addresses::Functions::Selection::SELECTION_CONFIRMED) != 0;
+	}
 }

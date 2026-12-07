@@ -1,18 +1,21 @@
 #include "Input.h"
+#include "../../../SDK/Game/Duel.h"
 #include "../../Registry/CardFlags.h"
 #include "../../../Engine/Structures/Duel.h"
 #include "../../../Engine/Structures/Card.h"
 #include "../../../Engine/Functions/Action.h"
-#include "../../../Engine/Functions/Interaction.h"
 #include "../../../Engine/Functions/Selection.h"
+#include "../../../Engine/Addresses/Data/GameState.h"
 #include "../../../Shared/Types/Types.h"
+#include "../../Operations/Actions.h"
 #include <vector>
 
 namespace Runtime::Patch::Input
 {
 	namespace
 	{
-		Engine::Structures::Card* selectedGraveCard = nullptr;
+		YGO::Card* selectedGraveCard = nullptr;
+		auto turnPlayer = *(uint8_t*)Engine::Addresses::Data::GameState::TURN_INFO & 1;
 	}
 
 	uint32_t __stdcall ActivatableGraveEffect()
@@ -24,23 +27,33 @@ namespace Runtime::Patch::Input
 		{
 			case 0:
 			{
-				Action::InitiateSelectionList(Interaction::GetTurnPlayer(), 6, 0x274, grave);
+				YGO::Duel::turnPlayer().OpenSelectionMenu(1, Shared::Types::Location::GRAVE, [](std::vector<YGO::Card>& list)
+					{
+						for (size_t i = 0; i < YGO::Duel::turnPlayer().cardsInGrave(); i++)
+						{
+							auto card = YGO::Duel::turnPlayer().grave(i);
+							if (Runtime::Registry::GetActivatableGraveCards()[card.intId()])
+							{
+								list.push_back(card);
+							}
+						}
+					});
 				graveRunning = 1;
 			}break;
 			case 1:
 			{
-				uint32_t count = Selection::GetSelectionListCount();
-				if (count == 0) return 0;
-
-				selectedGraveCard = reinterpret_cast<Engine::Structures::Card*>(Selection::GetSelectedItem());
+				selectedGraveCard = &YGO::Duel::SelectedCards()[0];
 
 				graveRunning = 2;
 			}break;
 			case 2:
 			{
-				uint32_t pack = selectedGraveCard->GetPack(Interaction::GetTurnPlayer(), grave);
+				auto duel = Engine::Structures::Duel::getDuel();
+				auto idx = Runtime::Operations::Actions::GetCardIndexFromLocation(turnPlayer, *(*selectedGraveCard).dword(), Shared::Types::Location::GRAVE);
+				auto card = duel->players[turnPlayer].grave[idx];
+				uint32_t pack = card.GetPack(turnPlayer, (uint8_t)Shared::Types::Location::GRAVE);
 
-				Action::QueueEffect(pack, selectedGraveCard->GetInstance(), 0);
+				Action::QueueEffect(pack, card.GetInstance(), 0);
 				graveRunning = 0;
 
 				return 1;
@@ -48,21 +61,5 @@ namespace Runtime::Patch::Input
 		}
 
 		return 0;
-	}
-	void __stdcall LoadSelectionListGrave(uint32_t playerIdx)
-	{
-		auto duel = Engine::Structures::Duel::getDuel();
-		std::vector<uint32_t> graveCards;
-		auto& player = duel->players[Engine::Functions::Interaction::GetTurnPlayer()];
-
-		for (size_t i = 0; i < player.cardsInGrave; i++)
-		{
-			uint16_t cardIntID = player.grave[i].GetIntID();
-			if (Runtime::Registry::GetActivatableGraveCards()[cardIntID])
-			{
-				graveCards.push_back(player.grave[i].fullValue);
-			}
-		}
-		Engine::Functions::Selection::SetSelectionList(graveCards, 4);
 	}
 }

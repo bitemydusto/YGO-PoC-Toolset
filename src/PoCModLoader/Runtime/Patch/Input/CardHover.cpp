@@ -2,40 +2,45 @@
 #include "../../Registry/CardFlags.h"
 #include "../../Registry/SummonRegistry.h"
 #include "../../../Engine/Structures/Duel.h"
-#include "../../../Engine/Functions/Interaction.h"
+#include "../../../Engine/Addresses/Data/Input.h"
 #include "../../../Shared/Types/Types.h"
 
 namespace Runtime::Patch::Input
 {
 	namespace
 	{
+
 		bool __stdcall Dispatch_CardHover()
 		{
-			using namespace Engine::Functions;
+			using namespace Engine::Addresses::Data::Input;
 			using Shared::Types::Location;
 
 			auto duel = Engine::Structures::Duel::getDuel();
-			uint8_t localSide = Interaction::GetLocalSide();
+			uint8_t turnPlayer = *(uint8_t*)Engine::Addresses::Data::GameState::TURN_INFO & 1;
+			uint8_t localSide = *(uint8_t*)Engine::Addresses::Data::GameState::SIDE_INFO & 1;
+			uint8_t selectedSide = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_SIDE;
+			uint8_t selectedLocation = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_LOCATION;
 
-			if (Interaction::GetTurnPlayer() != localSide) return false;
-			if (Interaction::GetSelectedSide() != localSide) return false;
-			if (Interaction::GetSelectedLocation() == static_cast<uint8_t>(Location::EXTRA))
+			if (turnPlayer != localSide) return false;
+			if (selectedSide != localSide) return false;
+			if (selectedLocation == static_cast<uint8_t>(Location::EXTRA))
 			{
 				if (duel->players[localSide].cardsInExtra == 0) return false;
 
 				for (size_t i = 0; i < duel->players[localSide].cardsInExtra; i++)
 				{
-					uint16_t cardInExtra = duel->players[localSide].extra[i].GetIntID();
-					for (const auto& extraMonster : Runtime::Registry::GetExtraSummons())
+					auto cardInExtra = duel->players[localSide].extra[i];
+					auto procedure = Runtime::Registry::GetSummonProcedures()[cardInExtra.GetIntID()];
+					if (procedure.extra)
 					{
-						if (cardInExtra == extraMonster.cardIntID && extraMonster.condition(localSide))
+						if (Runtime::Registry::GetSummonConditions()[cardInExtra.GetIntID()].special(localSide))
 						{
 							return true;
 						}
 					}
 				}
 			}
-			else if (Interaction::GetSelectedLocation() == static_cast<uint8_t>(Location::GRAVE))
+			else if (selectedLocation == static_cast<uint8_t>(Location::GRAVE))
 			{
 				if (duel->players[localSide].cardsInGrave == 0) return false;
 

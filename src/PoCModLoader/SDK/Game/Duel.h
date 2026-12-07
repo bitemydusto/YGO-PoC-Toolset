@@ -29,6 +29,7 @@ namespace YGO
 		static uint32_t IsCardFaceUpOnTheField(uint16_t cardID);
 		static bool UsedCardEffectThisTurn(uint8_t player,uint16_t cardID);
 		static void ClearHardOncePerTurnFlags();
+		static std::vector<Card> SelectedCards();
 
 	private:
 		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];

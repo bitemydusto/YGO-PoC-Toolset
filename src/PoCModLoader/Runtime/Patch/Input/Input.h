@@ -19,6 +19,4 @@ namespace Runtime::Patch::Input
 
 	// State machine that lets the player pick a graveyard card with an activatable effect and activates it
 	uint32_t __stdcall ActivatableGraveEffect();
-	// Fills the selection list with the graveyard cards that have an activatable effect
-	void __stdcall LoadSelectionListGrave(uint32_t playerIdx);
 }

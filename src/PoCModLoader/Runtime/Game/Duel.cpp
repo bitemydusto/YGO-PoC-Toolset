@@ -2,6 +2,7 @@
 #include "../../Engine/Addresses/Data/GameState.h"
 #include "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
+#include "../Operations/Actions.h"
 
 namespace YGO
 {
@@ -53,5 +54,67 @@ namespace YGO
 	{
 		Duel::cardEffectsUsedThisTurn[0].clear();
 		Duel::cardEffectsUsedThisTurn[1].clear();
+	}
+	std::vector<Card> Duel::SelectedCards()
+	{
+		auto selectedDWORDs = Runtime::Operations::Actions::GetSelectedItems();
+		std::vector<Card> selectedCards;
+
+		for (size_t i = 0; i < 2; i++)
+		{
+			if (selectedCards.size() >= selectedDWORDs.size()) break;
+			auto player = Duel::getPlayer(i);
+
+			for (size_t j = 0; j < 11; j++)
+			{
+				if (selectedCards.size() >= selectedDWORDs.size()) break;
+				if (*player.monsterZone(j).card().dword() == selectedDWORDs[selectedCards.size()])
+				{
+					selectedCards.push_back(player.monsterZone(j).card());
+				}
+			}
+			for (size_t j = 0; j < player.cardsInHand(); j++)
+			{
+				if (selectedCards.size() >= selectedDWORDs.size()) break;
+				if (*player.hand(j).dword() == selectedDWORDs[selectedCards.size()])
+				{
+					selectedCards.push_back(player.hand(j));
+				}
+			}
+			for (size_t j = 0; j < player.cardsInGrave(); j++)
+			{
+				if (selectedCards.size() >= selectedDWORDs.size()) break;
+				if (*player.grave(j).dword() == selectedDWORDs[selectedCards.size()])
+				{
+					selectedCards.push_back(player.grave(j));
+				}
+			}
+			for (size_t j = 0; j < player.cardsInBanish(); j++)
+			{
+				if (selectedCards.size() >= selectedDWORDs.size()) break;
+				if (*player.banish(j).dword() == selectedDWORDs[selectedCards.size()])
+				{
+					selectedCards.push_back(player.banish(j));
+				}
+			}
+			for (size_t j = 0; j < player.cardsInExtra(); j++)
+			{
+				if (selectedCards.size() >= selectedDWORDs.size()) break;
+				if (*player.extra(j).dword() == selectedDWORDs[selectedCards.size()])
+				{
+					selectedCards.push_back(player.extra(j));
+				}
+			}
+			for (size_t j = 0; j < player.cardsInDeck(); j++)
+			{
+				if (selectedCards.size() >= selectedDWORDs.size()) break;
+				if (*player.deck(j).dword() == selectedDWORDs[selectedCards.size()])
+				{
+					selectedCards.push_back(player.deck(j));
+				}
+			}
+		}
+
+		return selectedCards;
 	}
 }

@@ -1,6 +1,5 @@
 #include "Summon.h"
 #include "../../Registry/SummonRegistry.h"
-#include "../../../Engine/Functions/Interaction.h"
 
 namespace Runtime::Patch::Summon
 {
@@ -8,17 +7,8 @@ namespace Runtime::Patch::Summon
 	{
 		uint8_t __stdcall Dispatch_SummonState(uint8_t stateCode)
 		{
-			if (stateCode == 0xff) return static_cast<uint8_t>(ExtraSummonState());
-			if (stateCode == 0xfe)
-			{
-				auto& cardState = Runtime::Registry::GetCardSummonStates()[Engine::Functions::Interaction::GetLastCardUsed()];
-				if (cardState.state) return static_cast<uint8_t>(cardState.state());
-			}
-
-			auto state = Runtime::Registry::GetSummonStates()[stateCode];
-			if (state) return static_cast<uint8_t>(state());
-
-			return 2; // Not found
+			if (stateCode == 0xff || stateCode == 0xfe || stateCode == 0xfd) return CustomSummon(stateCode) ? 1 : 0;
+			return 2; // Not ours, the game handles it
 		}
 	}
 	__declspec(naked) void SummonState()

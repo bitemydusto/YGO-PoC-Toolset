@@ -9,10 +9,11 @@ namespace Runtime::Patch::Summon
 		bool __stdcall Dispatch_SpecialSummonCondition(uint16_t cardID, uint32_t playerIdx)
 		{
 			uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
-			auto condition = Runtime::Registry::GetSpecialSummonConditions()[idx];
-			if (!condition) return false;
+			auto conditions = Runtime::Registry::GetSummonConditions()[idx];
 
-			return condition(static_cast<uint8_t>(playerIdx));
+			if (!conditions.special) return false;
+
+			return conditions.special(playerIdx);
 		}
 	}
 	__declspec(naked) void SpecialSummonCondition()

@@ -10,10 +10,11 @@ namespace Runtime::Patch::Summon
 		uint32_t __stdcall Dispatch_NormalSummonCondition(uint16_t cardID, uint32_t playerIdx)
 		{
 			uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
-			auto condition = Runtime::Registry::GetNormalSummonConditions()[idx];
-			if (!condition) return 0;
+			auto conditions = Runtime::Registry::GetSummonConditions()[idx];
 
-			if (condition(static_cast<uint8_t>(playerIdx))) return 1;
+			if (!conditions.normal) return 0;
+
+			if (conditions.normal(playerIdx)) return 1;
 			else return 2;
 		}
 	}

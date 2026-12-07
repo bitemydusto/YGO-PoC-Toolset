@@ -4,8 +4,6 @@
 
 namespace Engine::Addresses::Data::Misc
 {
-	// Bit 1 is cleared when a custom summon state machine finishes
-	inline constexpr uintptr_t SUMMON_RUNNING_FLAGS = 0x00a57804;
 	// 0 = banned cards are allowed in decks
 	inline constexpr uintptr_t DISALLOW_BANNED = 0x00a54dae;
 

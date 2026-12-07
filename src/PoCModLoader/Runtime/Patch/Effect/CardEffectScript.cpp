@@ -1,5 +1,5 @@
 #include "Effect.h"
-#include "../../Registry/EffectScripts.h"
+#include "../../Registry/Registry.h"
 
 namespace Runtime::Patch::Effect
 {

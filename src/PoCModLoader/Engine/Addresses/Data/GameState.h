@@ -32,4 +32,7 @@ namespace Engine::Addresses::Data::GameState
 	inline constexpr uintptr_t TURN_INFO = 0x00a577fa;
 	// contains the local side in the lowest bit and the player type
 	inline constexpr uintptr_t SIDE_INFO = 0x00A54E5C;
+	// Bit 1 is cleared when a custom summon state machine finishes
+	inline constexpr uintptr_t SUMMON_RUNNING_FLAGS = 0x00a57804;
+
 }

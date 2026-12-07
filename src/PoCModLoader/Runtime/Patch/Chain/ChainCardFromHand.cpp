@@ -1,6 +1,6 @@
 #include "Chain.h"
 #include "../../../Engine/Functions/CardProperty.h"
-#include "../../../Engine/Functions/Interaction.h"
+#include "../../../Engine/Addresses/Data/GameState.h"
 
 namespace Runtime::Patch::Chain
 {
@@ -10,7 +10,7 @@ namespace Runtime::Patch::Chain
 		{
 			if (cards == nullptr) return false;
 
-			uint16_t cardIntID = Engine::Functions::Interaction::GetLastCardUsed();
+			uint16_t cardIntID = *(uint16_t*)Engine::Addresses::Data::GameState::LAST_CARD_USED & 0xfff;
 			if (Engine::Functions::CardProperty::GetCardType(cardIntID) < 0x15) return true;
 
 			return false;

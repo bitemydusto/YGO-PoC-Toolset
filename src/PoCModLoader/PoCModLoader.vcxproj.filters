@@ -312,7 +312,7 @@
     <ClCompile Include="Runtime\Patch\Render\ZoneOverlay.cpp">
       <Filter>Runtime\Patch\Render</Filter>
     </ClCompile>
-    <ClCompile Include="Runtime\Patch\Summon\ExtraSummon.cpp">
+    <ClCompile Include="Runtime\Patch\Summon\CustomSummon.cpp">
       <Filter>Runtime\Patch\Summon</Filter>
     </ClCompile>
     <ClCompile Include="Runtime\Patch\Summon\InitialSummonState.cpp">
@@ -566,16 +566,10 @@
     <ClInclude Include="Engine\Functions\Fusion.h">
       <Filter>Engine\Functions</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Functions\Interaction.h">
-      <Filter>Engine\Functions</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Functions\Selection.h">
       <Filter>Engine\Functions</Filter>
     </ClInclude>
     <ClInclude Include="Runtime\Registry\CardFlags.h">
-      <Filter>Runtime\Registry</Filter>
-    </ClInclude>
-    <ClInclude Include="Runtime\Registry\EffectScripts.h">
       <Filter>Runtime\Registry</Filter>
     </ClInclude>
     <ClInclude Include="Runtime\Registry\EventRegistry.h">

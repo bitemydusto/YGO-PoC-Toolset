@@ -1,7 +1,7 @@
 #include "Summon.h"
 #include "../../Registry/SummonRegistry.h"
 #include "../../../Engine/Functions/CardProperty.h"
-#include "../../../Engine/Functions/Interaction.h"
+#include "../../../Engine/Addresses/Data/Input.h"
 #include "../../../Shared/Types/Types.h"
 
 namespace Runtime::Patch::Summon
@@ -10,24 +10,23 @@ namespace Runtime::Patch::Summon
 	{
 		uint8_t __stdcall Dispatch_InitialSummonState(uint16_t cardID, uint32_t summonType)
 		{
-			if (Engine::Functions::Interaction::GetSelectedLocation() == static_cast<uint8_t>(Shared::Types::Location::EXTRA)) return 0xff;
+			uint8_t loc = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_LOCATION;
+			if (loc == static_cast<uint8_t>(Shared::Types::Location::EXTRA)) return 0xff; // extra summon
 
 			uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
-
-			auto& cardState = Runtime::Registry::GetCardSummonStates()[idx];
-			if (cardState.state)
+			auto p = Runtime::Registry::GetSummonProcedures()[idx];
+			if (p.normal || p.extra)
 			{
-				if (summonType == 0 && cardState.useDefaultNS) return 0;
-				return 0xfe;
-			}
+				if (summonType == 0)
+				{
+					if (!p.normal) return 0;
+					else return 0xfd; // custom normal
 
-			auto& initialState = Runtime::Registry::GetInitialSummonStates()[idx];
-			if (initialState.registered)
-			{
-				if (summonType == 0 && initialState.useDefaultNS) return 0;
-				return initialState.stateCode;
+				}
+				return 0xfe; // custom special
 			}
 			return 0;
+
 		}
 	}
 	__declspec(naked) void InitialSummonState()

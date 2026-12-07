@@ -130,6 +130,24 @@ namespace YGO
 		definition.fusionMaterials = materials;
 		return *this;
 	}
+	CardBuilder& CardBuilder::InherentSpecialSummon(SummonRestriction restriction)
+	{
+		definition.summonDefinition.hasInherentSpecialSummon = true;
+		definition.summonDefinition.summonRestriction = restriction;
+		return *this;
+	}
+	CardBuilder& CardBuilder::CustomNormalSummon(bool(*condition)(uint8_t side), SummonProcedure procedure)
+	{
+		definition.summonDefinition.normalSummonCondition = condition;
+		definition.summonDefinition.normalProcedure = procedure;
+		return *this;
+	}
+	CardBuilder& CardBuilder::CustomSpecialSummon(bool(*condition)(uint8_t side), SummonProcedure procedure)
+	{
+		definition.summonDefinition.specialSummonCondition = condition;
+		definition.summonDefinition.specialProcedure = procedure;
+		return *this;
+	}
 
 	bool CardBuilder::Build()
 	{
@@ -162,20 +180,25 @@ namespace YGO
 		if (definition.hasNormalSummonTrigger) Runtime::Registry::RegisterNormalSummonTrigger(definition.cardID);
 		if (definition.hasSpecialSummonTrigger) Runtime::Registry::RegisterSpecialSummonTrigger(definition.cardID);
 		if (definition.isUnrevivable) Runtime::Registry::RegisterUnRevivable(definition.cardID);
-		// Normal and Unlimited are the defaults of the definition, so they can't be told apart from "not set".
-		// Registering them would override the stock spell speed / limit status of the card.
 		if (definition.spellSpeed != Shared::Types::SpellSpeed::Normal) Runtime::Registry::RegisterSpellSpeed(definition.cardID, definition.spellSpeed);
 		if (definition.limitStatus != CardLimit::Unlimited) Runtime::Registry::RegisterCardLimit(definition.cardID, definition.limitStatus);
-		
 		if (definition.untargetableCondition) Runtime::Registry::RegisterUnTargetable(definition.cardID, definition.untargetableCondition);
 		if (definition.unaffectedBySpellsCondition) Runtime::Registry::RegisterUnAffectedBySpells(definition.cardID, definition.unaffectedBySpellsCondition);
 		if (!definition.fusionMaterials.empty()) Runtime::Registry::RegisterFusion(definition.cardID, definition.fusionMaterials);
 		
 		const auto& summon = definition.summonDefinition;
-		if (summon.hasInherentSpecialSummon) Runtime::Registry::RegisterInherentSpecialSummon(definition.cardID, summon.summonRestriction != SummonRestriction::SpecialOnly);
-		if (summon.normalSummonCondition) Runtime::Registry::RegisterNormalSummonCondition(definition.cardID, summon.normalSummonCondition);
-		//if (summon.hasExtraSummon) Runtime::Registry::RegisterExtraSummon(definition.cardID, summon.specialSummonCondition, summon.specialProcedure);
-		else if (summon.specialSummonCondition) Runtime::Registry::RegisterSpecialSummonCondition(definition.cardID, summon.specialSummonCondition);
+		if (summon.hasInherentSpecialSummon)
+		{
+			if (summon.summonRestriction != SummonRestriction::None)
+			{
+				Runtime::Registry::RegisterInherentSpecialSummon(definition.cardID, summon.summonRestriction == SummonRestriction::SpecialFirst);
+			}
+		}
+		if (summon.normalProcedure || summon.specialProcedure)
+		{
+			Runtime::Registry::RegisterSummonConditions(definition.cardID, summon.normalSummonCondition, summon.specialSummonCondition);
+			Runtime::Registry::RegisterSummonProcedures(definition.cardID, summon.normalProcedure, summon.specialProcedure, summon.hasExtraSummon);
+		}
 
 		return true;
 	}

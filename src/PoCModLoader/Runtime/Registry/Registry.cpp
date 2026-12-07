@@ -22,6 +22,10 @@ namespace Runtime::Registry
 		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
 		unrevivableCards[idx] = true;
 	}
+	EffectScript* GetEffectScripts()
+	{
+		return effectScripts;
+	}
 	bool* GetUnRevivableCards()
 	{
 		return unrevivableCards;

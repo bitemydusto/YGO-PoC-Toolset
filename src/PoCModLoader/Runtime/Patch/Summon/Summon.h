@@ -29,8 +29,11 @@ namespace Runtime::Patch::Summon
 	inline void* gSummonMonsterTrampoline = nullptr;
 	void SummonMonster();
 
-	// Summon state machine of the monsters that are summoned from the extra deck with a custom procedure (state code 0xff)
-	uint32_t __stdcall ExtraSummonState();
-	// Fills the selection list with the extra deck monsters that can be summoned with a custom procedure
-	void __stdcall LoadSelectionListExtra(uint32_t playerIdx);
+	//// Called by InitialSummonState. Returns true if the summon is handled by a procedure.
+	//bool BeginCustomSummon(bool fromExtra, uint16_t cardIntID, uint32_t summonType);
+	//// Called by SummonState every tick. Returns true when the summon is finished.
+	//bool RunCustomSummon();
+
+	// Returns true when finished
+	bool CustomSummon(uint8_t stateCode);
 }

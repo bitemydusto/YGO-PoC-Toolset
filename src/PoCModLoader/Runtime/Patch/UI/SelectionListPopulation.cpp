@@ -14,18 +14,6 @@ namespace Runtime::Patch::UI
 				YGO::Duel::selectionListPopulationFunction();
 				return true;
 			}
-			// Extra deck monsters with a custom summon procedure
-			if (cardID == 0x1c1)
-			{
-			Runtime::Patch::Summon::LoadSelectionListExtra(playerIdx & 1);
-			return true;
-			}
-			// Graveyard cards with an activatable effect
-			if (cardID == 0x274)
-			{
-				Runtime::Patch::Input::LoadSelectionListGrave(playerIdx & 1);
-				return true;
-			}
 			return false;
 		}
 	}

@@ -1,9 +1,8 @@
 #include "Predicate.h"
 #include "../../Registry/CardFlags.h"
-#include "../../Registry/EffectScripts.h"
 #include "../../../Engine/Structures/Duel.h"
-#include "../../../Engine/Functions/Interaction.h"
 #include "../../../Shared/Structures/EffectBlock.h"
+#include "../../../Engine/Addresses/Data/Input.h"
 
 namespace Runtime::Patch::Predicate
 {
@@ -13,9 +12,11 @@ namespace Runtime::Patch::Predicate
 		{
 			using namespace Engine::Functions;
 
-			uint8_t selectedSide = Interaction::GetSelectedSide();
-			uint8_t turnPlayer = Interaction::GetTurnPlayer();
-			uint8_t selectedZone = Interaction::GetSelectedZone();
+			uint8_t selectedSide = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_SIDE;
+			uint8_t turnPlayer = *(uint8_t*)Engine::Addresses::Data::GameState::TURN_INFO & 1;
+			uint8_t selectedColumn = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_COLUMN;
+			uint8_t selectedLocation = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_LOCATION;
+			uint8_t selectedZone = selectedLocation > 9 ? selectedLocation : selectedLocation + selectedColumn;
 
 			if (turnPlayer != selectedSide) return false;
 

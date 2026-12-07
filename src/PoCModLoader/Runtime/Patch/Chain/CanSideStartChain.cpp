@@ -1,6 +1,6 @@
 #include "Chain.h"
 #include "../../../Engine/Functions/EffectInfo.h"
-#include "../../../Engine/Functions/Interaction.h"
+#include "../../../Engine/Structures/Duel.h"
 
 namespace Runtime::Patch::Chain
 {
@@ -8,7 +8,9 @@ namespace Runtime::Patch::Chain
 	{
 		bool __stdcall Dispatch_CanSideStartChain(uint16_t cardIntID, uint8_t side)
 		{
-			if (Engine::Functions::Interaction::GetTurnPlayer() != side && Engine::Functions::Effect::GetSpellSpeed(cardIntID) < 2) return false;
+			auto turnInfo = Engine::Addresses::Data::GameState::TURN_INFO;
+			uint8_t turnPlayer = *(uint8_t*)turnInfo & 1;
+			if (turnPlayer != side && Engine::Functions::Effect::GetSpellSpeed(cardIntID) < 2) return false;
 
 			return true; // Continue
 		}

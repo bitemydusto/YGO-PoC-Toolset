@@ -1,6 +1,6 @@
 #include "Effect.h"
 #include "../Patches.h"
-#include "../../Registry/EffectScripts.h"
+#include "../../Registry/Registry.h"
 #include "../../../Engine/Addresses/Data/GameState.h"
 
 namespace Runtime::Patch::Effect

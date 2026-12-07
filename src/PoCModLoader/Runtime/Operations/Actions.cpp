@@ -21,6 +21,23 @@ namespace Runtime::Operations::Actions
 			selectionPickList[i] = flags;
 		}
 	}
+	std::vector<uint32_t> GetSelectedItems()
+	{
+		auto selectionSize = *(uint8_t*)Engine::Addresses::Data::GameState::SELECTION_LIST_SIZE;
+		auto selectionList = (uint32_t*)Engine::Addresses::Data::GameState::SELECTION_LIST;
+		auto selectionPickList = (uint16_t*)Engine::Addresses::Data::GameState::SELECTION_PICK_LIST;
+		
+		std::vector<uint32_t> items;
+		for (uint8_t i = 0; i < selectionSize; i++)
+		{
+			uint8_t pickSlot = selectionPickList[i] >> 8;
+			if (pickSlot != 0)
+			{
+				items.push_back(selectionList[i]);
+			}
+		}
+		return items;
+	}
 	int GetCardIndexFromLocation(uint8_t side, uint32_t cardDWORD, Shared::Types::Location location)
 	{
 		using namespace Shared::Types;

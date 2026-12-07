@@ -25,9 +25,7 @@ namespace Runtime::Patch::Summon
 	{
 		if (stateCode == 0xff)
 		{
-			int state = innerExtraState + innerSummonState;
-
-			switch (state)
+			switch (innerExtraState)
 			{
 				case 0:
 				{
@@ -49,7 +47,10 @@ namespace Runtime::Patch::Summon
 				}break;
 				case 1:
 				{
-					Card selectedCard = Duel::SelectedCards()[0];
+					auto selectedCards = Duel::SelectedCards();
+					if (selectedCards.size() == 0) return false;
+
+					Card selectedCard = selectedCards[0];
 					procedure = Registry::GetSummonProcedures()[selectedCard.intId()].special;
 
 					innerExtraState++;

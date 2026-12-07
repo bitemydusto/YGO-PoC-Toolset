@@ -14,8 +14,7 @@ namespace Runtime::Patch::Input
 {
 	namespace
 	{
-		YGO::Card* selectedGraveCard = nullptr;
-		auto turnPlayer = *(uint8_t*)Engine::Addresses::Data::GameState::TURN_INFO & 1;
+		YGO::Card selectedGraveCard = YGO::Card(nullptr, 0,Shared::Types::Location::GRAVE);
 	}
 
 	uint32_t __stdcall ActivatableGraveEffect()
@@ -42,16 +41,19 @@ namespace Runtime::Patch::Input
 			}break;
 			case 1:
 			{
-				selectedGraveCard = &YGO::Duel::SelectedCards()[0];
+				auto selectedCards = YGO::Duel::SelectedCards();
+				if (selectedCards.size() == 0) return 0;
+
+				selectedGraveCard = selectedCards[0];
 
 				graveRunning = 2;
 			}break;
 			case 2:
 			{
 				auto duel = Engine::Structures::Duel::getDuel();
-				auto idx = Runtime::Operations::Actions::GetCardIndexFromLocation(turnPlayer, *(*selectedGraveCard).dword(), Shared::Types::Location::GRAVE);
-				auto card = duel->players[turnPlayer].grave[idx];
-				uint32_t pack = card.GetPack(turnPlayer, (uint8_t)Shared::Types::Location::GRAVE);
+				auto idx = Runtime::Operations::Actions::GetCardIndexFromLocation(YGO::Duel::turnPlayer().playerIndex, *selectedGraveCard.dword(), Shared::Types::Location::GRAVE);
+				auto card = duel->players[YGO::Duel::turnPlayer().playerIndex].grave[idx];
+				uint32_t pack = card.GetPack(YGO::Duel::turnPlayer().playerIndex, (uint8_t)Shared::Types::Location::GRAVE);
 
 				Action::QueueEffect(pack, card.GetInstance(), 0);
 				graveRunning = 0;

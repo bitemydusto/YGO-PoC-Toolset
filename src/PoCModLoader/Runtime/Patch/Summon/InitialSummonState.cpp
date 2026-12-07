@@ -15,7 +15,7 @@ namespace Runtime::Patch::Summon
 
 			uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
 			auto p = Runtime::Registry::GetSummonProcedures()[idx];
-			if (p.normal || p.extra)
+			if (p.normal || p.special)
 			{
 				if (summonType == 0)
 				{

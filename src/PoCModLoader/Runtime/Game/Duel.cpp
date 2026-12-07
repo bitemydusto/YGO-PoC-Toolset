@@ -57,8 +57,11 @@ namespace YGO
 	}
 	std::vector<Card> Duel::SelectedCards()
 	{
-		auto selectedDWORDs = Runtime::Operations::Actions::GetSelectedItems();
 		std::vector<Card> selectedCards;
+
+		if (*(uint8_t*)Engine::Addresses::Data::GameState::SELECTION_LIST_SIZE == 0) return selectedCards;
+		auto selectedDWORDs = Runtime::Operations::Actions::GetSelectedItems();
+
 
 		for (size_t i = 0; i < 2; i++)
 		{

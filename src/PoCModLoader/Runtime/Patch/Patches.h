@@ -5,6 +5,7 @@
 
 namespace Runtime::Patch
 {
+	void LoadDefaultData();
 	void InstallAll();
 
 	void PatchBytes(uintptr_t address, const void* data, size_t size);

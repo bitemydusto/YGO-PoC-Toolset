@@ -5,6 +5,9 @@
 #include "../Operations/Actions.h"
 #include "../../Shared/Structures/FieldMaskGenerator.h"
 #include "../../Shared/Types/Types.h"
+#include "../../Engine/Functions/CardProperty.h"
+#include <fstream>
+
 
 namespace YGO
 {
@@ -190,5 +193,30 @@ namespace YGO
 	void Zone::MarkForFusion()
 	{
 		Engine::Functions::Action::MarkCardForFusion(this->side, (Location)this->index, this->index);
+	}
+	void Zone::AddCustomCounter(std::string counterName)
+	{
+		std::ifstream file("data/j/duel/card/card.txt");
+
+		std::string line;
+		int i = 0;
+		while (std::getline(file, line))
+		{
+			std::size_t pos = line.find(".bmp");
+
+			if (pos != std::string::npos)
+			{
+				line.erase(pos + 4);
+				if (line == (counterName + "_counter.bmp"))
+				{
+					uint16_t effectPack = i << 8 | 0xe;
+
+					uint16_t id = Engine::Functions::CardProperty::GetCardId(((EffectBlock*)Duel::currentEffectBlock)->GetIntID());
+					Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, id, effectPack);
+					return;
+				}
+				i++;
+			}
+		}
 	}
 }

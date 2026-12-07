@@ -15,6 +15,8 @@ namespace Runtime::Patch
 {
 	void InstallAll()
 	{
+        LoadDefaultData();
+
         Library::Install();
         Predicate::Install();
         UI::Install();

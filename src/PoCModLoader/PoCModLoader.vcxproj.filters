@@ -357,6 +357,9 @@
     <ClCompile Include="Runtime\Registry\SummonRegistry.cpp">
       <Filter>Runtime\Registry</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Patch\DefaultData.cpp">
+      <Filter>Runtime\Patch</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HookManager.h">

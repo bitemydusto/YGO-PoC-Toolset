@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <string>
 #include "Card.h"
 #include "ZoneEffect.h"
 #include "../../Shared/Types/Types.h"
@@ -39,6 +40,8 @@ namespace YGO
 		void ToDeck(bool top);
 		void ShuffleIntoDeck();
 		void AddOncePerTurnFlag();
+		void AddCustomCounter(std::string counterName);
+		uint8_t GetCustomCounter(std::string counterName);
 
 		bool CanBeTributed(const Player& tributeBy);
 		bool UsedEffectThisTurn();

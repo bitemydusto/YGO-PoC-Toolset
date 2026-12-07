@@ -1,36 +1,21 @@
 #include "Render.h"
 #include "../../../Engine/Functions/EffectInfo.h"
+#include "../../../Engine/Structures/Duel.h"
 #include <fstream>
 #include <string>
+#include <vector>
 
 namespace Runtime::Patch::Render
 {
 	namespace
 	{
-		// Index of the spell counter sprite in the game's card sprite list, -1 if it couldn't be found
-		int spellCounterSpriteIndex = -2;
-
-		int FindSpellCounterSpriteIndex()
+		struct CustomCunter
 		{
-			std::ifstream file("data/j/duel/card/card.txt");
+			uint8_t spriteIndex;
+			uint8_t count;
+		};
 
-			std::string line;
-			int i = 0;
-			while (std::getline(file, line))
-			{
-				std::size_t pos = line.find(".bmp");
-
-				if (pos != std::string::npos)
-				{
-					line.erase(pos + 4);
-					if (line == "spell_counter.bmp") return i;
-					i++;
-				}
-			}
-			return -1;
-		}
-
-		void __fastcall DrawSpellCounter(int actor, int renderer, int spriteIndex)
+		void __fastcall DrawSpellCounter(int actor, int renderer, int spriteIndex, int count)
 		{
 			if (!actor) return;
 
@@ -46,7 +31,7 @@ namespace Runtime::Patch::Render
 
 			if (intId == 0 || (status & 2) == 0) return;
 
-			uint8_t n = Engine::Functions::Effect::HasEffectEntry(side, place, 0x96);
+			uint8_t n = count;
 
 			if (n < 1) return;
 
@@ -104,13 +89,41 @@ namespace Runtime::Patch::Render
 
 			drawNum(fontBox, renderer, x + 16, y - 5, n, 0xA0, 0, 0);
 		}
-
+		void AddCustomCounter(std::vector<CustomCunter>& list, CustomCunter counter)
+		{
+			for (auto& c : list)
+			{
+				if (c.spriteIndex == counter.spriteIndex)
+				{
+					c.count += counter.count;
+					return;
+				}
+			}
+			list.push_back(counter);
+		}
 		void __stdcall Dispatch_ZoneOverlay(int actor, int renderer)
 		{
-			if (spellCounterSpriteIndex == -2) spellCounterSpriteIndex = FindSpellCounterSpriteIndex();
-			if (spellCounterSpriteIndex < 0) return;
+			uint16_t loc = *(uint16_t*)(actor + 0x24);
+			uint8_t  side = loc & 1;
+			uint8_t  place = ((loc & 0x3E) >> 1) + ((loc >> 6) & 0xFF);
+			if (place > 10) return;
 
-			DrawSpellCounter(actor, renderer, spellCounterSpriteIndex);
+			std::vector<CustomCunter> customCounters;
+
+			auto duel = Engine::Structures::Duel::getDuel();
+			for (size_t i = 0; i < duel->players[side].cardZones[place].effectCount; i++)
+			{
+				auto zoneEffect = duel->players[side].cardZones[place].zoneEffects[i];
+				if ((zoneEffect.type & 0xf) == 0xe)
+				{
+					uint8_t spriteIndex = zoneEffect.value;
+					AddCustomCounter(customCounters, { spriteIndex, 1 });
+				}
+			}
+			for (const auto& counter : customCounters)
+			{
+				DrawSpellCounter(actor, renderer, counter.spriteIndex, counter.count);
+			}
 		}
 	}
 	__declspec(naked) void ZoneOverlay()

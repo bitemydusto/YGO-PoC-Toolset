@@ -7,9 +7,12 @@ namespace Engine::Addresses::Data::GameState
 	inline constexpr uintptr_t PLAYER_LIST = 0x00A55D64;
 	inline constexpr uintptr_t BATTLE_RESULT = 0x00a57840;
 	inline constexpr uintptr_t SELECTION_LIST_SIZE = 0x00A585A4;
+	inline constexpr uintptr_t SELECTED_ITEM_INDEX = 0x00a582a2;
 	inline constexpr uintptr_t SELECTION_LIST = 0x00A582A4;
 	inline constexpr uintptr_t SELECTION_PICK_LIST = 0x00a584a4;
 	inline constexpr uintptr_t EFFECT_SCRIPT_LIST = 0x005ed0a8;
+	inline constexpr uintptr_t FUSION2_LIST = 0x005ecf10;
+	inline constexpr uintptr_t FUSION3_LIST = 0x005ed048;
 	inline constexpr uintptr_t SUMMON_STATE = 0x00a57808;
 	// Used by effect functions
 	// Starts at 0x80 and changes to what the effect function returns

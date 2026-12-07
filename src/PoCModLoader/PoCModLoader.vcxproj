@@ -197,6 +197,7 @@
     <ClCompile Include="Runtime\Patch\Chain\CorrectResponseWindow.cpp" />
     <ClCompile Include="Runtime\Patch\Chain\OnEffectActivated.cpp" />
     <ClCompile Include="Runtime\Patch\Chain\SpellSpeed.cpp" />
+    <ClCompile Include="Runtime\Patch\DefaultData.cpp" />
     <ClCompile Include="Runtime\Patch\Effect\CardEffectScript.cpp" />
     <ClCompile Include="Runtime\Patch\Effect\Effect.cpp" />
     <ClCompile Include="Runtime\Patch\Effect\FusionRecipes.cpp" />

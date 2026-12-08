@@ -8,7 +8,7 @@ namespace
     {
         if (self->responseWindow() != ResponseWindow::NORMAL_SUMMON)
         {
-            if (self->zoneTargetCount() != 0)
+            if (self->targetZones().size() != 0)
             {
                 self->targetZones()[0].Destroy();
             }
@@ -33,7 +33,7 @@ namespace
             return st > 0;
 		}
 
-        return true;
+		return self->eventZone().card().instance() == self->sourceCard().instance();
     }
     bool Cost_Breaker(int& state, EffectContext* self, EffectContext* target)
     {

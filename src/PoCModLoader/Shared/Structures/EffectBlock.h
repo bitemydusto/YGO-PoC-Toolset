@@ -38,7 +38,7 @@ namespace Shared::Structures
 		{
 			eventSide &= 1;
 			eventLocation &= 0x1f;
-			this->eventInfo = (eventLocation << 8) | (eventSide);
+			this->eventInfo = ((eventLocation << 1) | eventSide) << 8;
 		}
 		void AddInstanceTarget(uint16_t inst)
 		{
@@ -110,11 +110,11 @@ namespace Shared::Structures
 		}
 		uint8_t GetEventSide()
 		{
-			return eventInfo & 1;
+			return (eventInfo >> 8) & 1;
 		}
 		uint8_t GetEventLocation()
 		{
-			return (eventInfo >> 8) & 0x1F;
+			return (eventInfo >> 9) & 0x1F;
 		}
 		void SetFinishedResolving(bool finished)
 		{

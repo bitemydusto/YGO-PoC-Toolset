@@ -21,8 +21,6 @@ namespace YGO
 		Zone sourceZone();
 		bool leavesAfterResolving();
 		Shared::Types::ResponseWindow responseWindow();
-		uint8_t zoneTargetCount();
-		uint8_t cardTargetCount();
 		std::vector<Card> targets();
 		std::vector<Zone> targetZones();
 		Zone eventZone();
@@ -32,5 +30,7 @@ namespace YGO
 
 	private:
 		void* _block = nullptr;
+		uint8_t zoneTargetCount();
+		uint8_t cardTargetCount();
 	};
 }

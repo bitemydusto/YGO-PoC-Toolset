@@ -197,62 +197,64 @@ namespace YGO
 	}
 	void Zone::AddCustomCounter(std::string counterName)
 	{
-		std::ifstream file("data/j/duel/card/card.txt");
+		int spriteIndex = Runtime::Operations::Actions::GetSpriteIndex("data/j/duel/card/card.txt", counterName + "_counter.bmp");
 
-		std::string line;
-		int i = 0;
-		while (std::getline(file, line))
+		if (spriteIndex > -1)
 		{
-			std::size_t pos = line.find(".bmp");
+			uint16_t effectPack = spriteIndex << 8 | 0xe;
 
-			if (pos != std::string::npos)
-			{
-				line.erase(pos + 4);
-				if (line == (counterName + "_counter.bmp"))
-				{
-					uint16_t effectPack = i << 8 | 0xe;
+			uint16_t id = Engine::Functions::CardProperty::GetCardId(((EffectBlock*)Duel::currentEffectBlock)->GetIntID());
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, id, effectPack);
+			return;
 
-					uint16_t id = Engine::Functions::CardProperty::GetCardId(((EffectBlock*)Duel::currentEffectBlock)->GetIntID());
-					Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, id, effectPack);
-					return;
-				}
-				i++;
-			}
 		}
 
-		Shared::Logger::Log("Could not find \"" + counterName + "_counter.bmp\" in data/j/duel/card/card.txt");
+		Shared::Logger::Log("Failed to add counter, could not find \"" + counterName + "_counter.bmp\" in data/j/duel/card/card.txt");
+	}
+	void Zone::RemoveCustomCounter(std::string counterName)
+	{
+		int spriteIndex = Runtime::Operations::Actions::GetSpriteIndex("data/j/duel/card/card.txt", counterName + "_counter.bmp");
+		if (spriteIndex > -1)
+		{
+			auto duel = Engine::Structures::Duel::getDuel();
+			for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
+			{
+				auto zoneEffect = duel->players[this->side].cardZones[this->index].zoneEffects[i];
+				if ((zoneEffect.type & 0xf) == 0xe && zoneEffect.value == spriteIndex)
+				{
+					Engine::Functions::Action::RemoveEffectEntity(this->side, this->index, i);
+					return;
+				}
+			}
+			return;
+		}
+		Shared::Logger::Log("Failed to remove counter, could not find \"" + counterName + "_counter.bmp\" in data/j/duel/card/card.txt");
 	}
 	uint8_t Zone::GetCustomCounter(std::string counterName)
 	{
-		std::ifstream file("data/j/duel/card/card.txt");
-		std::string line;
-		int i = 0;
-		while (std::getline(file, line))
+		int spriteIndex = Runtime::Operations::Actions::GetSpriteIndex("data/j/duel/card/card.txt", counterName + "_counter.bmp");
+
+		if (spriteIndex > -1)
 		{
-			std::size_t pos = line.find(".bmp");
-			if (pos != std::string::npos)
+			auto duel = Engine::Structures::Duel::getDuel();
+
+			uint8_t n = 0;
+			for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
 			{
-				line.erase(pos + 4);
-				if (line == (counterName + "_counter.bmp"))
+				auto zoneEffect = duel->players[this->side].cardZones[this->index].zoneEffects[i];
+				if ((zoneEffect.type & 0xf) == 0xe && zoneEffect.value == spriteIndex)
 				{
-					uint8_t spriteIndex = i;
-					auto duel = Engine::Structures::Duel::getDuel();
-					for (size_t j = 0; j < duel->players[this->side].cardZones[this->index].effectCount; j++)
-					{
-						const auto type = static_cast<ZoneEffectType>(duel->players[this->side].cardZones[this->index].zoneEffects[j].type & 0xf);
-						if (type == ZoneEffectType::WithCounter)
-						{
-							if (duel->players[this->side].cardZones[this->index].zoneEffects[j].value == spriteIndex)
-							{
-								return duel->players[this->side].cardZones[this->index].zoneEffects[j].type >> 4;
-							}
-						}
-					}
-					return 0;
+					n++;
 				}
-				i++;
 			}
+			return n;
 		}
+
+		Shared::Logger::Log("Failed to get counter, could not find \"" + counterName + "_counter.bmp\" in data/j/duel/card/card.txt");
 		return 0;
+	}
+	void Zone::Target()
+	{
+		Engine::Functions::Action::TargetZone((uint32_t*)Duel::currentEffectBlock, this->side, this->index);
 	}
 }

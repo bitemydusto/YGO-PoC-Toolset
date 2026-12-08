@@ -4,6 +4,7 @@
 #include "../Registry/Registry.h"
 #include "../Registry/CardFlags.h"
 #include "../Registry/SummonRegistry.h"
+#include "../Registry/EventRegistry.h"
 #include "../../Engine/Structures/EffectScript.h"
 #include "../../Shared/Structures/EffectBlock.h"
 #include "../../Engine/Functions/CardProperty.h"
@@ -149,6 +150,12 @@ namespace YGO
 		definition.summonDefinition.specialProcedure = procedure;
 		return *this;
 	}
+	CardBuilder& CardBuilder::StatModifier(void(*modifier)(Zone zone, uint32_t& atk, uint32_t& def))
+	{
+		definition.statModifier = modifier;
+		return *this;
+	}
+
 
 	bool CardBuilder::Build()
 	{
@@ -199,6 +206,21 @@ namespace YGO
 		{
 			Runtime::Registry::RegisterSummonConditions(definition.cardID, summon.normalSummonCondition, summon.specialSummonCondition);
 			Runtime::Registry::RegisterSummonProcedures(definition.cardID, summon.normalProcedure, summon.specialProcedure, summon.hasExtraSummon);
+		}
+
+		if (definition.statModifier)
+		{
+			auto modifier = definition.statModifier;
+			Runtime::Registry::RegisterStatChange(this->definition.cardID, [modifier](uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)
+				{
+					// Modify stats
+					// 0x20 = ATK, 0x24 = DEF
+					uint32_t& refATK = *(uint32_t*)(statAddress + 0x20);
+					uint32_t& refDEF = *(uint32_t*)(statAddress + 0x24);
+
+					modifier(Duel::getPlayer(playerIdx).zone(zoneIdx), refATK, refDEF);
+
+				});
 		}
 
 		return true;

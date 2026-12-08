@@ -6,7 +6,6 @@
 #include "ZoneEffect.h"
 #include "../../Shared/Types/Types.h"
 #include "../Export.h"
-#include "../Effects/EffectContext.h"
 
 namespace YGO
 {
@@ -31,7 +30,7 @@ namespace YGO
 
 		uint16_t effectCount();
 		std::vector<ZoneEffect> effects();
-		void Target(EffectContext* context);
+		void Target();
 		void AddEffect(ZoneEffect* effect);
 		void Set();
 		void Flip(bool allowFlipTrigger = true);

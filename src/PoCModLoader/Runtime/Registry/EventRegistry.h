@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <vector>
+#include <functional>
 #include "../../SDK/Game/Zone.h"
 #include "../../Shared/Structures/EffectBlock.h"
 #include "../../Shared/Types/Types.h"
@@ -44,7 +45,7 @@ namespace Runtime::Registry
 	const std::vector<CanMonsterAttackCondition>& GetCanMonsterAttackConditions();
 
 	// Stat changes. The functions modify the stats that are stored at statAddress.
-	using StatChange = void(__stdcall*)(uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx);
+	using StatChange = std::function<void(uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)>;
 	// By monster
 	void RegisterStatChange(uint16_t cardID, StatChange statChange);
 	StatChange* GetStatChanges();

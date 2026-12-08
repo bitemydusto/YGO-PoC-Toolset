@@ -38,7 +38,7 @@ namespace YGO
 
 		std::vector<CardTag> tags();
 
-		void Target(EffectContext* context);
+		void Target();
 		// Moves the card, that isn't on the field, to the specified location.
 		void Move(Location destination);
 		// Moves the card from anywhere to either the top or bottom of the deck.

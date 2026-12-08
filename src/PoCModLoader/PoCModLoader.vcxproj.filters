@@ -112,6 +112,9 @@
     <Filter Include="Runtime\Patch\Summon">
       <UniqueIdentifier>{82a373bd-b679-4a4e-a0b0-51364fc1f8e2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Runtime\Event">
+      <UniqueIdentifier>{79324dbb-98ae-4602-9603-1d97608ea7e1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DllMain.cpp">
@@ -359,6 +362,9 @@
     </ClCompile>
     <ClCompile Include="Runtime\Patch\DefaultData.cpp">
       <Filter>Runtime\Patch</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Event\Events.cpp">
+      <Filter>Runtime\Event</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

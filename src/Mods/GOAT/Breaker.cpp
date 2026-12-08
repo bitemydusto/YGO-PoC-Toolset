@@ -24,7 +24,7 @@ namespace
 			return self->sourceZone().GetCustomCounter("spell") > 0;
         }
 
-        return self->sourceCard().instance() == self->eventCard().instance();
+        return self->sourceCard().instance() == self->eventZone().card().instance();
     }
     bool Cost_Breaker(int& state, EffectContext* self, EffectContext* target)
     {
@@ -50,7 +50,7 @@ namespace
             {
                 if (!Duel::FieldSelectionConfirmed()) return false;
 
-				Duel::SelectedZone().Target(self);
+				Duel::SelectedZone().Target();
 
                 state = 0;
 				return true;
@@ -69,13 +69,12 @@ namespace
 
 void Install_Breaker()
 {
-    StatModifier(AttackBuff);
-
     CardBuilder builder;
     builder
 		.ID(BREAKER)
         .Activatable()
         .NormalSummonTrigger()
+		.StatModifier(AttackBuff)
         .Effect({
             .effect = Effect_Breaker,
             .condition = Condition_Breaker,

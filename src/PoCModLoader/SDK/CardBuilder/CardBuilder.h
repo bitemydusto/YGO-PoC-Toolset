@@ -17,6 +17,7 @@ namespace YGO
 	public:
 		CardBuilder& ID(uint16_t cardID);
 		CardBuilder& Effect(EffectCallbacks effect);
+		CardBuilder& StatModifier(void(*modifier)(Zone zone, uint32_t& atk, uint32_t& def));
 		CardBuilder& AddTag(CardTag tag);
 		CardBuilder& Tuner();
 		CardBuilder& Synchro();

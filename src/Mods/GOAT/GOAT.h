@@ -14,7 +14,6 @@
 //inline auto* battleResult = GameData::GetBattleResult();
 
 using namespace YGO;
-using namespace YGO::Event;
 using namespace Shared::Types;
 
 void Start();

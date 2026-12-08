@@ -3,26 +3,31 @@
 #include <cstdint>
 #include <vector>
 #include "../Game/Card.h"
+#include "../Game/Player.h"
 #include "../../Shared/Types/Types.h"
+#include "../Export.h"
 
 namespace YGO
 {
-	class EffectContext
+	class MOD_API Zone;
+
+	class MOD_API EffectContext
 	{
 	public:
 		EffectContext(void* block);
 
-		uint8_t playerIdx();
+		Player sourcePlayer();
 		Card sourceCard();
 		Zone sourceZone();
-		uint8_t& leavesAfterResolving();
+		bool leavesAfterResolving();
 		Shared::Types::ResponseWindow responseWindow();
 		uint8_t targetCount();
 		std::vector<Card> targets();
 		std::vector<Zone> targetZones();
-		Card eventCard();
+		Zone eventZone();
 
 		void AddTarget(Card card);
+		void AddZoneTarget(Zone zone);
 
 	private:
 		void* _block = nullptr;

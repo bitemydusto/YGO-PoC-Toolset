@@ -37,7 +37,7 @@ namespace Engine::Functions::Action
 	void InitiateSelectionList(uint32_t playerIdx, uint32_t type, uint32_t cardID, uint32_t location);
 	void PopulateSelectionList(uint32_t playerIdx, uint32_t cardID, uint32_t param3);
 	void SetSelectedItemIndex(uint32_t index);
-	void StoreTarget(int block, uint16_t value);
+	void StoreTarget(void* block, uint16_t value);
 	void QueueCommand(uint16_t opCode, uint32_t arg0, uint32_t arg1, uint32_t flag);
 	void AddTargetedCardToHand(uint8_t* block, uint32_t playerIdx, uint32_t* param3);
 	void QueueEffect(uint32_t pack, uint32_t instance, uint32_t extra);
@@ -62,7 +62,7 @@ namespace Engine::Functions::Action
 	void EquipCard(int targetIdx, uint16_t equipment, uint16_t target, int mode);
 	void ClearTributeMarks();
 	void RemoveEffectEntity(uint32_t side, uint32_t zone, int effectIdx);
-	void TargetCard(uint32_t* param, uint32_t side, uint32_t zone);
+	void TargetZone(uint32_t* param, uint32_t side, uint32_t zone);
 	void SpecialSummonFromHand(uint32_t playerIdx, uint32_t handIdx, uint32_t destZone, uint32_t packedTributes, uint32_t position);
 	void SpecialSummonWithPositionSelection(uint32_t side, uint32_t* card, uint32_t positionSelectorType, uint32_t flags, uint32_t sourceLocation, uint32_t owner);
 	void SpecialSummonWithSpecifiedPosition(uint32_t side, uint32_t* card, uint32_t faceUp, uint32_t position, uint32_t flags, uint32_t sourceLocation, uint32_t owner);

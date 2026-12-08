@@ -1,9 +1,15 @@
 #include "Actions.h"
+#include <unordered_map>
+#include <sstream>
+#include <fstream>
 #include "../../Engine/Structures/SummonParam.h"
 #include "../../Engine/Structures/Duel.h"
+#include "../../Engine/Structures/Card.h"
 
 namespace Runtime::Operations::Actions
 {
+	std::unordered_map<std::string, std::string> spriteListCache;
+
 	void AddZoneEffect(uint8_t side, uint8_t zone, uint16_t cardId, uint16_t effectPack)
 	{
 		uint16_t cardIntId = Engine::Functions::CardProperty::GetCardIntId(cardId);
@@ -81,6 +87,63 @@ namespace Runtime::Operations::Actions
 
 		return -1;
 	}
+	int GetCardIndexFromInstance(uint8_t side, uint16_t instance, Shared::Types::Location location)
+	{
+		using namespace Shared::Types;
+
+		if (location == Location::MONSTERZONE || location == Location::SPELLTRAPZONE || location == Location::FIELDZONE) return -1;
+
+		uint32_t* list = nullptr;
+		uint8_t listSize = 0;
+		auto duel = Engine::Structures::Duel::getDuel();
+
+		switch (location)
+		{
+		case Location::HAND:
+			list = &duel->players[side].hand[0].fullValue;
+			listSize = duel->players[side].cardsInHand;
+			break;
+		case Location::DECK:
+			list = &duel->players[side].deck[0].fullValue;
+			listSize = duel->players[side].cardsInDeck;
+			break;
+		case Location::GRAVE:
+			list = &duel->players[side].grave[0].fullValue;
+			listSize = duel->players[side].cardsInGrave;
+			break;
+		case Location::EXTRA:
+			list = &duel->players[side].extra[0].fullValue;
+			listSize = duel->players[side].cardsInExtra;
+			break;
+		case Location::BANISHED:
+			list = &duel->players[side].banish[0].fullValue;
+			listSize = duel->players[side].cardsInBanish;
+			break;
+		default:
+			return -1;
+		}
+
+		for (uint8_t i = 0; i < listSize; i++)
+		{
+			if (Engine::Structures::Card(list[i]).GetInstance() == instance) return i;
+		}
+		return -1;
+	}
+	int GetCardIndexFromContainer(uint8_t side, uint32_t cardDWORD, Shared::Types::Location& outLoc)
+	{
+		using namespace Shared::Types;
+		Location locations[] = { Location::HAND, Location::DECK, Location::GRAVE, Location::EXTRA, Location::BANISHED };
+		for (const auto& loc : locations)
+		{
+			int idx = GetCardIndexFromLocation(side, cardDWORD, loc);
+			if (idx >= 0)
+			{
+				outLoc = loc;
+				return idx;
+			}
+		}
+		return -1;
+	}
 	int GetZoneIndex(uint8_t side, uint32_t cardDWORD)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
@@ -110,5 +173,43 @@ namespace Runtime::Operations::Actions
 
 		Engine::Functions::Action::PayChainEnergy(summoner);
 		Engine::Functions::Action::Summon();
+	}
+	int GetSpriteIndex(const std::string path, const std::string filename)
+	{
+		std::string content;
+		if (auto it = spriteListCache.find(path); it != spriteListCache.end())
+		{
+			content = spriteListCache[path];
+		}
+		else
+		{
+			std::ifstream file(path);
+			if (file.is_open())
+			{
+				std::ostringstream buffer;
+				buffer << file.rdbuf();
+				content = buffer.str();
+				spriteListCache.emplace(path, content);
+			}
+			else return -1;
+		}
+		std::istringstream stream(content);
+		std::string line;
+		int i = 0;
+		while (std::getline(stream, line))
+		{
+			std::size_t pos = line.find(".bmp");
+			if (pos != std::string::npos)
+			{
+				line.erase(pos + 4);
+				if (line == filename)
+				{
+					return i;
+				}
+				i++;
+			}
+		}
+		return -1;
+
 	}
 }

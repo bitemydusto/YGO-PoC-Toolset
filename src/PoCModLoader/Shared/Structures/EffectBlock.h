@@ -81,7 +81,7 @@ namespace Shared::Structures
 		{
 			return (flags >> 2) & 1;
 		}
-		uint8_t  GetInstance()
+		uint8_t GetInstance()
 		{
 			return (flags >> 5) & 0xff;
 		}

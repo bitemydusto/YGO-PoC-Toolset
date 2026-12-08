@@ -46,7 +46,7 @@ namespace Engine::Addresses::Functions::Action
 	inline constexpr uintptr_t EQUIP_CARD = 0x00574900;
 	inline constexpr uintptr_t CLEAR_TRIBUTE_MARKS = 0x00486c30;
 	inline constexpr uintptr_t REMOVE_EFFECT_ENTITY = 0x005695e0;
-	inline constexpr uintptr_t TARGET_CARD = 0x00592a80;
+	inline constexpr uintptr_t TARGET_ZONE = 0x00592a80;
 	inline constexpr uintptr_t SPECIAL_SUMMON_FROM_HAND = 0x005adbc0;
 	inline constexpr uintptr_t SPECIAL_SUMMON_WITH_POSITION_SELECTION = 0x005adae0;
 	inline constexpr uintptr_t SPECIAL_SUMMON_WITH_SPECIFIED_POSITION = 0x005ad9f0;

@@ -143,6 +143,14 @@ namespace YGO
 		Engine::Functions::Action::QueueCommand(sideBit | 0x1F, this->id(), handIdx, 0);
 		Engine::Functions::Action::QueueCommand(sideBit | 0xF1, 0x1E, 0, 0);   // hold for ~30 frames
 	}
+	void Card::Target()
+	{
+		Engine::Functions::Action::QueueCommand(this->side | 0xDF, this->id(), this->instance(), 0);
+		Engine::Functions::Action::QueueCommand(this->side | 0x08, owner(), (uint8_t)this->location, 0);
+
+		Engine::Functions::Action::StoreTarget(Duel::currentEffectBlock, (uint16_t)*dword());
+		Engine::Functions::Action::StoreTarget(Duel::currentEffectBlock, (uint16_t)(*dword() >> 16));
+	}
 
 
 	bool Card::CanBeRevived()

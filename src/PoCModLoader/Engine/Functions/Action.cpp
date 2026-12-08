@@ -81,9 +81,9 @@ namespace Engine::Functions::Action
 	{
 		reinterpret_cast<void(__cdecl*)(uint32_t)>(Addresses::Functions::Action::SET_SELECTED_ITEM_INDEX)(index);
 	}
-	void StoreTarget(int block, uint16_t value)
+	void StoreTarget(void* block, uint16_t value)
 	{
-		reinterpret_cast<void(__cdecl*)(int, uint16_t)>(Addresses::Functions::Action::STORE_TARGET)(block, value);
+		reinterpret_cast<void(__cdecl*)(void*, uint16_t)>(Addresses::Functions::Action::STORE_TARGET)(block, value);
 	}
 	void QueueCommand(uint16_t opCode, uint32_t arg0, uint32_t arg1, uint32_t flag)
 	{
@@ -181,9 +181,9 @@ namespace Engine::Functions::Action
 	{
 		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t, int)>(Addresses::Functions::Action::REMOVE_EFFECT_ENTITY)(side, zone, effectIdx);
 	}
-	void TargetCard(uint32_t* param, uint32_t side, uint32_t zone)
+	void TargetZone(uint32_t* param, uint32_t side, uint32_t zone)
 	{
-		reinterpret_cast<void(__cdecl*)(uint32_t*, uint32_t, uint32_t)>(Addresses::Functions::Action::TARGET_CARD)(param, side, zone);
+		reinterpret_cast<void(__cdecl*)(uint32_t*, uint32_t, uint32_t)>(Addresses::Functions::Action::TARGET_ZONE)(param, side, zone);
 	}
 	void SpecialSummonFromHand(uint32_t playerIdx, uint32_t handIdx, uint32_t destZone, uint32_t packedTributes, uint32_t position)
 	{

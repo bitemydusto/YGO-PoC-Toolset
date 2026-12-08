@@ -158,5 +158,9 @@ namespace YGO
 		if (this->location != Location::GRAVE) return false;
 		return Engine::Functions::GameState::CanBeRevived(this->cardDWORD) != 0;
 	}
+	bool Card::IsMonster()
+	{
+		return this->cardType() != CardType::Spell && this->cardType() != CardType::Trap;
+	}
 
 }

@@ -53,6 +53,7 @@ namespace YGO
 		void Reveal();
 
 		bool CanBeRevived();
+		bool IsMonster();
 	private:
 		uint32_t* cardDWORD;
 		uint8_t side;

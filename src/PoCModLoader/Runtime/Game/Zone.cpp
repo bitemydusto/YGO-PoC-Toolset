@@ -199,9 +199,9 @@ namespace YGO
 	{
 		Engine::Functions::Action::MarkCardForFusion(this->side, (Location)this->index, this->index);
 	}
-	void Zone::AddCustomCounter(std::string counterName)
+	void Zone::AddCustomCounter(const char* counterName)
 	{
-		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(counterName + "_counter.bmp");
+		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(std::string(counterName) + "_counter.bmp");
 
 		if (spriteIndex > -1)
 		{
@@ -213,11 +213,11 @@ namespace YGO
 
 		}
 
-		Shared::Logger::Log("Failed to add counter, could not find \"" + counterName + "_counter.bmp\" in data/j/duel/card/card.txt");
+		Shared::Logger::Log("Failed to add counter, could not find \"" + std::string(counterName) + "_counter.bmp\" in data/j/duel/card/card.txt");
 	}
-	void Zone::RemoveCustomCounter(std::string counterName)
+	void Zone::RemoveCustomCounter(const char* counterName)
 	{
-		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(counterName + "_counter.bmp");
+		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(std::string(counterName) + "_counter.bmp");
 		if (spriteIndex > -1)
 		{
 			auto duel = Engine::Structures::Duel::getDuel();
@@ -232,11 +232,11 @@ namespace YGO
 			}
 			return;
 		}
-		Shared::Logger::Log("Failed to remove counter, could not find \"" + counterName + "_counter.bmp\" in data/j/duel/card/card.txt");
+		Shared::Logger::Log("Failed to remove counter, could not find \"" + std::string(counterName) + "_counter.bmp\" in data/j/duel/card/card.txt");
 	}
-	uint8_t Zone::GetCustomCounter(std::string counterName)
+	uint8_t Zone::GetCustomCounter(const char* counterName)
 	{
-		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(counterName + "_counter.bmp");
+		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(std::string(counterName) + "_counter.bmp");
 
 		if (spriteIndex > -1)
 		{
@@ -254,7 +254,7 @@ namespace YGO
 			return n;
 		}
 
-		Shared::Logger::Log("Failed to get counter, could not find \"" + counterName + "_counter.bmp\" in data/j/duel/card/card.txt");
+		Shared::Logger::Log("Failed to get counter, could not find \"" + std::string(counterName) + "_counter.bmp\" in data/j/duel/card/card.txt");
 		return 0;
 	}
 	void Zone::Target()

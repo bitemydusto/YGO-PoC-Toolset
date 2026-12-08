@@ -27,8 +27,7 @@ namespace
 			if (self->sourceZone().GetCustomCounter("spell") == 0) return false;
             int st = Duel::NumberOfCardsOnField([](Card card)
                 {
-					auto type = card.cardType();
-					return type == CardType::Spell || type == CardType::Trap;
+                    return !card.IsMonster();
                 });
             return st > 0;
 		}

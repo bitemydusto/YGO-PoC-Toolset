@@ -42,11 +42,12 @@ namespace YGO
 		void ToDeck(bool top);
 		void ShuffleIntoDeck();
 		void AddOncePerTurnFlag();
-		void AddCustomCounter(std::string counterName);
-		void RemoveCustomCounter(std::string counterName);
-		uint8_t GetCustomCounter(std::string counterName);
+		void AddCustomCounter(const char* counterName);
+		void RemoveCustomCounter(const char* counterName);
+		uint8_t GetCustomCounter(const char* counterName);
 
 		bool CanBeTributed(const Player& tributeBy);
+		bool CanBeTargeted();
 		bool UsedEffectThisTurn();
 		void MarkForTribute();
 		void MarkForFusion();

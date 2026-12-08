@@ -20,6 +20,10 @@ namespace YGO
 		this->index = index;
 	}
 
+	uint8_t  Zone::getSide()
+	{
+		return this->side;
+	}
 	bool Zone::isEmpty()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
@@ -197,7 +201,7 @@ namespace YGO
 	}
 	void Zone::AddCustomCounter(std::string counterName)
 	{
-		int spriteIndex = Runtime::Operations::Actions::GetSpriteIndex("data/j/duel/card/card.txt", counterName + "_counter.bmp");
+		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(counterName + "_counter.bmp");
 
 		if (spriteIndex > -1)
 		{
@@ -213,7 +217,7 @@ namespace YGO
 	}
 	void Zone::RemoveCustomCounter(std::string counterName)
 	{
-		int spriteIndex = Runtime::Operations::Actions::GetSpriteIndex("data/j/duel/card/card.txt", counterName + "_counter.bmp");
+		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(counterName + "_counter.bmp");
 		if (spriteIndex > -1)
 		{
 			auto duel = Engine::Structures::Duel::getDuel();
@@ -232,7 +236,7 @@ namespace YGO
 	}
 	uint8_t Zone::GetCustomCounter(std::string counterName)
 	{
-		int spriteIndex = Runtime::Operations::Actions::GetSpriteIndex("data/j/duel/card/card.txt", counterName + "_counter.bmp");
+		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(counterName + "_counter.bmp");
 
 		if (spriteIndex > -1)
 		{

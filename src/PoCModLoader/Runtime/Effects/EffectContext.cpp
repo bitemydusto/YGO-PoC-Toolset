@@ -27,21 +27,37 @@ namespace YGO
 			return sourcePlayer().zone(effectBlock->GetLocation()).card();
 		}
 
+		uint16_t inst = effectBlock->GetInstance() << 8 | effectBlock->GetLocation() << 4 | effectBlock->GetSide();
 		switch (location)
 		{
-		case Shared::Types::Location::HAND:
-			return sourcePlayer().hand(Runtime::Operations::Actions::GetCardIndexFromInstance(effectBlock->GetSide(), effectBlock->GetSide() << 8 | effectBlock->GetInstance(), location));
-		case Shared::Types::Location::DECK:
-			return sourcePlayer().deck(Runtime::Operations::Actions::GetCardIndexFromInstance(effectBlock->GetSide(), effectBlock->GetSide() << 8 | effectBlock->GetInstance(), location));
-		case Shared::Types::Location::GRAVE:
-			return sourcePlayer().grave(Runtime::Operations::Actions::GetCardIndexFromInstance(effectBlock->GetSide(), effectBlock->GetSide() << 8 | effectBlock->GetInstance(), location));
-		case Shared::Types::Location::EXTRA:
-			return sourcePlayer().extra(Runtime::Operations::Actions::GetCardIndexFromInstance(effectBlock->GetSide(), effectBlock->GetSide() << 8 | effectBlock->GetInstance(), location));
-		case Shared::Types::Location::BANISHED:
-			return sourcePlayer().banish(Runtime::Operations::Actions::GetCardIndexFromInstance(effectBlock->GetSide(), effectBlock->GetSide() << 8 | effectBlock->GetInstance(), location));
-		default:
-			return Card(nullptr, 0, Shared::Types::Location(0), 0);
+			case Shared::Types::Location::HAND:
+			{
+				int idx = Runtime::Operations::Actions::GetCardIndexFromInstance(effectBlock->GetSide(), inst, location);
+				if (idx > -1) return sourcePlayer().hand(idx);
+			}break;
+			case Shared::Types::Location::DECK:
+			{
+				int idx = Runtime::Operations::Actions::GetCardIndexFromInstance(effectBlock->GetSide(), inst, location);
+				if (idx > -1) return sourcePlayer().deck(idx);
+			}break;
+			case Shared::Types::Location::GRAVE:
+			{
+				int idx = Runtime::Operations::Actions::GetCardIndexFromInstance(effectBlock->GetSide(), inst, location);
+				if (idx > -1) return sourcePlayer().grave(idx);
+			}break;
+			case Shared::Types::Location::EXTRA:
+			{
+				int idx = Runtime::Operations::Actions::GetCardIndexFromInstance(effectBlock->GetSide(), inst, location);
+				if (idx > -1) return sourcePlayer().extra(idx);
+			}break;
+			case Shared::Types::Location::BANISHED:
+			{
+				int idx = Runtime::Operations::Actions::GetCardIndexFromInstance(effectBlock->GetSide(), inst, location);
+				if (idx > -1) return sourcePlayer().banish(idx);
+			}break;
 		}
+
+		return Card(nullptr, 0, Shared::Types::Location(0), 0);
 	}
 	Zone EffectContext::sourceZone()
 	{
@@ -58,17 +74,22 @@ namespace YGO
 		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
 		return (Shared::Types::ResponseWindow)effectBlock->GetResponseWindow();
 	}
-	uint8_t EffectContext::targetCount()
+	uint8_t EffectContext::zoneTargetCount()
 	{
 		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
 		return effectBlock->GetTargetCount();
+	}
+	uint8_t EffectContext::cardTargetCount()
+	{
+		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		return effectBlock->GetTargetCount() / 2;
 	}
 	std::vector<Card> EffectContext::targets()
 	{
 		std::vector<Card> targetCards;
 		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
 
-		for (uint8_t i = 0; i < effectBlock->GetTargetCount(); i++)
+		for (uint8_t i = 0; i < this->cardTargetCount(); i++)
 		{
 			uint32_t dword = effectBlock->GetFullTarget(i);
 			Shared::Types::Location location;
@@ -101,19 +122,17 @@ namespace YGO
 	{
 		std::vector<Zone> targetZones;
 		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
-		for (uint8_t i = 0; i < effectBlock->GetTargetCount(); i++)
+		for (uint8_t i = 0; i < this->zoneTargetCount(); i++)
 		{
-			uint16_t inst = effectBlock->GetInstanceTarget(i);
+			uint16_t raw = effectBlock->GetInstanceTarget(i);
+			uint8_t side = raw & 1;
+			uint8_t zoneIdx = (raw & 0xff) >> 4;
+			uint8_t instance = raw >> 8;
+			if (zoneIdx > 10) continue;
 
-			auto duel = Engine::Structures::Duel::getDuel();
-			
-			for (size_t i = 0; i < 11; i++)
-			{
-				if (inst == duel->players[inst >> 8].cardZones[i].card.GetInstance())
-				{
-					targetZones.push_back(Duel::getPlayer(inst >> 8).zone(i));
-				}
-			}
+			Zone zone = Duel::getPlayer(side).zone(zoneIdx);
+			if (zone.isEmpty() || zone.card().instance() != instance) continue; // stale check
+			targetZones.push_back(zone);
 		}
 		return targetZones;
 	}
@@ -142,6 +161,8 @@ namespace YGO
 	void EffectContext::AddZoneTarget(Zone zone)
 	{
 		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
-		effectBlock->AddInstanceTarget(zone.card().instance());
+
+		uint16_t inst = (zone.card().instance() & 0xff) << 8 | (uint8_t)zone.card().getLocation() << 4 | zone.getSide();
+		effectBlock->AddInstanceTarget(inst);
 	}
 }

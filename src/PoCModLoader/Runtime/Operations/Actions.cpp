@@ -8,7 +8,7 @@
 
 namespace Runtime::Operations::Actions
 {
-	std::unordered_map<std::string, std::string> spriteListCache;
+	std::unordered_map<std::string, int> zoneSpriteCache;
 
 	void AddZoneEffect(uint8_t side, uint8_t zone, uint16_t cardId, uint16_t effectPack)
 	{
@@ -174,42 +174,43 @@ namespace Runtime::Operations::Actions
 		Engine::Functions::Action::PayChainEnergy(summoner);
 		Engine::Functions::Action::Summon();
 	}
-	int GetSpriteIndex(const std::string path, const std::string filename)
+	int GetZoneSpriteIndex(const std::string filename)
 	{
 		std::string content;
-		if (auto it = spriteListCache.find(path); it != spriteListCache.end())
+		if (zoneSpriteCache.size() > 0)
 		{
-			content = spriteListCache[path];
-		}
-		else
-		{
-			std::ifstream file(path);
-			if (file.is_open())
+			if (auto it = zoneSpriteCache.find(filename); it != zoneSpriteCache.end())
 			{
-				std::ostringstream buffer;
-				buffer << file.rdbuf();
-				content = buffer.str();
-				spriteListCache.emplace(path, content);
+				return it->second;
 			}
 			else return -1;
 		}
-		std::istringstream stream(content);
-		std::string line;
-		int i = 0;
-		while (std::getline(stream, line))
+		else
 		{
-			std::size_t pos = line.find(".bmp");
-			if (pos != std::string::npos)
-			{
-				line.erase(pos + 4);
-				if (line == filename)
-				{
-					return i;
-				}
-				i++;
-			}
-		}
-		return -1;
+			const std::string path = "data/j/duel/card/card.txt";
+			std::ifstream file(path);
 
+			if (file.is_open())
+			{
+				std::string line;
+				int i = 0;
+				while (std::getline(file, line))
+				{
+					std::size_t pos = line.find(".bmp");
+					if (pos != std::string::npos)
+					{
+						line.erase(pos + 4);
+						zoneSpriteCache.emplace(line, i);
+						if (line == filename)
+						{
+							return i;
+						}
+						i++;
+					}
+				}
+				return -1;
+			}
+			else return -1;
+		}
 	}
 }

@@ -6,9 +6,12 @@ namespace
 
     bool Effect_Breaker(int& state, EffectContext* self, EffectContext* target)
     {
-        if (self->responseWindow() != ResponseWindow::NORMAL_SUMMON && self->targetCount() != 0)
+        if (self->responseWindow() != ResponseWindow::NORMAL_SUMMON)
         {
-            self->targetZones()[0].Destroy();
+            if (self->targetCount() != 0)
+            {
+                self->targetZones()[0].Destroy();
+            }
         }
         else
         {
@@ -60,8 +63,6 @@ namespace
     }
 	void AttackBuff(Zone zone, uint32_t& atk, uint32_t& def)
 	{
-		if (zone.card().id() != BREAKER) return;
-
 		int count = zone.GetCustomCounter("spell");
 		atk += 300 * count;
 	}

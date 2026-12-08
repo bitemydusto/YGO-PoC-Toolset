@@ -14,6 +14,6 @@ namespace Engine::Functions::Selection
 	}
 	bool SelectionConfirmed()
 	{
-		return *reinterpret_cast<uint32_t* (__cdecl*)()>(Addresses::Functions::Selection::SELECTION_CONFIRMED) != 0;
+		return reinterpret_cast<uint32_t(__cdecl*)()>(Addresses::Functions::Selection::SELECTION_CONFIRMED)() != 0;
 	}
 }

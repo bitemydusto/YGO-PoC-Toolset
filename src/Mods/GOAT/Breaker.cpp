@@ -8,7 +8,7 @@ namespace
     {
         if (self->responseWindow() != ResponseWindow::NORMAL_SUMMON)
         {
-            if (self->targetCount() != 0)
+            if (self->zoneTargetCount() != 0)
             {
                 self->targetZones()[0].Destroy();
             }
@@ -24,10 +24,16 @@ namespace
     {
         if (self->responseWindow() != ResponseWindow::NORMAL_SUMMON)
         {
-			return self->sourceZone().GetCustomCounter("spell") > 0;
-        }
+			if (self->sourceZone().GetCustomCounter("spell") == 0) return false;
+            int st = Duel::NumberOfCardsOnField([](Card card)
+                {
+					auto type = card.cardType();
+					return type == CardType::Spell || type == CardType::Trap;
+                });
+            return st > 0;
+		}
 
-        return self->sourceCard().instance() == self->eventZone().card().instance();
+        return true;
     }
     bool Cost_Breaker(int& state, EffectContext* self, EffectContext* target)
     {
@@ -53,7 +59,9 @@ namespace
             {
                 if (!Duel::FieldSelectionConfirmed()) return false;
 
-				Duel::SelectedZone().Target();
+                auto zone = Duel::SelectedZone();
+                if (zone.card().cardType() != CardType::Spell && zone.card().cardType() != CardType::Trap) return false;
+                zone.Target();
 
                 state = 0;
 				return true;

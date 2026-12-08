@@ -291,4 +291,13 @@ namespace YGO
 	{
 		return this->hand(Engine::Addresses::Data::Input::CONFIRMED_HAND_IDX);
 	}
+	uint8_t Player::NumberOfCardsOnField(bool(*filter)(Card card))
+	{
+		uint8_t n = 0;
+		for (uint8_t i = 0; i < 11; i++)
+		{
+			if (filter(this->zone(i).card())) n++;
+		}
+		return n;
+	}
 }

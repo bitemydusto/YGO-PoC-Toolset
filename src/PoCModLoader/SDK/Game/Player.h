@@ -71,7 +71,8 @@ namespace YGO
 		
 		bool CanSummon();
 		// Returns the number of face-up monsters on the field with the given cardID
-		uint32_t IsCardFaceUpOnField(uint16_t cardID);	
+		uint32_t IsCardFaceUpOnField(uint16_t cardID);
+		uint8_t NumberOfCardsOnField(bool(*filter)(Card card) = [](Card card) { return true; });
 		bool CanSetMonsters();
 		Card SelectedCardInHand();
 

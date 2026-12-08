@@ -34,6 +34,7 @@ namespace YGO
 		static bool HandSelectionConfirmed();
 		static Zone SelectedZone();
 		static Card SelectedHandCard();
+		static uint8_t NumberOfCardsOnField(bool(*filter)(Card card) = [](Card card) { return true; });
 
 	private:
 		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];

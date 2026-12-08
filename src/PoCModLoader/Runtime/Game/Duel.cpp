@@ -152,4 +152,14 @@ namespace YGO
 
 		return Duel::getPlayer(side).hand(col);
 	}
+	uint8_t Duel::NumberOfCardsOnField(bool(*filter)(Card card))
+	{
+		uint8_t n = 0;
+		for (uint8_t i = 0; i < 2; i++)
+		{
+			n += getPlayer(i).NumberOfCardsOnField(filter);
+		}
+		return n;
+	}
+
 }

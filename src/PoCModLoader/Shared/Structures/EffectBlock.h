@@ -41,17 +41,21 @@ namespace Shared::Structures
 		}
 		void AddInstanceTarget(uint16_t inst)
 		{
-			if (this->GetTargetCount() >= 5) return;
+			uint8_t n = GetTargetCount();
+			if (n >= 5) return;
+
+			((uint16_t*)targets)[n] = inst;
 			// increase the target count by 1
-			flags = (flags & ~(7 << 13)) | ((this->GetTargetCount() + 1) << 13);
-			((uint16_t*)targets)[this->GetTargetCount()] = inst;
+			flags = (flags & ~(7 << 13)) | ((n + 1) << 13);
 		}
 		void AddFullTarget(uint32_t dword)
 		{
-			if (this->GetTargetCount() >= 2) return;
+			uint8_t n = GetTargetCount();
+			if (n + 2 > 5) return;
+
+			memcpy(targets + n * 2, &dword, 4);
 			// increase the target count by 2
-			flags = (flags & ~(7 << 13)) | ((this->GetTargetCount() + 2) << 13);
-			((uint32_t*)targets)[this->GetTargetCount()] = dword;
+			flags = (flags & ~(7 << 13)) | ((n + 2) << 13);
 		}
 		uint16_t GetIntID()
 		{

@@ -193,6 +193,7 @@ namespace Runtime::Operations::Actions
 			if (file.is_open())
 			{
 				std::string line;
+				int index = -1;
 				int i = 0;
 				while (std::getline(file, line))
 				{
@@ -203,12 +204,12 @@ namespace Runtime::Operations::Actions
 						zoneSpriteCache.emplace(line, i);
 						if (line == filename)
 						{
-							return i;
+							index = i;
 						}
 						i++;
 					}
 				}
-				return -1;
+				return index;
 			}
 			else return -1;
 		}

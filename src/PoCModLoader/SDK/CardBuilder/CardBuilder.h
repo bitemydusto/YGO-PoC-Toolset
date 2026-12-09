@@ -32,6 +32,7 @@ namespace YGO
 		CardBuilder& SpellSpeed(SpellSpeed speed);
 		CardBuilder& LimitStatus(CardLimit limit);
 		CardBuilder& UnRevivable();
+		CardBuilder& UnSummonableByEffect();
 		CardBuilder& UnTargetable(bool(*condition)(Zone zone) = [](Zone zone) { return true; });
 		CardBuilder& UnAffectedBySpells(bool(*condition)(Zone zone) = [](Zone zone) { return true; });
 		CardBuilder& FusionMaterials(const std::initializer_list<uint16_t>& materials);

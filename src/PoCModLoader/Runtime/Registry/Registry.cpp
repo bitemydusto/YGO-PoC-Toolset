@@ -116,6 +116,7 @@ namespace Runtime::Registry
 			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].effect;
 			if (!callback) return 0;
 
+			if (self->GetFinishedResolving()) return 0;
 			YGO::Duel::currentEffectBlock = self;
 			return DispatchMainEffect(callback, self, target, mode);
 		}

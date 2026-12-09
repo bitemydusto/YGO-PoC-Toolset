@@ -34,6 +34,7 @@ namespace YGO
 		void* summonProcedure = nullptr;
 		SummonDefinition summonDefinition = {};
 		bool isUnrevivable = false;
+		bool unSummonableByEffect = false;
 		bool(*untargetableCondition)(Zone zone) = nullptr;
 		bool(*unaffectedBySpellsCondition)(Zone zone) = nullptr;
 		std::vector<uint16_t> fusionMaterials;

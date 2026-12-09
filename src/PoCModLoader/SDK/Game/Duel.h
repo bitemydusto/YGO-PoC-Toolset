@@ -13,6 +13,7 @@ namespace YGO
 	{
 		using DialogMode = Shared::Types::DialogMode;
 		using Phase = Shared::Types::Phase;
+		using Location = Shared::Types::Location;
 
 	public:
 		inline static void* currentEffectBlock = new uint8_t[32]();
@@ -34,7 +35,8 @@ namespace YGO
 		static bool HandSelectionConfirmed();
 		static Zone SelectedZone();
 		static Card SelectedHandCard();
-		static uint8_t NumberOfCardsOnField(bool(*filter)(Card card) = [](Card card) { return true; });
+		static uint8_t NumberOfCardsOnField(bool(*filter)(Zone zone) = [](Zone zone) { return true; });
+		static uint8_t NumberOfCardsInLocation(Location location, bool(*filter)(Card card) = [](Card card) { return true; });
 
 	private:
 		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];

@@ -25,9 +25,9 @@ namespace
         if (self->responseWindow() != ResponseWindow::NORMAL_SUMMON)
         {
 			if (self->sourceZone().GetCustomCounter("spell") == 0) return false;
-            int st = Duel::NumberOfCardsOnField([](Card card)
+            int st = Duel::NumberOfCardsOnField([](Zone zone)
                 {
-                    return !card.IsMonster();
+                    return !zone.isEmpty() && !zone.card().IsMonster();
                 });
             return st > 0;
 		}

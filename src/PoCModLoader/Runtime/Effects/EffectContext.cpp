@@ -68,10 +68,32 @@ namespace YGO
 		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
 		return effectBlock->GetLeavesAfter();
 	}
+	bool EffectContext::inOrginalLocation()
+	{
+		if (this->sourceCard().getLocation() <= Shared::Types::Location::FIELDZONE)
+		{
+			if (this->sourceZone().card().instance() == this->sourceCard().instance())
+			{
+				return true;
+			}
+		}
+		else
+		{
+			int idx = Runtime::Operations::Actions::GetCardIndexFromInstance(this->sourcePlayer().playerIndex, this->sourceCard().instance(), this->sourceCard().getLocation());
+			if (idx > -1) return true;
+		}
+
+		return false;
+	}
 	Shared::Types::ResponseWindow EffectContext::responseWindow()
 	{
 		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
 		return (Shared::Types::ResponseWindow)effectBlock->GetResponseWindow();
+	}
+	uint8_t EffectContext::activationType()
+	{
+		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		return effectBlock->GetActivationType();
 	}
 	uint8_t EffectContext::zoneTargetCount()
 	{
@@ -163,5 +185,20 @@ namespace YGO
 
 		uint16_t inst = (zone.card().instance() & 0xff) << 8 | (uint8_t)zone.card().zoneIndex() << 4 | zone.getSide();
 		effectBlock->AddInstanceTarget(inst);
+	}
+	void EffectContext::NegateActivation(bool destroy)
+	{
+		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+
+		uint16_t locWord = *(uint16_t*)(effectBlock->properties);
+		uint16_t opcode = (uint16_t)((locWord << 15) | 0xB1);
+
+		Engine::Functions::Action::QueueCommand(opcode, effectBlock->GetLocation(), 1, 0);
+		effectBlock->flags |= 4;
+
+		if (destroy && sourceCard().getLocation() <= Shared::Types::Location::FIELDZONE)
+		{
+			this->sourceZone().Destroy();
+		}
 	}
 }

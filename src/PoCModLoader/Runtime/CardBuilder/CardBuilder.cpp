@@ -111,6 +111,12 @@ namespace YGO
 		definition.isUnrevivable = true;
 		return *this;
 	}
+	CardBuilder& CardBuilder::UnSummonableByEffect()
+	{
+		definition.unSummonableByEffect = true;
+		return *this;
+
+	}
 	CardBuilder& CardBuilder::UnTargetable(bool(*condition)(Zone zone))
 	{
 		definition.untargetableCondition = condition;
@@ -188,6 +194,7 @@ namespace YGO
 		if (definition.hasNormalSummonTrigger) Runtime::Registry::RegisterNormalSummonTrigger(definition.cardID);
 		if (definition.hasSpecialSummonTrigger) Runtime::Registry::RegisterSpecialSummonTrigger(definition.cardID);
 		if (definition.isUnrevivable) Runtime::Registry::RegisterUnRevivable(definition.cardID);
+		if (definition.unSummonableByEffect) Runtime::Registry::RegisterCanBeSpecialSummonedByEffect(definition.cardID, false);
 		if (definition.spellSpeed != Shared::Types::SpellSpeed::Normal) Runtime::Registry::RegisterSpellSpeed(definition.cardID, definition.spellSpeed);
 		if (definition.limitStatus != CardLimit::Unlimited) Runtime::Registry::RegisterCardLimit(definition.cardID, definition.limitStatus);
 		if (definition.untargetableCondition) Runtime::Registry::RegisterUnTargetable(definition.cardID, definition.untargetableCondition);

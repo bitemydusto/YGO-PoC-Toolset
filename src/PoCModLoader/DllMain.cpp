@@ -1,5 +1,8 @@
 #include <Windows.h>
-#include "Loader/ModLoader.h"
+
+#include "ModLoader.h"
+#include "HookManager.h"
+#include "CRC.h"
 
 #pragma comment(linker, "/export:acmFormatSuggest=C:\\Windows\\System32\\msacm32.acmFormatSuggest")
 #pragma comment(linker, "/export:acmStreamClose=C:\\Windows\\System32\\msacm32.acmStreamClose")
@@ -9,9 +12,14 @@
 #pragma comment(linker, "/export:acmStreamSize=C:\\Windows\\System32\\msacm32.acmStreamSize")
 #pragma comment(linker, "/export:acmStreamUnprepareHeader=C:\\Windows\\System32\\msacm32.acmStreamUnprepareHeader")
 
+
 DWORD WINAPI LoaderThread(LPVOID lpParam)
 {
-    ModLoader::Initialize();
+    if (!ModLoader::WaitForGameReady()) return 0;
+    CRC::CheckGameHash();
+    ModLoader loader;
+    HookManager::InstallHooks();
+    loader.LoadMods();
 
     return S_OK;
 }

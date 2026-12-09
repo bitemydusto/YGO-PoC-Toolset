@@ -152,12 +152,21 @@ namespace YGO
 
 		return Duel::getPlayer(side).hand(col);
 	}
-	uint8_t Duel::NumberOfCardsOnField(bool(*filter)(Card card))
+	uint8_t Duel::NumberOfCardsOnField(bool(*filter)(Zone zone))
 	{
 		uint8_t n = 0;
 		for (uint8_t i = 0; i < 2; i++)
 		{
 			n += getPlayer(i).NumberOfCardsOnField(filter);
+		}
+		return n;
+	}
+	uint8_t Duel::NumberOfCardsInLocation(Location location, bool(*filter)(Card card))
+	{
+		uint8_t n = 0;
+		for (uint8_t i = 0; i < 2; i++)
+		{
+			n += getPlayer(i).NumberOfCardsInLocation(location, filter);
 		}
 		return n;
 	}

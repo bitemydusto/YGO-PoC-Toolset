@@ -20,13 +20,16 @@ namespace YGO
 		Card sourceCard();
 		Zone sourceZone();
 		bool leavesAfterResolving();
+		bool inOrginalLocation();
 		Shared::Types::ResponseWindow responseWindow();
+		uint8_t activationType();
 		std::vector<Card> targets();
 		std::vector<Zone> targetZones();
 		Zone eventZone();
 
 		void AddTarget(Card card);
 		void AddZoneTarget(Zone zone);
+		void NegateActivation(bool destroy);
 
 	private:
 		void* _block = nullptr;

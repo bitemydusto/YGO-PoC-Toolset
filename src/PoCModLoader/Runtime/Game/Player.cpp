@@ -291,12 +291,52 @@ namespace YGO
 	{
 		return this->hand(Engine::Addresses::Data::Input::CONFIRMED_HAND_IDX);
 	}
-	uint8_t Player::NumberOfCardsOnField(bool(*filter)(Card card))
+	uint8_t Player::NumberOfCardsOnField(bool(*filter)(Zone zone))
 	{
 		uint8_t n = 0;
 		for (uint8_t i = 0; i < 11; i++)
 		{
-			if (filter(this->zone(i).card())) n++;
+			if (filter(this->zone(i))) n++;
+		}
+		return n;
+	}
+	uint8_t Player::NumberOfCardsInLocation(Location location, bool(*filter)(Card card))
+	{
+		uint8_t n = 0;
+		switch (location)
+		{
+		case Location::HAND:
+			for (uint8_t i = 0; i < this->cardsInHand(); i++)
+			{
+				if (filter(this->hand(i))) n++;
+			}
+			break;
+		case Location::DECK:
+			for (uint8_t i = 0; i < this->cardsInDeck(); i++)
+			{
+				if (filter(this->deck(i))) n++;
+			}
+			break;
+		case Location::GRAVE:
+			for (uint8_t i = 0; i < this->cardsInGrave(); i++)
+			{
+				if (filter(this->grave(i))) n++;
+			}
+			break;
+		case Location::EXTRA:
+			for (uint8_t i = 0; i < this->cardsInExtra(); i++)
+			{
+				if (filter(this->extra(i))) n++;
+			}
+			break;
+		case Location::BANISHED:
+			for (uint8_t i = 0; i < this->cardsInBanish(); i++)
+			{
+				if (filter(this->banish(i))) n++;
+			}
+			break;
+		default:
+			break;
 		}
 		return n;
 	}

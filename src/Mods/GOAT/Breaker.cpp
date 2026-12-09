@@ -51,7 +51,7 @@ namespace
         {
             case 0:
             {
-				Duel::ShowDialog("Select a Spell/Trap to destroy", DialogMode::OK);
+				Duel::ShowDialog("Select a Spell/Trap to destroy");
                 state++;
             }break;
             case 1:

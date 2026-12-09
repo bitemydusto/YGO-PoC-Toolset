@@ -10,4 +10,5 @@ namespace Engine::Functions::Selection
 	uint32_t* GetSelectedItem();
 	// Replaces the contents of the selection list. "location" is the location icon displayed above each card.
 	bool SelectionConfirmed();
+	bool DialogConfirmed();
 }

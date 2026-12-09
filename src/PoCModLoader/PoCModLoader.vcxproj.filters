@@ -587,5 +587,11 @@
     <ClInclude Include="Runtime\Registry\SummonRegistry.h">
       <Filter>Runtime\Registry</Filter>
     </ClInclude>
+    <ClInclude Include="Shared\Structures\DialogResult.h">
+      <Filter>Shared\Structures</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Types\Answer.h">
+      <Filter>Shared\Types</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

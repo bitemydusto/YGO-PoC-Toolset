@@ -40,6 +40,23 @@ namespace YGO
 			}
 		}
 	}
+	bool Duel::DialogConfirmed()
+	{
+		return Engine::Functions::Selection::SelectionConfirmed();
+	}
+	Shared::Structures::DialogResult Duel::DialogResult()
+	{
+		auto value = *(uint8_t*)Engine::Addresses::Data::Input::DLG_RESULT;
+
+		Shared::Structures::DialogResult result;
+		result.Answer = (Shared::Types::Answer)value;
+		result.Attribute = (Shared::Types::Attribute)(value + 1);
+		result.Type = (Shared::Types::CardType)(value + 1);
+		result.Position = (Shared::Types::Position)value;
+		result.Coin = (Shared::Types::Coin)value;
+
+		return result;
+	}
 	uint32_t Duel::IsCardFaceUpOnTheField(uint16_t cardID)
 	{
 		return Engine::Functions::GameState::IsCardFaceUpOnField(cardID);

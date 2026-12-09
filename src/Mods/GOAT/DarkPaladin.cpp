@@ -24,7 +24,7 @@ namespace
 	}
 	bool Cost_DarkPaladin(int& state, EffectContext* self, EffectContext* target)
 	{
-		self->sourcePlayer().ForceDiscard(1);
+		self->sourcePlayer().ForceDiscard(1, false);
 
 		return true;
 	}

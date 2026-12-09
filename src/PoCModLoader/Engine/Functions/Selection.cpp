@@ -16,4 +16,8 @@ namespace Engine::Functions::Selection
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)()>(Addresses::Functions::Selection::SELECTION_CONFIRMED)() != 0;
 	}
+	bool DialogConfirmed()
+	{
+		return reinterpret_cast<uint32_t(__cdecl*)()>(Addresses::Functions::Selection::DIALOG_CONFIRMED)() != 0;
+	}
 }

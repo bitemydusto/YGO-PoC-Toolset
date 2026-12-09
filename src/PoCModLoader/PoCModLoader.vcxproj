@@ -309,8 +309,10 @@
     <ClInclude Include="SDK\YGO.h" />
     <ClInclude Include="Shared\Cards.h" />
     <ClInclude Include="Shared\Logger\Logger.h" />
+    <ClInclude Include="Shared\Structures\DialogResult.h" />
     <ClInclude Include="Shared\Structures\EffectBlock.h" />
     <ClInclude Include="Shared\Structures\FieldMaskGenerator.h" />
+    <ClInclude Include="Shared\Types\Answer.h" />
     <ClInclude Include="Shared\Types\Attribute.h" />
     <ClInclude Include="Shared\Types\CardLimit.h" />
     <ClInclude Include="Shared\Types\CardSubType.h" />

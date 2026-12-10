@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include "Card.h"
 #include "Zone.h"
 #include "../../Shared/Types/Types.h"
@@ -62,7 +63,7 @@ namespace YGO
 		// Opens the card selection menu for the player. Add cards to the "list" vector inside the callback function to populate the selection menu.
 		// The "selectionCount" parameter specifies how many cards the player can select.
 		// The "location" parameter specifies where the cards are located, for the purpose of displaying the icons above the cards in the selection menu.
-		void OpenSelectionMenu(uint8_t selectionCount, Location location, void(*)(std::vector<Card>& list));
+		void OpenSelectionMenu(uint8_t selectionCount, Location location, std::function<void(std::vector<Card>& list)> callback);
 		void ShuffleDeck();
 		void SetNormalSummonedThisTurn(bool summoned);
 		// Makes the player select a card from their hand that satisfies the given filter function (optional)

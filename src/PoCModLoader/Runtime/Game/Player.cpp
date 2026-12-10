@@ -202,16 +202,18 @@ namespace YGO
 
 		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, src, 0);
 	}
-	void Player::OpenSelectionMenu(uint8_t selectionCount, Location location, void(*filter)(std::vector<Card>& list))
+	void Player::OpenSelectionMenu(uint8_t selectionCount, Location location, std::function<void(std::vector<Card>& list)> callback)
 	{
 		std::vector<Card> cardList;
-		filter(cardList);
+		callback(cardList);
+		if (cardList.empty()) return;
+		if (selectionCount > cardList.size()) selectionCount = cardList.size();
+
 		std::vector<uint32_t> dwordList;
 		for (auto& card : cardList)
 		{
 			dwordList.push_back(*card.dword());
 		}
-		if (selectionCount > cardList.size()) selectionCount = cardList.size();
 
 		uint8_t flags;
 		switch (location)

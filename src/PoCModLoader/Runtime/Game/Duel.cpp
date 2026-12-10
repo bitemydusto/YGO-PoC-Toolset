@@ -211,6 +211,8 @@ namespace YGO
 	}
 	void Duel::DestroyMarkedZones()
 	{
+		if (Duel::markedZones.empty()) return;
+
 		Shared::Structures::FieldMaskGenerator maskGen;
 		for (Zone zone : Duel::markedZones)
 		{

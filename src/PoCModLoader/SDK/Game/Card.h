@@ -54,6 +54,11 @@ namespace YGO
 
 		bool CanBeRevived();
 		bool IsMonster();
+		bool IsFlip();
+		bool IsSpirit();
+		bool IsTuner();
+		bool IsSynchro();
+		bool CanBeSummonedByEffect();
 	private:
 		uint32_t* cardDWORD;
 		uint8_t side;

@@ -7,7 +7,7 @@ namespace
 	bool Effect_DarkPaladin(int& state, EffectContext* self, EffectContext* target)
 	{
 
-		if (self->inOrginalLocation() && self->sourceZone().faceUp())
+		if (self->inOriginalLocation() && self->sourceZone().faceUp())
 		{
 			target->NegateActivation(true);
 		}

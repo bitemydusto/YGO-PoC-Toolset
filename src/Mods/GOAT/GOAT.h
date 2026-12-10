@@ -15,7 +15,7 @@ void Install_Breaker();
 void Install_Tsukuyomi();
 //void Install_Chaos();
 void Install_XYZ();
-//void Install_Metamorphosis();
+void Install_Metamorphosis();
 //void Install_LavaGolem();
 //void Install_Mirage();
 void Install_Tribe();

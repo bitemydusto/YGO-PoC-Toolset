@@ -154,6 +154,10 @@ namespace YGO
 		auto block = Duel::currentEffectBlock;
 		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::BANISHED, 0);
 	}
+	void Zone::Tribute()
+	{
+		Engine::Functions::Action::TributeZone(this->side, this->index);
+	}
 	void Zone::ToHand()
 	{
 		Shared::Structures::FieldMaskGenerator maskGen;
@@ -177,7 +181,10 @@ namespace YGO
 		Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, 0, 0xf);
 	}
 
-
+	bool Zone::MonsterZone()
+	{
+		return this->index < 5;
+	}
 	bool Zone::CanBeTributed(const Player& tributeBy)
 	{
 		return Engine::Functions::GameState::CanBeTributed(tributeBy.playerIndex, this->side, this->index) != 0;

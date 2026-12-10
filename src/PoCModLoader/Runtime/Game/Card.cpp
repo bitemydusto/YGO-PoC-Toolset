@@ -3,9 +3,11 @@
 #include "../../Engine/Functions/CardProperty.h"
 #include  "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
+#include "../../Engine/Functions/Predicate.h"
 #include "../../Engine/Structures/Duel.h"
 #include "../../Shared/Types/Types.h"
 #include "../Operations/Actions.h"
+#include "../../Runtime/Registry/Registry.h"
 
 namespace YGO
 {
@@ -169,6 +171,26 @@ namespace YGO
 	bool Card::IsMonster()
 	{
 		return this->cardType() != CardType::Spell && this->cardType() != CardType::Trap;
+	}
+	bool Card::IsFlip()
+	{
+		return Engine::Functions::Predicate::IsFlipMonster(this->intId());
+	}
+	bool Card::IsSpirit()
+	{
+		return Runtime::Registry::GetSpiritMonsters()[this->intId()];
+	}
+	bool Card::IsTuner()
+	{
+		return Runtime::Registry::GetTunerMonsters()[this->intId()];
+	}
+	bool Card::IsSynchro()
+	{
+		return Runtime::Registry::GetSynchroMonsters()[this->intId()];
+	}
+	bool Card::CanBeSummonedByEffect()
+	{
+		return Engine::Functions::Predicate::CanBeSummonedByEffect(this->side, this->intId());
 	}
 
 }

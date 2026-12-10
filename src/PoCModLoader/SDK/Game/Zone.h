@@ -39,6 +39,7 @@ namespace YGO
 		void ToggleFaceUp(bool allowFlipTrigger = true);
 		void Destroy();
 		void Banish();
+		void Tribute();
 		void ToHand();
 		void ToDeck(bool top);
 		void ShuffleIntoDeck();
@@ -47,6 +48,7 @@ namespace YGO
 		void RemoveCustomCounter(const char* counterName);
 		uint8_t GetCustomCounter(const char* counterName);
 
+		bool MonsterZone();
 		bool CanBeTributed(const Player& tributeBy);
 		bool CanBeTargeted();
 		bool UsedEffectThisTurn();

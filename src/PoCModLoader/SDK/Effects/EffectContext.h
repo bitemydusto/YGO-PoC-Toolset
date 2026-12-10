@@ -20,7 +20,7 @@ namespace YGO
 		Card sourceCard();
 		Zone sourceZone();
 		bool leavesAfterResolving();
-		bool inOrginalLocation();
+		bool inOriginalLocation();
 		Shared::Types::ResponseWindow responseWindow();
 		uint8_t activationType();
 		std::vector<Card> targets();

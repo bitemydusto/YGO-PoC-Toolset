@@ -10,13 +10,13 @@ namespace
 	{
 		Duel::NumberOfCardsOnField([](Zone zone)
 			{
-				if (!zone.isEmpty() && zone.faceUp() && zone.card().cardType() == declaredType)
+				if (zone.faceUp() && zone.card().cardType() == declaredType)
 				{
-					zone.Destroy();
-
-					return true;
+					zone.MarkForDestroy();
 				}
+				return true;
 			});
+		Duel::DestroyMarkedZones();
 
 		return true;
 	}

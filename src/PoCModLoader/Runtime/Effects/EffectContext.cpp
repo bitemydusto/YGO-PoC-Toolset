@@ -68,7 +68,7 @@ namespace YGO
 		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
 		return effectBlock->GetLeavesAfter();
 	}
-	bool EffectContext::inOrginalLocation()
+	bool EffectContext::inOriginalLocation()
 	{
 		if (this->sourceCard().getLocation() <= Shared::Types::Location::FIELDZONE)
 		{
@@ -190,7 +190,7 @@ namespace YGO
 	{
 		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
 
-		uint16_t locWord = *(uint16_t*)(effectBlock->properties);
+		uint16_t locWord = effectBlock->properties;
 		uint16_t opcode = (uint16_t)((locWord << 15) | 0xB1);
 
 		Engine::Functions::Action::QueueCommand(opcode, effectBlock->GetLocation(), 1, 0);

@@ -59,5 +59,7 @@ namespace YGO
 		uint8_t side;
 		uint8_t zone;
 		Location location;
+
+		bool isNull();
 	};
 }

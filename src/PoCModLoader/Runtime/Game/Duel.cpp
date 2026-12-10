@@ -5,6 +5,7 @@
 #include "../../Engine/Functions/Selection.h"
 #include "../../Engine/Addresses/Data/Input.h"
 #include "../Operations/Actions.h"
+#include "../../Shared/Structures/FieldMaskGenerator.h"
 
 namespace YGO
 {
@@ -82,7 +83,7 @@ namespace YGO
 	{
 		for (uint8_t i = 0; i < 2; i++)
 		{
-			for (uint8_t j = 0; j < 0xf; j++)
+			for (uint8_t j = 0; j < 0x10; j++)
 			{
 				uint8_t loc = j < 5 ? 0 : (j < 10 ? 5 : j);
 				uint8_t col = j >= 10 ? 0 : j % 5;
@@ -203,6 +204,23 @@ namespace YGO
 			n += getPlayer(i).NumberOfCardsInLocation(location, filter);
 		}
 		return n;
+	}
+	void Duel::AddMarkedZone(Zone zone)
+	{
+		Duel::markedZones.push_back(zone);
+	}
+	void Duel::DestroyMarkedZones()
+	{
+		Shared::Structures::FieldMaskGenerator maskGen;
+		for (Zone zone : Duel::markedZones)
+		{
+			maskGen.zones[zone.getSide()][zone.getIndex()] = true;
+		}
+
+		auto block = Duel::currentEffectBlock;
+		Engine::Functions::Action::SendCardFromField((Shared::Structures::EffectBlock*)block, maskGen.GenerateMask(), Location::GRAVE, 2);
+
+		Duel::markedZones.clear();
 	}
 
 }

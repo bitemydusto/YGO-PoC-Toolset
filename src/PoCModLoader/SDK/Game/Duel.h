@@ -2,6 +2,7 @@
 
 #include <functional>
 #include "Player.h"
+#include "Zone.h"
 #include "Card.h"
 #include "../../Shared/Types/Types.h"
 #include "../../Shared/Structures/EffectBlock.h"
@@ -35,6 +36,8 @@ namespace YGO
 		static void ClearHardOncePerTurnFlags();
 		static void ClearTributeMarks();
 		static void ClearFusionMarks();
+		static void AddMarkedZone(Zone zone);
+		static void DestroyMarkedZones();
 		static std::vector<Card> SelectedCards();
 		static bool FieldSelectionConfirmed();
 		static bool HandSelectionConfirmed();
@@ -45,5 +48,6 @@ namespace YGO
 
 	private:
 		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];
+		inline static std::vector<Zone> markedZones;
 	};
 }

@@ -17,6 +17,10 @@ namespace YGO
 		zone < 0 ? this->zone = (uint8_t)location : this->zone = (uint8_t)zone;
 	}
 
+	bool Card::isNull()
+	{
+		return this->cardDWORD == nullptr;
+	}
 	uint32_t* Card::dword()
 	{
 		return this->cardDWORD;
@@ -79,7 +83,7 @@ namespace YGO
 	}
 	void Card::Move(Location dest)
 	{
-		if (this->location == Location::MONSTERZONE || this->location == Location::SPELLTRAPZONE || this->location == Location::FIELDZONE) return;
+		if (this->isNull() || this->location == Location::MONSTERZONE || this->location == Location::SPELLTRAPZONE || this->location == Location::FIELDZONE) return;
 
 		uint32_t srcPack = ((uint32_t)this->instance() << 8) | ((uint8_t)this->location << 1) | (this->owner());
 		uint32_t destPack = ((uint8_t)dest << 1) | this->owner();
@@ -88,7 +92,7 @@ namespace YGO
 	}
 	void Card::MoveToDeck(bool top)
 	{
-		if (this->location == Location::DECK) return;
+		if (this->isNull() || this->location == Location::DECK) return;
 
 		uint8_t x = (uint8_t)(*(this->cardDWORD) >> 0xc);
 
@@ -101,12 +105,14 @@ namespace YGO
 	}
 	void Card::ChangeID(uint16_t newID)
 	{
+		if (this->isNull()) return;
+
 		uint32_t newDWORD = *this->cardDWORD & 0xfffff000 | (Engine::Functions::CardProperty::GetCardIntId(newID) & 0xfff);
 		*this->cardDWORD = newDWORD;
 	}
 	void Card::NormalSummon(bool set)
 	{
-		if (this->location != Location::HAND) return;
+		if (this->isNull() || this->location != Location::HAND) return;
 
 		uint8_t zone = Engine::Functions::GameState::GetSummonZone(this->side);
 		int handIdx = Runtime::Operations::Actions::GetCardIndexFromLocation(this->side, *this->cardDWORD, Location::HAND);
@@ -119,7 +125,7 @@ namespace YGO
 	}
 	void Card::SpecialSummon(uint8_t side, Position pos, bool set)
 	{
-		if (this->location == Location::MONSTERZONE) return;
+		if (this->isNull() || this->location == Location::MONSTERZONE) return;
 		if (!Duel::getPlayer(this->owner()).CanSetMonsters()) set = false;
 
 		Engine::Functions::Action::SpecialSummonWithSpecifiedPosition(
@@ -127,7 +133,7 @@ namespace YGO
 	}
 	void Card::SpecialSummon(uint8_t side, bool set)
 	{
-		if (this->location == Location::MONSTERZONE) return;
+		if (this->isNull() || this->location == Location::MONSTERZONE) return;
 		if (!Duel::getPlayer(this->owner()).CanSetMonsters()) set = false;
 
 		Engine::Functions::Action::SpecialSummonWithPositionSelection(
@@ -135,7 +141,7 @@ namespace YGO
 	}
 	void Card::Reveal()
 	{
-		if (this->location != Location::HAND) return;
+		if (this->isNull() || this->location != Location::HAND) return;
 
 		uint32_t sideBit = this->side ? 0x8000u : 0u;
 		uint8_t handIdx = Runtime::Operations::Actions::GetCardIndexFromLocation(this->side, *this->cardDWORD, Location::HAND);
@@ -145,6 +151,8 @@ namespace YGO
 	}
 	void Card::Target()
 	{
+		if (this->isNull()) return;
+
 		Engine::Functions::Action::QueueCommand(this->side | 0xDF, this->id(), this->instance(), 0);
 		Engine::Functions::Action::QueueCommand(this->side | 0x08, owner(), (uint8_t)this->location, 0);
 

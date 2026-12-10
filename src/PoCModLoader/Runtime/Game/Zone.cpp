@@ -207,9 +207,13 @@ namespace YGO
 	void Zone::MarkForFusion()
 	{
 		auto loc = this->index < 5 ? Location::MONSTERZONE : (this->index < 10 ? Location::SPELLTRAPZONE : Location::FIELDZONE);
-		auto col = loc == Location::FIELDZONE ? 10 : this->index % 5;
+		auto col = loc == Location::FIELDZONE ? 0 : this->index % 5;
 
 		Engine::Functions::Action::MarkCardForFusion(this->side, loc, col);
+	}
+	void Zone::MarkForDestroy()
+	{
+		Duel::AddMarkedZone(*this);
 	}
 	void Zone::AddCustomCounter(const char* counterName)
 	{

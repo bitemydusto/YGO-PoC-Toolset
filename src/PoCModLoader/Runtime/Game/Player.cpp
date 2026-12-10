@@ -328,6 +328,7 @@ namespace YGO
 		default:
 			break;
 		}
+		return Card(nullptr, 0, Location::MONSTERZONE, 0);
 	}
 	uint8_t Player::NumberOfCardsOnField(bool(*filter)(Zone zone))
 	{

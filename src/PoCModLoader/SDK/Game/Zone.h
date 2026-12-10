@@ -52,6 +52,7 @@ namespace YGO
 		bool UsedEffectThisTurn();
 		void MarkForTribute();
 		void MarkForFusion();
+		void MarkForDestroy();
 	private:
 		uint8_t side;
 		uint8_t index;

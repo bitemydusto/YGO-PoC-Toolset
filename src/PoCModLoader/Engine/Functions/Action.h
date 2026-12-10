@@ -61,6 +61,7 @@ namespace Engine::Functions::Action
 	bool MoveCardOnTheField(uint8_t* block, int srcSide, char srcZone, int destSide, int destZone);
 	void EquipCard(int targetIdx, uint16_t equipment, uint16_t target, int mode);
 	void ClearTributeMarks();
+	void ClearFusionMark(uint8_t side, uint8_t loc, uint8_t col);
 	void RemoveEffectEntity(uint32_t side, uint32_t zone, int effectIdx);
 	void TargetZone(uint32_t* param, uint32_t side, uint32_t zone);
 	void SpecialSummonFromHand(uint32_t playerIdx, uint32_t handIdx, uint32_t destZone, uint32_t packedTributes, uint32_t position);

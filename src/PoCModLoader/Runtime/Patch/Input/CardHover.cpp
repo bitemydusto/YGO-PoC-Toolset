@@ -66,7 +66,7 @@ namespace Runtime::Patch::Input
 			TEST AL, AL
 			POP EAX
 			JZ hook_end
-			OR ESI, 0x8
+			OR ESI, 0x400
 		hook_end:
 			MOV AX, SI
 			PUSH 0x005a0160

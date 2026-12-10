@@ -6,6 +6,7 @@
 #include "../../Shared/Structures/FieldMaskGenerator.h"
 #include "../../Shared/Types/Types.h"
 #include "../../Engine/Functions/CardProperty.h"
+#include "../../Engine/Functions/Predicate.h"
 #include "../../Shared/Logger/Logger.h"
 #include <fstream>
 
@@ -23,6 +24,10 @@ namespace YGO
 	uint8_t  Zone::getSide()
 	{
 		return this->side;
+	}
+	uint8_t  Zone::getIndex()
+	{
+		return this->index;
 	}
 	bool Zone::isEmpty()
 	{
@@ -177,6 +182,10 @@ namespace YGO
 	{
 		return Engine::Functions::GameState::CanBeTributed(tributeBy.playerIndex, this->side, this->index) != 0;
 	}
+	bool Zone::CanBeTargeted()
+	{
+		return Engine::Functions::Predicate::CanBeTargeted(this->side, this->index);
+	}
 	bool Zone::UsedEffectThisTurn()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
@@ -197,7 +206,10 @@ namespace YGO
 	}
 	void Zone::MarkForFusion()
 	{
-		Engine::Functions::Action::MarkCardForFusion(this->side, (Location)this->index, this->index);
+		auto loc = this->index < 5 ? Location::MONSTERZONE : (this->index < 10 ? Location::SPELLTRAPZONE : Location::FIELDZONE);
+		auto col = loc == Location::FIELDZONE ? 10 : this->index % 5;
+
+		Engine::Functions::Action::MarkCardForFusion(this->side, loc, col);
 	}
 	void Zone::AddCustomCounter(const char* counterName)
 	{

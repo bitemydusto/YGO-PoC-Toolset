@@ -20,15 +20,15 @@ BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID)
 void Start()
 {
 	Install_Breaker();
-	//Install_Tsukuyomi();
+	Install_Tsukuyomi();
  //   Install_Chaos();
- //   Install_XYZ();
+    Install_XYZ();
  //   Install_Metamorphosis();
  //   Install_LavaGolem();
  //   Install_Mirage();
- //   Install_Tribe();
+    Install_Tribe();
  //   Install_Reasoning();
  //   Install_MonsterGate();
- //   Install_SakuretsuArmor();
- //   Install_DarkPaladin();
+    Install_SakuretsuArmor();
+    Install_DarkPaladin();
 }

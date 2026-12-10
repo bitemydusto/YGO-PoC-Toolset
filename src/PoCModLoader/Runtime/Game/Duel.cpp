@@ -74,6 +74,23 @@ namespace YGO
 		Duel::cardEffectsUsedThisTurn[0].clear();
 		Duel::cardEffectsUsedThisTurn[1].clear();
 	}
+	void Duel::ClearTributeMarks()
+	{
+		Engine::Functions::Action::ClearTributeMarks();
+	}
+	void Duel::ClearFusionMarks()
+	{
+		for (uint8_t i = 0; i < 2; i++)
+		{
+			for (uint8_t j = 0; j < 0xf; j++)
+			{
+				uint8_t loc = j < 5 ? 0 : (j < 10 ? 5 : j);
+				uint8_t col = j >= 10 ? 0 : j % 5;
+
+				Engine::Functions::Action::ClearFusionMark(i, loc, col);
+			}
+		}
+	}
 	std::vector<Card> Duel::SelectedCards()
 	{
 		std::vector<Card> selectedCards;

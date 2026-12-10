@@ -177,6 +177,10 @@ namespace Engine::Functions::Action
 	{
 		reinterpret_cast<void(__cdecl*)()>(Addresses::Functions::Action::CLEAR_TRIBUTE_MARKS)();
 	}
+	void ClearFusionMark(uint8_t side, uint8_t loc, uint8_t col)
+	{
+		reinterpret_cast<void(__cdecl*)(uint8_t, uint8_t, uint8_t)>(Addresses::Functions::Action::CLEAR_FUSION_MARK)(side, loc, col);
+	}
 	void RemoveEffectEntity(uint32_t side, uint32_t zone, int effectIdx)
 	{
 		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t, int)>(Addresses::Functions::Action::REMOVE_EFFECT_ENTITY)(side, zone, effectIdx);

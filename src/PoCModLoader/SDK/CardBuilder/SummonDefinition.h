@@ -16,7 +16,6 @@ namespace YGO
 	{
 		bool hasInherentSpecialSummon = false;
 		SummonRestriction summonRestriction = SummonRestriction::None;
-		bool hasExtraSummon = false;
 
 		bool(*normalSummonCondition)(uint8_t side) = nullptr;
 		bool (*specialSummonCondition)(uint8_t side) = nullptr;

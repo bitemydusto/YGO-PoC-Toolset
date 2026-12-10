@@ -211,8 +211,11 @@ namespace YGO
 		}
 		if (summon.normalProcedure || summon.specialProcedure)
 		{
+			uint16_t intID = Engine::Functions::CardProperty::GetCardIntId(this->definition.cardID);
+			bool extra = Engine::Functions::CardProperty::GetCardSubType(intID) == (uint8_t)Shared::Types::CardSubType::FUSION;
+
 			Runtime::Registry::RegisterSummonConditions(definition.cardID, summon.normalSummonCondition, summon.specialSummonCondition);
-			Runtime::Registry::RegisterSummonProcedures(definition.cardID, summon.normalProcedure, summon.specialProcedure, summon.hasExtraSummon);
+			Runtime::Registry::RegisterSummonProcedures(definition.cardID, summon.normalProcedure, summon.specialProcedure, extra);
 		}
 
 		if (definition.statModifier)

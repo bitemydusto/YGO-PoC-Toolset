@@ -1,8 +1,11 @@
 #include <Windows.h>
+#include "Loader/ModLoader.h"
+#ifndef NDEBUG
+    #define DEBUG_ONLY(code) code
+#else
+    #define DEBUG_ONLY(code)
+#endif
 
-#include "ModLoader.h"
-#include "HookManager.h"
-#include "CRC.h"
 
 #pragma comment(linker, "/export:acmFormatSuggest=C:\\Windows\\System32\\msacm32.acmFormatSuggest")
 #pragma comment(linker, "/export:acmStreamClose=C:\\Windows\\System32\\msacm32.acmStreamClose")
@@ -12,14 +15,9 @@
 #pragma comment(linker, "/export:acmStreamSize=C:\\Windows\\System32\\msacm32.acmStreamSize")
 #pragma comment(linker, "/export:acmStreamUnprepareHeader=C:\\Windows\\System32\\msacm32.acmStreamUnprepareHeader")
 
-
 DWORD WINAPI LoaderThread(LPVOID lpParam)
 {
-    if (!ModLoader::WaitForGameReady()) return 0;
-    CRC::CheckGameHash();
-    ModLoader loader;
-    HookManager::InstallHooks();
-    loader.LoadMods();
+    ModLoader::Initialize();
 
     return S_OK;
 }
@@ -28,6 +26,7 @@ BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID)
     if (reason == DLL_PROCESS_ATTACH)
     {
         DisableThreadLibraryCalls(hinst);
+		DEBUG_ONLY(MessageBoxA(NULL, "PoCModLoader: Debug build loaded", "PoCModLoader", MB_OK | MB_ICONINFORMATION);)
         CreateThread(0, 0, &LoaderThread, 0, 0, NULL);
     }
 

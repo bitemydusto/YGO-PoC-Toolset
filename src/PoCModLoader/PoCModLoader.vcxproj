@@ -172,6 +172,7 @@
     <ClCompile Include="Engine\Functions\EffectInfo.cpp" />
     <ClCompile Include="Engine\Functions\Fusion.cpp" />
     <ClCompile Include="Engine\Functions\GameState.cpp" />
+    <ClCompile Include="Engine\Functions\Predicate_fun.cpp" />
     <ClCompile Include="Engine\Functions\Selection.cpp" />
     <ClCompile Include="HookAPI.cpp" />
     <ClCompile Include="HookManager.cpp" />
@@ -259,6 +260,7 @@
     <ClInclude Include="Engine\Addresses\Functions\Effect.h" />
     <ClInclude Include="Engine\Addresses\Functions\Fusion.h" />
     <ClInclude Include="Engine\Addresses\Functions\GameState.h" />
+    <ClInclude Include="Engine\Addresses\Functions\Predicate.h" />
     <ClInclude Include="Engine\Addresses\Functions\Selection.h" />
     <ClInclude Include="Engine\Functions\Action.h" />
     <ClInclude Include="Engine\Functions\CardProperty.h" />
@@ -266,6 +268,7 @@
     <ClInclude Include="Engine\Functions\EffectInfo.h" />
     <ClInclude Include="Engine\Functions\Fusion.h" />
     <ClInclude Include="Engine\Functions\GameState.h" />
+    <ClInclude Include="Engine\Functions\Predicate.h" />
     <ClInclude Include="Engine\Functions\Selection.h" />
     <ClInclude Include="Engine\Structures\Card.h" />
     <ClInclude Include="Engine\Structures\CardZone.h" />

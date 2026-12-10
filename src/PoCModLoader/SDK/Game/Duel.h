@@ -33,6 +33,8 @@ namespace YGO
 		static uint32_t IsCardFaceUpOnTheField(uint16_t cardID);
 		static bool UsedCardEffectThisTurn(uint8_t player,uint16_t cardID);
 		static void ClearHardOncePerTurnFlags();
+		static void ClearTributeMarks();
+		static void ClearFusionMarks();
 		static std::vector<Card> SelectedCards();
 		static bool FieldSelectionConfirmed();
 		static bool HandSelectionConfirmed();

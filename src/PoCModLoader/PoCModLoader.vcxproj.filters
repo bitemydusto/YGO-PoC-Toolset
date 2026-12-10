@@ -366,6 +366,9 @@
     <ClCompile Include="Runtime\Event\Events.cpp">
       <Filter>Runtime\Event</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Functions\Predicate_fun.cpp">
+      <Filter>Engine\Functions</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HookManager.h">
@@ -592,6 +595,12 @@
     </ClInclude>
     <ClInclude Include="Shared\Types\Answer.h">
       <Filter>Shared\Types</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Addresses\Functions\Predicate.h">
+      <Filter>Engine\Addresses\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Functions\Predicate.h">
+      <Filter>Engine\Functions</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

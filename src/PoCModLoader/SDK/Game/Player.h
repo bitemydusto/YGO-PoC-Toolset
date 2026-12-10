@@ -76,6 +76,7 @@ namespace YGO
 		uint8_t NumberOfCardsInLocation(Location location, bool(*filter)(Card card) = [](Card card) { return true; });
 		bool CanSetMonsters();
 		Card SelectedCardInHand();
+		Card GetCardFromLocation(Location location, uint16_t cardID);
 
 
 	};

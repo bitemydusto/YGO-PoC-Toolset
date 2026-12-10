@@ -321,6 +321,7 @@
     <ClInclude Include="Shared\Types\CardSubType.h" />
     <ClInclude Include="Shared\Types\CardTag.h" />
     <ClInclude Include="Shared\Types\CardType.h" />
+    <ClInclude Include="Shared\Types\CursorPrompt.h" />
     <ClInclude Include="Shared\Types\DialogMode.h" />
     <ClInclude Include="Shared\Types\Location.h" />
     <ClInclude Include="Shared\Types\Phase.h" />

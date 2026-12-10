@@ -602,5 +602,8 @@
     <ClInclude Include="Engine\Functions\Predicate.h">
       <Filter>Engine\Functions</Filter>
     </ClInclude>
+    <ClInclude Include="Shared\Types\CursorPrompt.h">
+      <Filter>Shared\Types</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

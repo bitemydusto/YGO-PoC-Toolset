@@ -249,6 +249,15 @@ namespace YGO
 		if (summoned) duel->players[this->playerIndex].playerZone.stateFlags |= 0x20000;
 		else duel->players[this->playerIndex].playerZone.stateFlags &= ~0x20000;
 	}
+	bool Player::NormalSummonedThisTurn()
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		return (duel->players[this->playerIndex].playerZone.stateFlags & 0x20000) != 0;
+	}
+	bool  Player::HasFreeMonsterZone()
+	{
+		return Engine::Functions::GameState::NumberOfEmptyValidSummonZones(this->playerIndex) != 0;
+	}
 	bool Player::SelectCardInHand(bool(*filter)(Card card))
 	{
 		bool validFilter = false;
@@ -380,5 +389,12 @@ namespace YGO
 			break;
 		}
 		return n;
+	}
+	Card Player::UsedHandCard()
+	{
+		uint8_t idx = Engine::Addresses::Data::Input::SELECTED_CARD;
+		if (idx >= this->cardsInHand()) return this->hand(this->cardsInHand() - 1);
+
+		return this->hand(idx);
 	}
 }

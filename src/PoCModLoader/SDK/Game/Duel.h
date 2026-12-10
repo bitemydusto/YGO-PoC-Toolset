@@ -41,7 +41,9 @@ namespace YGO
 		static std::vector<Card> SelectedCards();
 		static bool FieldSelectionConfirmed();
 		static bool HandSelectionConfirmed();
+		static Shared::Types::CursorPrompt CursorPrompt();
 		static Zone SelectedZone();
+		// Returns the card that the player was hovering over
 		static Card SelectedHandCard();
 		static uint8_t NumberOfCardsOnField(bool(*filter)(Zone zone) = [](Zone zone) { return true; });
 		static uint8_t NumberOfCardsInLocation(Location location, bool(*filter)(Card card) = [](Card card) { return true; });

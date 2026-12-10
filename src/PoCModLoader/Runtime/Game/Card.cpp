@@ -125,6 +125,16 @@ namespace YGO
 		auto duel = Engine::Structures::Duel::getDuel();
 		duel->players[this->side].playerZone.stateFlags |= 0x20000;
 	}
+	void Card::SpecialSummonFromHand(Position position, bool toOpponent)
+	{
+		if (this->isNull() || this->location != Location::HAND) return;
+
+		uint8_t zone = Engine::Functions::GameState::GetSummonZone(this->side ^ (toOpponent ? 1 : 0));
+		int handIdx = Runtime::Operations::Actions::GetCardIndexFromLocation(this->side, *this->cardDWORD, Location::HAND);
+		if (handIdx < 0) return;
+
+		Runtime::Operations::Actions::SummonFromHand(this->cardDWORD, this->owner(), this->side ^ (toOpponent ? 1 : 0), zone, handIdx, position == Position::Attack, false, true);
+	}
 	void Card::SpecialSummon(uint8_t side, Position pos, bool set)
 	{
 		if (this->isNull() || this->location == Location::MONSTERZONE) return;
@@ -150,6 +160,15 @@ namespace YGO
 
 		Engine::Functions::Action::QueueCommand(sideBit | 0x1F, this->id(), handIdx, 0);
 		Engine::Functions::Action::QueueCommand(sideBit | 0xF1, 0x1E, 0, 0);   // hold for ~30 frames
+	}
+	void Card::InvokeEffect()
+	{
+		if (this->isNull()) return;
+
+		uint32_t loc = this->location < Location::HAND ? (uint32_t)this->zone : (uint32_t)this->location;
+		uint32_t pack = ((uint32_t)(loc & 0x1F) | ((uint32_t)this->side << 0xf) | 0x0A20u) << 16 | this->intId();
+
+		Engine::Functions::Action::QueueEffect(pack, this->instance(), 0);
 	}
 	void Card::Target()
 	{

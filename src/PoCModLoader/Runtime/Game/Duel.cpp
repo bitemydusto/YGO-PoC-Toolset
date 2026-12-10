@@ -171,6 +171,12 @@ namespace YGO
 		if (loc != 0xb) return false;
 		return Engine::Functions::Selection::SelectionConfirmed();
 	}
+	Shared::Types::CursorPrompt Duel::CursorPrompt()
+	{
+		uint8_t prompt = (*(uint8_t*)Engine::Addresses::Data::Input::INPUT_INFO >> 3) & 0xf;
+		
+		return (Shared::Types::CursorPrompt)prompt;
+	}
 	Zone Duel::SelectedZone()
 	{
 		uint8_t side = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_SIDE;
@@ -182,7 +188,6 @@ namespace YGO
 	Card Duel::SelectedHandCard()
 	{
 		uint8_t side = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_SIDE;
-		uint8_t loc = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_LOCATION;
 		uint8_t col = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_COLUMN;
 
 		return Duel::getPlayer(side).hand(col);

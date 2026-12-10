@@ -71,6 +71,8 @@ namespace YGO
 		bool SelectCardInHand(bool(*filter)(Card card) = [](Card card) { return true; });
 		
 		bool CanSummon();
+		bool NormalSummonedThisTurn();
+		bool HasFreeMonsterZone();
 		// Returns the number of face-up monsters on the field with the given cardID
 		uint32_t IsCardFaceUpOnField(uint16_t cardID);
 		uint8_t NumberOfCardsOnField(bool(*filter)(Zone zone) = [](Zone zone) { return true; });
@@ -78,6 +80,8 @@ namespace YGO
 		bool CanSetMonsters();
 		Card SelectedCardInHand();
 		Card GetCardFromLocation(Location location, uint16_t cardID);
+		// Returns the last card that was used/summoned
+		Card UsedHandCard();
 
 
 	};

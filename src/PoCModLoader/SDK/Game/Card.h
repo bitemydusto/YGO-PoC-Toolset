@@ -44,6 +44,7 @@ namespace YGO
 		// Moves the card from anywhere to either the top or bottom of the deck.
 		void MoveToDeck(bool top);
 		void NormalSummon(bool set = false);
+		void SpecialSummonFromHand(Position position, bool toOpponent = false);
 		// Special summons the card using the specified position
 		void SpecialSummon(uint8_t side, Position pos, bool set = false);
 		// Special summons the card using position selection
@@ -51,6 +52,7 @@ namespace YGO
 		void ChangeID(uint16_t newID);
 		// Reveals the card in the player's hand
 		void Reveal();
+		void InvokeEffect();
 
 		bool CanBeRevived();
 		bool IsMonster();

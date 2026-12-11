@@ -69,7 +69,7 @@ namespace YGO
 	}
 	uint16_t Zone::effectCount()
 	{
-		auto zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
+		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
 		uint16_t n = 0;
 		for (size_t i = 0; i < zone.effectCount; i++)
 		{

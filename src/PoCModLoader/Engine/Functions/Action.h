@@ -13,7 +13,7 @@ namespace Engine::Functions::Action
 	// fxCode: bit field for effect, 0 = no effect, 2 = play destroy sound and visual effect
 	uint32_t SendCardFromField(Shared::Structures::EffectBlock* block, uint32_t zoneBitField, Shared::Types::Location destCode, uint32_t fxCode);
 	// Discards the card at the specified hand index for the specified player
-	uint32_t DiscardFromHand(uint32_t playerIdx, uint32_t handIdx, uint32_t flag);
+	uint32_t DiscardFromHand(uint32_t playerIdx, uint32_t handIdx, uint32_t byEffect);
 	// Deals the specified amount of effect damage to the player
 	void DealEffectDamage(uint32_t playerIdx, uint32_t amount);
 	// Banishes the specified card from the graveyard for the specified player
@@ -48,7 +48,7 @@ namespace Engine::Functions::Action
 	void ToggleFaceUp(uint32_t playerIdx, uint32_t zoneIdx, int allowFlipTrigger, uint32_t effectIntID);
 	void FlashCardPortrait(uint32_t side, uint32_t cardIntID, uint32_t zone);
 	void MillCards(uint32_t playerIdx, uint32_t amount, int fxFlag);
-	void DiscardRandomCard(uint32_t playerIdx, uint32_t param2, uint32_t amount);
+	void DiscardRandomCard(uint32_t playerIdx, uint32_t byEffect, uint32_t amount);
 	int GetRandomNumber(int max);
 	void GainLP(uint32_t playerIdx, uint32_t amount);
 	void SelectCardInOppHand(uint32_t activatingPlayerIdx);

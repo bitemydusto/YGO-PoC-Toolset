@@ -22,6 +22,7 @@ namespace
 					{
 						player.DiscardRandom(e->count());
 						zone.RemoveEffect(*effect);
+						break;
 					}
 				}
 			}

@@ -130,17 +130,15 @@ namespace YGO
 			deck(i).Move(banish ? Location::BANISHED : Location::GRAVE);
 		}
 	}
-	void Player::Discard(uint8_t handIndex, bool banish)
+	void Player::Discard(uint8_t handIndex, bool byEffect)
 	{
-		hand(handIndex).Move(banish ? Location::BANISHED : Location::GRAVE);
+		if (handIndex >= this->cardsInHand()) return;
+		Engine::Functions::Action::DiscardFromHand(this->playerIndex, handIndex, byEffect ? 1 : 0);
 	}
-	void Player::DiscardRandom(uint8_t count, bool banish)
+	void Player::DiscardRandom(uint8_t count, bool byEffect)
 	{
 		if (count > this->cardsInHand()) count = this->cardsInHand();
-		for (uint8_t i = 0; i < count; i++)
-		{
-			GetRandomCardInHand().Move(banish ? Location::BANISHED : Location::GRAVE);
-		}
+		Engine::Functions::Action::DiscardRandomCard(this->playerIndex, byEffect ? 1 : 0, count);
 	}
 	void Player::ForceDiscard(uint8_t count, bool byEffect)
 	{

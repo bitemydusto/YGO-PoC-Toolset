@@ -48,8 +48,8 @@ namespace YGO
 		void GainLP(uint16_t amount);
 		void PayLP(uint16_t amount);
 		void Mill(uint8_t count = 1, bool banish = false);
-		void Discard(uint8_t handIndex, bool banish = false);
-		void DiscardRandom(uint8_t count = 1, bool banish = false);
+		void Discard(uint8_t handIndex, bool byEffect = false);
+		void DiscardRandom(uint8_t count = 1, bool byEffect = false);
 		// Make the player discard the given number of cards
 		void ForceDiscard(uint8_t count = 1, bool byEffect = true);
 		void MoveCardFromHandToDeck(uint8_t handIndex, bool top);

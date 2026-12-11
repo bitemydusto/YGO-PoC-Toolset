@@ -15,7 +15,7 @@ namespace
 
 				player.RevealTopCard();
 				auto card = player.deck(0);
-				if (!card.IsMonster() || card.HasInherentSummon() || card.CanBeSummonedByEffect())
+				if (!card.IsMonster() || card.HasInherentSummon() || !card.CanBeSummonedByEffect())
 				{
 					player.Mill();
 				}
@@ -34,7 +34,8 @@ namespace
 		auto player = self->sourcePlayer();
 		if (player.cardsInDeck() == 0) return false;
 		if (!player.CanSummon()) return false;
-		if (player.NumberOfCardsOnField([](Zone zone) { return zone.isEmpty() && zone.MonsterZone(); }) == 0) return false;
+		if (player.NumberOfCardsOnField([](Zone zone) { return zone.MonsterZone(); }) == 0) return false;
+		if (!player.HasFreeMonsterZone()) return false;
 
 		return true;
 	}

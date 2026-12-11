@@ -51,7 +51,7 @@ namespace YGO
 		void Discard(uint8_t handIndex, bool byOpponent = false);
 		void DiscardRandom(uint8_t count = 1, bool byOpponent = false);
 		// Make the player discard the given number of cards
-		void ForceDiscard(uint8_t count = 1, bool byOpponent = true);
+		void ForceDiscard(uint8_t count = 1, bool byOpponent = false);
 		void MoveCardFromHandToDeck(uint8_t handIndex, bool top);
 		// Plays random hand picker animation and returns a random card from the hand
 		Card GetRandomCardInHand();

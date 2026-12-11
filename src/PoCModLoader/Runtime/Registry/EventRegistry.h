@@ -41,9 +41,11 @@ namespace Runtime::Registry
 	void RegisterMonsterLosingBattle(LosingBattleEvent event);
 	const std::vector<LosingBattleEvent>& GetMonsterLosingBattleEvents();
 
-	using CanMonsterAttackCondition = bool(__stdcall*)(uint8_t side, uint8_t zone);
+	using CanMonsterAttackCondition = bool(*)(YGO::Zone zone);
 	void RegisterCanMonsterAttack(CanMonsterAttackCondition condition);
+	void RegisterCanMonsterAttack(uint16_t cardID, CanMonsterAttackCondition condition);
 	const std::vector<CanMonsterAttackCondition>& GetCanMonsterAttackConditions();
+	const CanMonsterAttackCondition GetCanMonsterAttackConditions(uint16_t cardID);
 
 	// Stat changes. The functions modify the stats that are stored at statAddress.
 	using StatChange = std::function<void(uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)>;

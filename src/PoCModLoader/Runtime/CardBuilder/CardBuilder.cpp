@@ -171,6 +171,11 @@ namespace YGO
 		definition.equipModifier = modifier;
 		return *this;
 	}
+	CardBuilder& CardBuilder::AttackCondition(bool(*condition)(Zone zone))
+	{
+		definition.attackCondition = condition;
+		return *this;
+	}
 
 	bool CardBuilder::Build()
 	{
@@ -274,6 +279,10 @@ namespace YGO
 
 					};
 				Runtime::Registry::RegisterStatChangeEquip(this->definition.cardID, fun);
+			}
+			if (definition.attackCondition)
+			{
+				Runtime::Registry::RegisterCanMonsterAttack(this->definition.cardID, definition.attackCondition);
 			}
 		}
 

@@ -44,20 +44,24 @@ namespace YGO
 		void Flip(bool allowFlipTrigger = true);
 		void ToggleFaceUp(bool allowFlipTrigger = true);
 		void Destroy();
+		void ToGrave();
 		void Banish();
-		void Tribute();
 		void ToHand();
+		void Tribute();
 		void ToDeck(bool top);
 		void ShuffleIntoDeck();
 		void AddOncePerTurnFlag();
 		void AddCustomCounter(const char* counterName);
 		void RemoveCustomCounter(const char* counterName);
 		uint8_t GetCustomCounter(const char* counterName);
+		void ResetAttackedThisTurn();
 
 		bool MonsterZone();
 		bool CanBeTributed(const Player& tributeBy);
 		bool CanBeTargeted();
 		bool UsedEffectThisTurn();
+		bool AtttackedThisTurn();
+
 		void MarkForTribute();
 		void MarkForFusion();
 		void MarkForDestroy();

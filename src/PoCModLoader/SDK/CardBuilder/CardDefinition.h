@@ -41,5 +41,6 @@ namespace YGO
 		void(*statModifier)(Zone zone, uint32_t& atk, uint32_t& def) = nullptr;
 		void(*effectStatModifier)(Zone zone, uint32_t& atk, uint32_t& def) = nullptr;
 		void(*equipModifier)(Zone zone, uint32_t& atk, uint32_t& def) = nullptr;
+		bool(*attackCondition)(Zone zone) = nullptr;
 	};
 }

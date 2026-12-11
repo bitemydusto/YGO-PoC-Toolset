@@ -700,7 +700,7 @@ namespace DebugMenu
 			m.Add("Force discard (player chooses)", [=] {
 				long n;
 				if (!AskInt("Cards to discard", 1, 80, n)) return;
-				bool byEffect = AskFlag("Discard by effect?", true);
+				bool byEffect = AskFlag("Discard by the opponent's effect??", true);
 				YGO::Duel::getPlayer(side).ForceDiscard((uint8_t)n, byEffect);
 				Done();
 				});

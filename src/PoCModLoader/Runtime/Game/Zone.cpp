@@ -180,6 +180,14 @@ namespace YGO
 		auto block = Duel::currentEffectBlock;
 		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::GRAVE, 2);
 	}
+	void Zone::ToGrave()
+	{
+		Shared::Structures::FieldMaskGenerator maskGen;
+		maskGen.zones[this->side][this->index] = true;
+
+		auto block = Duel::currentEffectBlock;
+		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::GRAVE, 0);
+	}
 	void Zone::Banish()
 	{
 		Shared::Structures::FieldMaskGenerator maskGen;
@@ -187,10 +195,6 @@ namespace YGO
 
 		auto block = Duel::currentEffectBlock;
 		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::BANISHED, 0);
-	}
-	void Zone::Tribute()
-	{
-		Engine::Functions::Action::TributeZone(this->side, this->index);
 	}
 	void Zone::ToHand()
 	{
@@ -200,6 +204,10 @@ namespace YGO
 
 		auto block = Duel::currentEffectBlock;
 		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
+	}
+	void Zone::Tribute()
+	{
+		Engine::Functions::Action::TributeZone(this->side, this->index);
 	}
 	void Zone::ToDeck(bool top)
 	{
@@ -337,5 +345,15 @@ namespace YGO
 
 		Engine::Functions::Action::MoveCardOnTheField((uint8_t*)Duel::currentEffectBlock, this->side, this->index, this->side ^ (toOpponent ? 1 : 0), idx);
 		return idx;
-	}	
+	}
+	bool Zone::AtttackedThisTurn()
+	{
+		auto player = Engine::Structures::Duel::getDuel()->players[this->side];
+		return ((1 << this->index) & player.alreadyAttackedZones) != 0;
+	}
+	void Zone::ResetAttackedThisTurn()
+	{
+		auto player = Engine::Structures::Duel::getDuel()->players[this->side];
+		player.alreadyAttackedZones &= ~(1 << this->index);
+	}
 }

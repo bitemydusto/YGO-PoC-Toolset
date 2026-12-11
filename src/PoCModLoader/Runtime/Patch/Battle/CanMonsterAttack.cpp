@@ -1,5 +1,6 @@
 #include "Battle.h"
 #include "../../Registry/EventRegistry.h"
+#include "../../../SDK/Game/Duel.h"
 
 namespace Runtime::Patch::Battle
 {
@@ -7,9 +8,15 @@ namespace Runtime::Patch::Battle
 	{
 		bool __stdcall Dispatch_CanMonsterAttack(uint8_t side, uint8_t zone)
 		{
+			auto _zone = YGO::Duel::getPlayer(side).zone(zone);
+			auto condition = Runtime::Registry::GetCanMonsterAttackConditions(_zone.card().id());
+			if (condition)
+			{
+				if (!condition(_zone)) return false;
+			}
 			for (const auto& condition : Runtime::Registry::GetCanMonsterAttackConditions())
 			{
-				if (!condition(side, zone)) return false;
+				if (!condition(_zone)) return false;
 			}
 			return true; // Default to true if no conditions are registered
 		}

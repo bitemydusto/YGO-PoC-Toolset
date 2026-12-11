@@ -13,18 +13,15 @@ namespace
 		if (Duel::turnPlayer().playerIndex == player.playerIndex)
 		{
 			auto zone = self->sourceZone();
-			auto effects = zone.effects();
-			if (effects.size() > 0)
+			for (size_t i = 0; i < zone.effectCount(); i++)
 			{
-				for (auto& effect : effects)
+				auto effect = zone.effect(i);
+				if (auto e = dynamic_cast<CounterEffect*>(effect.get()))
 				{
-					if (auto e = dynamic_cast<CounterEffect*>(&effect))
+					if (e->sourceID() == MIRAGE_OF_NIGHTMARE)
 					{
-						if (e->sourceID() == MIRAGE_OF_NIGHTMARE)
-						{
-							player.DiscardRandom(e->count());
-							zone.RemoveEffect(effect);
-						}
+						player.DiscardRandom(e->count());
+						zone.RemoveEffect(*effect);
 					}
 				}
 			}

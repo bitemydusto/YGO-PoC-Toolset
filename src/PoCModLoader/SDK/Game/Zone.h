@@ -6,6 +6,7 @@
 #include "ZoneEffect.h"
 #include "../../Shared/Types/Types.h"
 #include "../Export.h"
+#include <memory>
 
 namespace YGO
 {
@@ -31,14 +32,14 @@ namespace YGO
 		uint8_t deathCounters();
 
 		uint16_t effectCount();
-		std::vector<ZoneEffect> effects();
+		std::unique_ptr<ZoneEffect> effect(uint8_t index);
+		void AddEffect(ZoneEffect* effect);
+		void RemoveEffect(const ZoneEffect& effect);
 		std::vector<Zone> equippedCards();
 		void Target();
 		void Equip(Zone equipZone);
 		void Equip(Card equipCard);
 		int MoveToSpellTrapZone(bool toOpponent = false);
-		void AddEffect(ZoneEffect* effect);
-		void RemoveEffect(const ZoneEffect& effect);
 		void Set();
 		void Flip(bool allowFlipTrigger = true);
 		void ToggleFaceUp(bool allowFlipTrigger = true);

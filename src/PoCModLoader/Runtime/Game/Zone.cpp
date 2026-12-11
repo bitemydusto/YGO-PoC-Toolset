@@ -69,40 +69,37 @@ namespace YGO
 	}
 	uint16_t Zone::effectCount()
 	{
-		auto duel = Engine::Structures::Duel::getDuel();
-		return duel->players[this->side].cardZones[this->index].effectCount;
-	}
-	std::vector<ZoneEffect> Zone::effects()
-	{
-		std::vector<ZoneEffect> effects;
-		auto duel = Engine::Structures::Duel::getDuel();
-		for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
+		auto zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
+		uint16_t n = 0;
+		for (size_t i = 0; i < zone.effectCount; i++)
 		{
-			const auto& zone = duel->players[this->side].cardZones[this->index];
 			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
-			switch (type)
+			if (type == ZoneEffectType::Permanent || type == ZoneEffectType::Temporary || type == ZoneEffectType::WithCounter)
 			{
-				case ZoneEffectType::Permanent:
-				{
-					uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
-					effects.push_back(PermanentEffect(id));
-				}break;
-				case ZoneEffectType::Temporary:
-				{
-					uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
-					uint8_t duration = zone.zoneEffects[i].type >> 4;
-					effects.push_back(TemporaryEffect(id, duration));
-				}break;
-				case ZoneEffectType::WithCounter:
-				{
-					uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
-					uint8_t count = zone.zoneEffects[i].value;
-					effects.push_back(CounterEffect(id, count));
-				}break;
+				n++;
 			}
 		}
+		return n;
+	}
+	std::unique_ptr<ZoneEffect> Zone::effect(uint8_t index)
+	{
+		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
+		uint8_t n = 0;
+		for (size_t i = 0; i < zone.effectCount; i++)
+		{
+			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
+			if (type != ZoneEffectType::Permanent && type != ZoneEffectType::Temporary && type != ZoneEffectType::WithCounter) continue;
+			if (n++ != index) continue;
 
-		return effects;
+			uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
+			switch (type)
+			{
+			case ZoneEffectType::Permanent:   return std::make_unique<PermanentEffect>(id);
+			case ZoneEffectType::Temporary:   return std::make_unique<TemporaryEffect>(id, zone.zoneEffects[i].type >> 4);
+			case ZoneEffectType::WithCounter: return std::make_unique<CounterEffect>(id, zone.zoneEffects[i].value);
+			}
+		}
+		return nullptr;
 	}
 	std::vector<Zone> Zone::equippedCards()
 	{
@@ -142,7 +139,7 @@ namespace YGO
 	}
 	void Zone::RemoveEffect(const ZoneEffect& effect)
 	{
-		auto zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
+		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
 		for (size_t i = 0; i < zone.effectCount; i++)
 		{
 			if (zone.zoneEffectIDs[i] == Engine::Functions::CardProperty::GetCardIntId(effect.sourceID()))

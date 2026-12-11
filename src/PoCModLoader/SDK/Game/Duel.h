@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "Zone.h"
 #include "Card.h"
+#include "BattleResult.h"
 #include "../../Shared/Types/Types.h"
 #include "../../Shared/Structures/EffectBlock.h"
 #include "../../Shared/Structures/DialogResult.h"
@@ -47,6 +48,7 @@ namespace YGO
 		static Card SelectedHandCard();
 		static uint8_t NumberOfCardsOnField(bool(*filter)(Zone zone) = [](Zone zone) { return true; });
 		static uint8_t NumberOfCardsInLocation(Location location, bool(*filter)(Card card) = [](Card card) { return true; });
+		static BattleResult BattleResult();
 
 	private:
 		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];

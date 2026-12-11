@@ -5,15 +5,31 @@
 
 namespace YGO
 {
-	struct BattleResultSide
+	class BattleResultSide
 	{
-		Zone zone;
-		bool attacker;
-		bool destroyed;
+	public:
+		BattleResultSide(void* result, void* resultSide, uint8_t index);
+
+		Zone zone();
+		bool isAttacker();
+		bool isDestroyed();
+		void setDestroyed(bool destroyed);
+		uint16_t getDamage();
+		void setDamage(uint16_t damage);
+
+	private:
+		void* result;
+		void* resultSide;
+		uint8_t index;
 	};
-	struct BattleResult
+	class BattleResult
 	{
-		BattleResultSide side[2];
-		uint16_t damage;
+	public:
+		BattleResult(void* result);
+
+		BattleResultSide side(uint8_t index);
+
+	private:
+		void* result;
 	};
 }

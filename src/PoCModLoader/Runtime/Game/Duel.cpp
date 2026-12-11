@@ -6,6 +6,7 @@
 #include "../../Engine/Addresses/Data/Input.h"
 #include "../Operations/Actions.h"
 #include "../../Shared/Structures/FieldMaskGenerator.h"
+#include "../../Engine/Structures/BattelResult.h"
 
 namespace YGO
 {
@@ -228,6 +229,13 @@ namespace YGO
 		Engine::Functions::Action::SendCardFromField((Shared::Structures::EffectBlock*)block, maskGen.GenerateMask(), Location::GRAVE, 2);
 
 		Duel::markedZones.clear();
+	}
+	BattleResult Duel::BattleResult()
+	{
+		auto raw = Engine::Structures::BattleResult::getBattleResult();
+		
+		YGO::BattleResult result(raw);
+		return result;
 	}
 
 }

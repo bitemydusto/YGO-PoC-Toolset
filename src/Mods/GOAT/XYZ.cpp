@@ -256,18 +256,19 @@ namespace
 		atk += 600;
 		def += 600;
 	}
-	void BattleProtection(BattleResult* battleResult)
+	void BattleProtection()
 	{
+		auto battleResult = Duel::BattleResult();
 		for (size_t side = 0; side < 2; side++)
 		{
-			if (battleResult->side[side].destroyed)
+			if (battleResult.side(side).isDestroyed())
 			{
-				auto equipments = battleResult->side[side].zone.equippedCards();
+				auto equipments = battleResult.side(side).zone().equippedCards();
 				for (auto equip : equipments)
 				{
 					if (equip.card().id() == Y_DRAGON_HEAD || equip.card().id() == Z_METAL_TANK)
 					{
-						battleResult->side[side].destroyed = false;
+						battleResult.side(side).setDestroyed(false);
 						equip.Destroy();
 						break;
 					}

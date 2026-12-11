@@ -369,6 +369,9 @@
     <ClCompile Include="Engine\Functions\Predicate_fun.cpp">
       <Filter>Engine\Functions</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Game\BattleResult.cpp">
+      <Filter>Runtime\Game</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HookManager.h">
@@ -607,6 +610,9 @@
     </ClInclude>
     <ClInclude Include="SDK\Game\BattleResult.h">
       <Filter>SDK\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Structures\BattelResult.h">
+      <Filter>Engine\Structures</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

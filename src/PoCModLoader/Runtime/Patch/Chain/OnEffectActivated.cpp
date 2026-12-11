@@ -4,6 +4,7 @@
 #include "../../../Engine/Functions/EffectInfo.h"
 #include "../../../Shared/Structures/EffectBlock.h"
 #include "../../../Shared/Types/Types.h"
+#include "../../../SDK/Effects/EffectContext.h"
 
 namespace Runtime::Patch::Chain
 {
@@ -34,7 +35,7 @@ namespace Runtime::Patch::Chain
 
 			for (const auto& event : Runtime::Registry::GetEffectActivatedEvents())
 			{
-				event(source, respondingSide);
+				event(&YGO::EffectContext(source), respondingSide);
 			}
 
 			return skip;

@@ -182,6 +182,7 @@
     <ClCompile Include="Runtime\CardBuilder\CardBuilder.cpp" />
     <ClCompile Include="Runtime\Effects\EffectContext.cpp" />
     <ClCompile Include="Runtime\Event\Events.cpp" />
+    <ClCompile Include="Runtime\Game\BattleResult.cpp" />
     <ClCompile Include="Runtime\Game\Card.cpp" />
     <ClCompile Include="Runtime\Game\Duel.cpp" />
     <ClCompile Include="Runtime\Game\Player.cpp" />
@@ -270,6 +271,7 @@
     <ClInclude Include="Engine\Functions\GameState.h" />
     <ClInclude Include="Engine\Functions\Predicate.h" />
     <ClInclude Include="Engine\Functions\Selection.h" />
+    <ClInclude Include="Engine\Structures\BattelResult.h" />
     <ClInclude Include="Engine\Structures\Card.h" />
     <ClInclude Include="Engine\Structures\CardZone.h" />
     <ClInclude Include="Engine\Structures\Duel.h" />

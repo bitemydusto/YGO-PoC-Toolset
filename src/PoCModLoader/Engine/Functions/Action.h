@@ -59,6 +59,8 @@ namespace Engine::Functions::Action
 	void IssueCommand(uint32_t command, uint32_t source, uint32_t destination, uint32_t param3);
 	uint32_t SummonStateMachine(int position, int summonType, int consumeNormal);
 	bool MoveCardOnTheField(uint8_t* block, int srcSide, char srcZone, int destSide, int destZone);
+	// equipment, target = packed location (zone << 8 | side)
+	// mode = 1 : regular equip, 5 : absorbed monster
 	void EquipCard(int targetIdx, uint16_t equipment, uint16_t target, int mode);
 	void ClearTributeMarks();
 	void ClearFusionMark(uint8_t side, uint8_t loc, uint8_t col);

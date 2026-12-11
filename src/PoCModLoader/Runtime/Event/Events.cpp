@@ -9,18 +9,18 @@ namespace YGO::Event
 	}
 	void OnSummon(void(*event)(Zone zone))
 	{
-
+		Runtime::Registry::RegisterSummonEvent(event);
 	}
-	void OnEffectActivated(void(*event)(EffectBlock* source, uint8_t respondingSide))
+	void OnEffectActivated(void(*event)(EffectContext* source, uint8_t respondingSide))
 	{
-
+		Runtime::Registry::RegisterEffectActivatedEvent(event);
 	}
-	void AfterDamageCalculation(void(*event)(BattleResult* result))
+	void AfterDamageCalculation(void(*event)())
 	{
-		
+		Runtime::Registry::RegisterAfterDamageCalculation(event);
 	}
 	void OnCardLeavingField(bool(*event)(Zone zone, Location& destination, bool& destroy, uint16_t sourceCardID))
 	{
-
+		Runtime::Registry::RegisterCardLeavingField(event);
 	}
 }

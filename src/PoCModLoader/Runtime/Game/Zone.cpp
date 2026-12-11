@@ -78,7 +78,7 @@ namespace YGO
 		auto duel = Engine::Structures::Duel::getDuel();
 		for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
 		{
-			const auto zone = duel->players[this->side].cardZones[this->index];
+			const auto& zone = duel->players[this->side].cardZones[this->index];
 			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
 			switch (type)
 			{
@@ -110,7 +110,7 @@ namespace YGO
 		auto duel = Engine::Structures::Duel::getDuel();
 		for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
 		{
-			const auto zone = duel->players[this->side].cardZones[this->index];
+			const auto& zone = duel->players[this->side].cardZones[this->index];
 			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
 			if (type == ZoneEffectType::Equip)
 			{
@@ -310,13 +310,10 @@ namespace YGO
 	}
 	void Zone::Equip(Zone equipZone)
 	{
-		bool toOpponent = equipZone.side != this->side;
-
-		int destZone = equipZone.MoveToSpellTrapZone(toOpponent);
+		int destZone = equipZone.MoveToSpellTrapZone(equipZone.side != this->side);
 		if (destZone < 0) return;
-		//destZoneYZ << 8 | funParam.playerIdx
-		//tZone << 8 | funParam.playerIdx
-		Engine::Functions::Action::EquipCard(equipZone.side, destZone << 8 | this->side ^ (toOpponent ? 1 : 0), this->index << 8 | this->side, 1);
+
+		Engine::Functions::Action::EquipCard(equipZone.side, destZone << 8 | this->side, this->index << 8 | this->side, 1);
 	}
 	void Zone::Equip(Card equipCard)
 	{

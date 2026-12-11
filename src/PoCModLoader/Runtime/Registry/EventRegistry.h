@@ -4,6 +4,7 @@
 #include <vector>
 #include <functional>
 #include "../../SDK/Game/Zone.h"
+#include "../../SDK/Effects/EffectContext.h"
 #include "../../Shared/Structures/EffectBlock.h"
 #include "../../Shared/Types/Types.h"
 
@@ -27,12 +28,12 @@ namespace Runtime::Registry
 	const std::vector<SummonEvent>& GetSummonEvents();
 
 	// An effect was activated and the other side can respond
-	using EffectActivatedEvent = void(*)(Shared::Structures::EffectBlock* source, uint8_t respondingSide);
+	using EffectActivatedEvent = void(*)(YGO::EffectContext* ctx, uint8_t respondingSide);
 	void RegisterEffectActivatedEvent(EffectActivatedEvent event);
 	const std::vector<EffectActivatedEvent>& GetEffectActivatedEvents();
 
 	// Battle
-	using DamageCalculationEvent = void(__stdcall*)();
+	using DamageCalculationEvent = void(*)();
 	void RegisterAfterDamageCalculation(DamageCalculationEvent event);
 	const std::vector<DamageCalculationEvent>& GetAfterDamageCalculationEvents();
 
@@ -57,7 +58,7 @@ namespace Runtime::Registry
 	StatChange* GetStatChangeEquips();
 
 	// A card is leaving the field. Return true from the callback to cancel the move.
-	using LeavingFieldEvent = bool(__stdcall*)(uint32_t side, uint32_t zone, uint32_t* dest, uint32_t* action, uint32_t* effectIntID);
+	using LeavingFieldEvent = bool(*)(YGO::Zone zone, Shared::Types::Location& destination, bool& destroy, uint16_t sourceCardID);
 	void RegisterCardLeavingField(LeavingFieldEvent event);
 	const std::vector<LeavingFieldEvent>& GetCardLeavingFieldEvents();
 

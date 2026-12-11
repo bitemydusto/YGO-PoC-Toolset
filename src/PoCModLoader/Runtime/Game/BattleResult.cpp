@@ -1,6 +1,6 @@
 #include "../../SDK/Game/BattleResult.h"
 #include "../../SDK/Game/Duel.h"
-#include "../../Engine/Structures/BattelResult.h"
+#include "../../Engine/Structures/BattleResult.h"
 
 namespace YGO
 {

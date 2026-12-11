@@ -611,7 +611,7 @@
     <ClInclude Include="SDK\Game\BattleResult.h">
       <Filter>SDK\Game</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Structures\BattelResult.h">
+    <ClInclude Include="Engine\Structures\BattleResult.h">
       <Filter>Engine\Structures</Filter>
     </ClInclude>
   </ItemGroup>

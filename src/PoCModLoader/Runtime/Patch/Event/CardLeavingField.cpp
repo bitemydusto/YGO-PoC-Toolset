@@ -1,6 +1,7 @@
 #include "Event.h"
 #include "../../Registry/EventRegistry.h"
 #include "../../../SDK/Game/Duel.h"
+#include "../../../Engine/Functions/CardProperty.h"
 
 namespace Runtime::Patch::Event
 {
@@ -11,11 +12,11 @@ namespace Runtime::Patch::Event
 			for (const auto& event : Runtime::Registry::GetCardLeavingFieldEvents())
 			{
 				auto destination = *(Shared::Types::Location*)dest;
-				bool destroy = *action == 2;
-				bool skip = event(YGO::Duel::getPlayer(side).zone(zone), destination, destroy, *effectIntID);
+				bool destroy = (*action & 2) != 0;
+				bool skip = event(YGO::Duel::getPlayer(side).zone(zone), destination, destroy, Engine::Functions::CardProperty::GetCardId(*effectIntID));
 
 				*dest = (uint32_t)destination;
-				destroy ? *action = 2 : *action = 0;
+				destroy ? *action |= 2 : *action &= ~2u;
 
 				if (skip) return true;
 			}

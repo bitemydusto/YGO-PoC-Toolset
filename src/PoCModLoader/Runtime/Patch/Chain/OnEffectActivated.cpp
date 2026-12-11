@@ -35,7 +35,8 @@ namespace Runtime::Patch::Chain
 
 			for (const auto& event : Runtime::Registry::GetEffectActivatedEvents())
 			{
-				event(&YGO::EffectContext(source), respondingSide);
+				YGO::EffectContext ctx(source);
+				event(&ctx, respondingSide);
 			}
 
 			return skip;

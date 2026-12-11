@@ -6,7 +6,7 @@
 #include "../../Engine/Addresses/Data/Input.h"
 #include "../Operations/Actions.h"
 #include "../../Shared/Structures/FieldMaskGenerator.h"
-#include "../../Engine/Structures/BattelResult.h"
+#include "../../Engine/Structures/BattleResult.h"
 
 namespace YGO
 {

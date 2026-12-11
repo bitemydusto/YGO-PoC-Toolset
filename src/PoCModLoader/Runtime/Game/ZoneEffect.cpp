@@ -3,18 +3,18 @@
 
 namespace YGO
 {
-	PermanentEffect::PermanentEffect(Card* source)
+	PermanentEffect::PermanentEffect(uint16_t sourceID)
 	{
-		this->source = source;
+		this->sourceID = sourceID;
 	}
-	TemporaryEffect::TemporaryEffect(Card* source, uint8_t duration)
+	TemporaryEffect::TemporaryEffect(uint16_t sourceID, uint8_t duration)
 	{
-		this->source = source;
+		this->sourceID = sourceID;
 		this->duration = duration;
 	}
-	CounterEffect::CounterEffect(Card* source, uint8_t count)
+	CounterEffect::CounterEffect(uint16_t sourceID, uint8_t count)
 	{
-		this->source = source;
+		this->sourceID = sourceID;
 		this->count = count;
 	}
 }

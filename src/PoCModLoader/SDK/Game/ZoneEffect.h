@@ -20,6 +20,7 @@ namespace YGO
 	{
 	public:
 		virtual ~ZoneEffect() = default;
+		uint16_t sourceID = 0;
 	};
 
 	class PermanentEffect : public ZoneEffect

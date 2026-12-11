@@ -140,6 +140,19 @@ namespace YGO
 			return;
 		}
 	}
+	void Zone::RemoveEffect(ZoneEffect effect)
+	{
+		auto zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
+		for (size_t i = 0; i < zone.effectCount; i++)
+		{
+			if (zone.zoneEffectIDs[i] == Engine::Functions::CardProperty::GetCardIntId(effect.sourceID))
+			{
+				Engine::Functions::Action::RemoveEffectEntity(this->side, this->index, i);
+				return;
+			}
+		}
+
+	}
 	void Zone::Set()
 	{
 		if (!this->faceUp()) return;

@@ -25,10 +25,10 @@ void Start()
     Install_XYZ();
     Install_Metamorphosis();
     Install_LavaGolem();
- //   Install_Mirage();
+    Install_Mirage();
     Install_Tribe();
- //   Install_Reasoning();
- //   Install_MonsterGate();
+    //Install_Reasoning();
+    //Install_MonsterGate();
     Install_SakuretsuArmor();
     Install_DarkPaladin();
 }

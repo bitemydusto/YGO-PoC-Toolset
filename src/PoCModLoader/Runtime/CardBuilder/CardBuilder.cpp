@@ -280,10 +280,10 @@ namespace YGO
 					};
 				Runtime::Registry::RegisterStatChangeEquip(this->definition.cardID, fun);
 			}
-			if (definition.attackCondition)
-			{
-				Runtime::Registry::RegisterCanMonsterAttack(this->definition.cardID, definition.attackCondition);
-			}
+		}
+		if (definition.attackCondition)
+		{
+			Runtime::Registry::RegisterCanMonsterAttack(this->definition.cardID, definition.attackCondition);
 		}
 
 		return true;

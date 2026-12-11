@@ -24,7 +24,8 @@ namespace
 
 		if (self->sourcePlayer().opponent().IsCardFaceUpOnField(Cards::KYCOO_THE_GHOST_DESTROYER)) return false;
 		if (zone.UsedEffectThisTurn()) return false;
-		if (zone.AtttackedThisTurn()) return false;
+		if (zone.AttackedThisTurn()) return false;
+		for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).get()->sourceID() == BLS) return false; }
 
 		return true;
 	}
@@ -70,7 +71,8 @@ namespace
 			if (zone.UsedEffectThisTurn()) return;
 
 			zone.ResetAttackedThisTurn();
-			zone.AddOncePerTurnFlag();
+			TemporaryEffect temp(BLS);
+			zone.AddEffect(&temp);
 			return;
 		}
 	}
@@ -392,6 +394,7 @@ void Install_Chaos()
 		.CustomSpecialSummon(SummonCondition, Summon)
 		.AttackCondition([](Zone zone)
 			{
+				for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).get()->sourceID() == BLS) return false; }
 				if (zone.UsedEffectThisTurn()) return false;
 				return true;
 			})
@@ -409,6 +412,12 @@ void Install_Chaos()
 		.Activatable()
 		.InherentSpecialSummon(SummonRestriction::SpecialFirst)
 		.CustomSpecialSummon(SummonCondition, Summon)
+		.AttackCondition([](Zone zone)
+			{
+				for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).get()->sourceID() == BLS) return false; }
+				if (zone.UsedEffectThisTurn()) return false;
+				return true;
+			})
 		.Effect({
 			.effect = Effect_BLS,
 			.condition = Condition_BLS,

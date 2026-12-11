@@ -288,7 +288,7 @@ namespace YGO
 	}
 	uint32_t Player::IsCardFaceUpOnField(uint16_t cardID)
 	{
-		return Engine::Functions::GameState::IsCardFaceUpOnField(cardID);
+		return Engine::Functions::GameState::IsCardFaceUpOnSideOfField(this->playerIndex, cardID);
 	}
 	bool Player::CanSetMonsters()
 	{

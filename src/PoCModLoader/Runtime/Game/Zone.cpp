@@ -128,7 +128,7 @@ namespace YGO
 		}
 		if (auto e = dynamic_cast<TemporaryEffect*>(effect))
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), (e->duration() << 4) | (uint8_t)ZoneEffectType::Temporary);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), ((e->duration() - 1) << 4) | (uint8_t)ZoneEffectType::Temporary);
 			return;
 		}
 		if (auto e = dynamic_cast<CounterEffect*>(effect))
@@ -346,14 +346,14 @@ namespace YGO
 		Engine::Functions::Action::MoveCardOnTheField((uint8_t*)Duel::currentEffectBlock, this->side, this->index, this->side ^ (toOpponent ? 1 : 0), idx);
 		return idx;
 	}
-	bool Zone::AtttackedThisTurn()
+	bool Zone::AttackedThisTurn()
 	{
-		auto player = Engine::Structures::Duel::getDuel()->players[this->side];
+		const auto& player = Engine::Structures::Duel::getDuel()->players[this->side];
 		return ((1 << this->index) & player.alreadyAttackedZones) != 0;
 	}
 	void Zone::ResetAttackedThisTurn()
 	{
-		auto player = Engine::Structures::Duel::getDuel()->players[this->side];
+		auto& player = Engine::Structures::Duel::getDuel()->players[this->side];
 		player.alreadyAttackedZones &= ~(1 << this->index);
 	}
 }

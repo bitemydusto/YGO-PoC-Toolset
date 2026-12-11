@@ -60,7 +60,7 @@ namespace YGO
 		bool CanBeTributed(const Player& tributeBy);
 		bool CanBeTargeted();
 		bool UsedEffectThisTurn();
-		bool AtttackedThisTurn();
+		bool AttackedThisTurn();
 
 		void MarkForTribute();
 		void MarkForFusion();

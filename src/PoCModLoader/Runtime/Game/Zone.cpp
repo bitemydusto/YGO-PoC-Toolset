@@ -95,7 +95,7 @@ namespace YGO
 			switch (type)
 			{
 			case ZoneEffectType::Permanent:   return std::make_unique<PermanentEffect>(id);
-			case ZoneEffectType::Temporary:   return std::make_unique<TemporaryEffect>(id, zone.zoneEffects[i].type >> 4);
+			case ZoneEffectType::Temporary:   return std::make_unique<TemporaryEffect>(id, (zone.zoneEffects[i].type >> 4) + 1);
 			case ZoneEffectType::WithCounter: return std::make_unique<CounterEffect>(id, zone.zoneEffects[i].value);
 			}
 		}

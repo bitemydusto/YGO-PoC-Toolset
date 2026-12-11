@@ -69,6 +69,7 @@ namespace
 			if (zone.isEmpty() || !zone.MonsterZone() || zone.card().id() != BLS) return;
 			if (!result.side(side ^ 1).isDestroyed()) return;
 			if (zone.UsedEffectThisTurn()) return;
+			for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).get()->sourceID() == BLS) return; }
 
 			zone.ResetAttackedThisTurn();
 			TemporaryEffect temp(BLS);
@@ -394,7 +395,6 @@ void Install_Chaos()
 		.CustomSpecialSummon(SummonCondition, Summon)
 		.AttackCondition([](Zone zone)
 			{
-				for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).get()->sourceID() == BLS) return false; }
 				if (zone.UsedEffectThisTurn()) return false;
 				return true;
 			})
@@ -414,7 +414,6 @@ void Install_Chaos()
 		.CustomSpecialSummon(SummonCondition, Summon)
 		.AttackCondition([](Zone zone)
 			{
-				for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).get()->sourceID() == BLS) return false; }
 				if (zone.UsedEffectThisTurn()) return false;
 				return true;
 			})

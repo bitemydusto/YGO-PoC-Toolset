@@ -38,7 +38,7 @@ namespace YGO
 		void Equip(Card equipCard);
 		int MoveToSpellTrapZone(bool toOpponent = false);
 		void AddEffect(ZoneEffect* effect);
-		void RemoveEffect(ZoneEffect effect);
+		void RemoveEffect(const ZoneEffect& effect);
 		void Set();
 		void Flip(bool allowFlipTrigger = true);
 		void ToggleFaceUp(bool allowFlipTrigger = true);

@@ -126,26 +126,26 @@ namespace YGO
 	{
 		if (auto e = dynamic_cast<PermanentEffect*>(effect))
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID, (uint8_t)ZoneEffectType::Permanent);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), (uint8_t)ZoneEffectType::Permanent);
 			return;
 		}
 		if (auto e = dynamic_cast<TemporaryEffect*>(effect))
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID, (e->duration << 4) | (uint8_t)ZoneEffectType::Temporary);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), (e->duration() << 4) | (uint8_t)ZoneEffectType::Temporary);
 			return;
 		}
 		if (auto e = dynamic_cast<CounterEffect*>(effect))
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID, (e->count << 8) | (uint8_t)ZoneEffectType::WithCounter);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), (e->count() << 8) | (uint8_t)ZoneEffectType::WithCounter);
 			return;
 		}
 	}
-	void Zone::RemoveEffect(ZoneEffect effect)
+	void Zone::RemoveEffect(const ZoneEffect& effect)
 	{
 		auto zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
 		for (size_t i = 0; i < zone.effectCount; i++)
 		{
-			if (zone.zoneEffectIDs[i] == Engine::Functions::CardProperty::GetCardIntId(effect.sourceID))
+			if (zone.zoneEffectIDs[i] == Engine::Functions::CardProperty::GetCardIntId(effect.sourceID()))
 			{
 				Engine::Functions::Action::RemoveEffectEntity(this->side, this->index, i);
 				return;

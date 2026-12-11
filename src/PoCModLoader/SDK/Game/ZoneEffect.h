@@ -20,27 +20,38 @@ namespace YGO
 	{
 	public:
 		virtual ~ZoneEffect() = default;
-		uint16_t sourceID = 0;
+		virtual uint16_t sourceID() const = 0;
 	};
 
 	class PermanentEffect : public ZoneEffect
 	{
 	public:
 		PermanentEffect(uint16_t sourceID);
-		uint16_t sourceID;
+		uint16_t sourceID() const override; 
+
+	private:
+		uint16_t _sourceID;
 	};
 	class TemporaryEffect : public ZoneEffect
 	{
 	public:
 		TemporaryEffect(uint16_t sourceID, uint8_t duration = 1);
-		uint16_t sourceID;
-		uint8_t duration;
+		uint8_t duration() const;
+		uint16_t sourceID() const override;
+
+	private:
+		uint16_t _sourceID;
+		uint8_t _duration;
 	};
 	class CounterEffect : public ZoneEffect
 	{
 	public:
 		CounterEffect(uint16_t sourceID, uint8_t count);
-		uint16_t sourceID;
-		uint8_t count;
+		uint8_t count() const;
+		uint16_t sourceID() const override;
+
+	private:
+		uint16_t _sourceID;
+		uint8_t _count;
 	};
 }

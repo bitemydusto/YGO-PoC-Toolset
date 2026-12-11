@@ -20,9 +20,9 @@ namespace
 				{
 					if (auto e = dynamic_cast<CounterEffect*>(&effect))
 					{
-						if (e->sourceID == MIRAGE_OF_NIGHTMARE)
+						if (e->sourceID() == MIRAGE_OF_NIGHTMARE)
 						{
-							player.DiscardRandom(e->count);
+							player.DiscardRandom(e->count());
 							zone.RemoveEffect(effect);
 						}
 					}
@@ -62,5 +62,10 @@ void Install_Mirage()
 	Event::OnPhase(Phase::StandbyPhase, StandbyPhase);
 	
 	CardBuilder builder;
-	builder.Effect({.effect = Effect_Mirage}).Build();
+	builder
+		.ID(MIRAGE_OF_NIGHTMARE)
+		.Effect({
+		.effect = Effect_Mirage
+			})
+		.Build();
 }

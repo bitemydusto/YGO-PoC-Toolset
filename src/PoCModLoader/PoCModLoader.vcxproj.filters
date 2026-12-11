@@ -605,5 +605,8 @@
     <ClInclude Include="Shared\Types\CursorPrompt.h">
       <Filter>Shared\Types</Filter>
     </ClInclude>
+    <ClInclude Include="SDK\Game\BattleResult.h">
+      <Filter>SDK\Game</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

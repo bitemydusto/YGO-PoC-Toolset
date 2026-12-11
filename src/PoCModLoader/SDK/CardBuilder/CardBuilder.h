@@ -17,7 +17,12 @@ namespace YGO
 	public:
 		CardBuilder& ID(uint16_t cardID);
 		CardBuilder& Effect(EffectCallbacks effect);
+		// Stat modifier the card applies to itself
 		CardBuilder& StatModifier(void(*modifier)(Zone zone, uint32_t& atk, uint32_t& def));
+		// Stat modifier the card applies to other cards by its effect
+		CardBuilder& EffectStatModifier(void(*modifier)(Zone zone, uint32_t& atk, uint32_t& def));
+		// Stat modifier the card applies to other cards that it equips to
+		CardBuilder& EquipStatModifier(void(*modifier)(Zone zone, uint32_t& atk, uint32_t& def));
 		CardBuilder& AddTag(CardTag tag);
 		CardBuilder& Tuner();
 		CardBuilder& Synchro();

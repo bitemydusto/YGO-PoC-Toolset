@@ -24,7 +24,7 @@ void Start()
  //   Install_Chaos();
     Install_XYZ();
     Install_Metamorphosis();
- //   Install_LavaGolem();
+    Install_LavaGolem();
  //   Install_Mirage();
     Install_Tribe();
  //   Install_Reasoning();

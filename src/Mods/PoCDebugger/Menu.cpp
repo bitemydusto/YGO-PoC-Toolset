@@ -5,6 +5,7 @@
 #include <iostream>
 #include <sstream>
 
+#include <Windows.h>
 #include "YGO.h"
 
 namespace DebugMenu
@@ -277,6 +278,30 @@ namespace DebugMenu
 			const char* name = card.name();
 			return name ? name : "?";
 		}
+		// Card name in the color of its frame
+		std::string ColoredName(YGO::Card& card)
+		{
+			int r = 211, g = 178, b = 126; // Normal
+			CardType type = card.cardType();
+			if (type == CardType::Spell) { r = 0; g = 137; b = 108; }
+			else if (type == CardType::Trap) { r = 181; g = 90; b = 142; }
+			else if (card.IsSynchro()) { r = 241; g = 236; b = 235; }
+			else
+			{
+				switch (card.subType())
+				{
+				case CardSubType::EFFECT: r = 187; g = 109; b = 61; break;
+				case CardSubType::FUSION: r = 167; g = 133; b = 188; break;
+				case CardSubType::RITUAL: r = 60; g = 141; b = 204; break;
+				default: break;
+				}
+			}
+			return "\x1b[38;2;" + std::to_string(r) + ";" + std::to_string(g) + ";" + std::to_string(b) + "m" + SafeName(card) + "\x1b[0m";
+		}
+		std::string YesNo(bool value)
+		{
+			return value ? "yes" : "no";
+		}
 		std::string ZoneName(int zone)
 		{
 			if (zone < 5) return "Monster Zone " + std::to_string(zone + 1);
@@ -300,7 +325,7 @@ namespace DebugMenu
 			if (zone.isEmpty()) return label + "(empty)";
 
 			YGO::Card card = zone.card();
-			label += SafeName(card);
+			label += ColoredName(card);
 			if (!zone.faceUp()) label += zoneIdx < 5 ? " [Set]" : " [Face-down]";
 			else if (zoneIdx < 5) label += zone.position() == Position::Attack ? " [ATK]" : " [DEF]";
 			return label;
@@ -344,6 +369,8 @@ namespace DebugMenu
 			{
 				m.Info(std::string("Type: ") + TypeName(type) + " / " + SubTypeName(card.subType()) + "  Attribute: " + AttributeName(card.attribute()));
 				m.Info("Level: " + std::to_string(card.level()) + "  Base ATK/DEF: " + std::to_string(card.defaultATK()) + " / " + std::to_string(card.defaultDEF()));
+				m.Info("Flip: " + YesNo(card.IsFlip()) + "  Spirit: " + YesNo(card.IsSpirit()) + "  Tuner: " + YesNo(card.IsTuner()) +
+					"  Synchro: " + YesNo(card.IsSynchro()) + "  Can be summoned by effect: " + YesNo(card.CanBeSummonedByEffect()));
 			}
 			else
 			{
@@ -444,6 +471,13 @@ namespace DebugMenu
 						GetCard(p, container, index).NormalSummon(true);
 						DoneAndBack();
 						});
+					m.Add("Special summon from hand (inherent summon)", [=] {
+						bool attack = AskFlag("Attack Position? (no = Defense)", true);
+						bool toOpponent = AskFlag("Summon to the opponent's field?", false);
+						YGO::Player p = YGO::Duel::getPlayer(side);
+						GetCard(p, container, index).SpecialSummonFromHand(attack ? Position::Attack : Position::Defense, toOpponent);
+						DoneAndBack();
+						});
 					m.Add("Reveal to the opponent", [=] {
 						YGO::Player p = YGO::Duel::getPlayer(side);
 						GetCard(p, container, index).Reveal();
@@ -472,7 +506,7 @@ namespace DebugMenu
 				for (int i = 0; i < count; i++)
 				{
 					YGO::Card card = GetCard(player, container, i);
-					m.Add("[" + std::to_string(i) + "] " + SafeName(card) + " (" + std::to_string(card.id()) + ")", [=] {
+					m.Add("[" + std::to_string(i) + "] " + ColoredName(card) + " (" + std::to_string(card.id()) + ")", [=] {
 						CardMenu(side, container, i);
 						});
 				}
@@ -499,6 +533,7 @@ namespace DebugMenu
 				if (monsterZone) m.Info("Current ATK/DEF: " + std::to_string(zone.currentATK()) + " / " + std::to_string(zone.currentDEF()));
 				m.Info("Turn counters: " + std::to_string(zone.turnCounters()) + "  Death counters: " + std::to_string(zone.deathCounters()));
 				m.Info("Zone effects: " + std::to_string(zone.effectCount()) + "  Effect used this turn: " + (zone.UsedEffectThisTurn() ? "yes" : "no"));
+				m.Info("Can be targeted: " + YesNo(zone.CanBeTargeted()));
 
 				m.Header("Functions");
 				if (monsterZone)
@@ -529,6 +564,21 @@ namespace DebugMenu
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Banish();
 					DoneAndBack();
 					});
+				if (monsterZone)
+				{
+					m.Add("Tribute", [=] {
+						YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Tribute();
+						DoneAndBack();
+						});
+				}
+				m.Add("Mark for destroy (see Duel functions)", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).MarkForDestroy();
+					Done();
+					});
+				m.Add("Invoke the card's effect", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).card().InvokeEffect();
+					Done();
+					});
 				m.Add("Return to hand (Extra Deck for Fusions)", [=] {
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).ToHand();
 					DoneAndBack();
@@ -549,6 +599,23 @@ namespace DebugMenu
 				m.Add("Add once-per-turn flag", [=] {
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).AddOncePerTurnFlag();
 					Done();
+					});
+				m.Add("Add a custom counter", [=] {
+					std::string name;
+					if (!AskText("Counter name (uses <name>_counter.bmp)", name)) return;
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).AddCustomCounter(name.c_str());
+					Done();
+					});
+				m.Add("Remove a custom counter", [=] {
+					std::string name;
+					if (!AskText("Counter name (uses <name>_counter.bmp)", name)) return;
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).RemoveCustomCounter(name.c_str());
+					Done();
+					});
+				m.Add("Check: custom counter count", [=] {
+					std::string name;
+					if (!AskText("Counter name (uses <name>_counter.bmp)", name)) return;
+					std::cout << "Counters: " << int(YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).GetCustomCounter(name.c_str())) << "\n";
 					});
 				if (monsterZone)
 				{
@@ -737,6 +804,7 @@ namespace DebugMenu
 				m.Info("Hand " + std::to_string(player.cardsInHand()) + " | Deck " + std::to_string(player.cardsInDeck()) +
 					" | Grave " + std::to_string(player.cardsInGrave()) + " | Extra " + std::to_string(player.cardsInExtra()) +
 					" | Banished " + std::to_string(player.cardsInBanish()));
+				m.Info("Normal summoned this turn: " + YesNo(player.NormalSummonedThisTurn()) + "  Free Monster Zone: " + YesNo(player.HasFreeMonsterZone()));
 
 				m.Header("Field");
 				for (int z = 0; z < 11; z++)
@@ -769,7 +837,30 @@ namespace DebugMenu
 			m.Add("Show a dialog", [] {
 				static std::string text;
 				if (!AskText("Dialog text", text)) return;
-				YGO::Duel::ShowDialog(text.c_str(), DialogMode::OK);
+				long mode;
+				if (!AskInt("Mode (0 OK, 1 Yes/No, 2-3 Options, 4 Type, 5 Attribute, 6 Position, 7 Coin)", 0, 7, mode)) return;
+				YGO::Duel::ShowDialog(text.c_str(), (DialogMode)mode);
+				Done();
+				});
+			m.Add("Show the last dialog result", [] {
+				auto result = YGO::Duel::DialogResult();
+				std::cout << "Raw: " << int(result.Answer)
+					<< "  Answer: " << (result.Answer == Shared::Types::Answer::Yes ? "Yes" : "No")
+					<< "  Type: " << TypeName(result.Type)
+					<< "  Attribute: " << AttributeName(result.Attribute)
+					<< "  Position: " << (result.Position == Position::Attack ? "Attack" : "Defense")
+					<< "  Coin: " << (result.Coin == Shared::Types::Coin::Heads ? "Heads" : "Tails") << "\n";
+				});
+			m.Add("Clear tribute marks", [] {
+				YGO::Duel::ClearTributeMarks();
+				Done();
+				});
+			m.Add("Clear fusion marks", [] {
+				YGO::Duel::ClearFusionMarks();
+				Done();
+				});
+			m.Add("Destroy the zones marked for destroy", [] {
+				YGO::Duel::DestroyMarkedZones();
 				Done();
 				});
 			m.Add("Clear the once-per-turn flags", [] {
@@ -824,6 +915,11 @@ namespace DebugMenu
 
 	void OpenMainMenu()
 	{
+		// Enable ANSI color codes in the console
+		HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+		DWORD consoleMode = 0;
+		if (GetConsoleMode(out, &consoleMode)) SetConsoleMode(out, consoleMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+
 		Run("Duel", [](Menu& m) {
 			m.Info(std::string("Phase: ") + PhaseName(YGO::Duel::currentPhase()) +
 				"  |  Turn player: " + std::to_string(YGO::Duel::turnPlayer().playerIndex));

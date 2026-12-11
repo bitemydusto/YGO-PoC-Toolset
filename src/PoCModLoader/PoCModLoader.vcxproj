@@ -304,6 +304,7 @@
     <ClInclude Include="SDK\Effects\EffectContext.h" />
     <ClInclude Include="SDK\Event\Events.h" />
     <ClInclude Include="SDK\Export.h" />
+    <ClInclude Include="SDK\Game\BattleResult.h" />
     <ClInclude Include="SDK\Game\Card.h" />
     <ClInclude Include="SDK\Game\Duel.h" />
     <ClInclude Include="SDK\Game\Player.h" />

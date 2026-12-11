@@ -254,7 +254,7 @@ namespace YGO
 		auto duel = Engine::Structures::Duel::getDuel();
 		return (duel->players[this->playerIndex].playerZone.stateFlags & 0x20000) != 0;
 	}
-	bool  Player::HasFreeMonsterZone()
+	bool Player::HasFreeMonsterZone()
 	{
 		return Engine::Functions::GameState::NumberOfEmptyValidSummonZones(this->playerIndex) != 0;
 	}
@@ -392,7 +392,7 @@ namespace YGO
 	}
 	Card Player::UsedHandCard()
 	{
-		uint8_t idx = Engine::Addresses::Data::Input::SELECTED_CARD;
+		uint8_t idx = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_CARD;
 		if (idx >= this->cardsInHand()) return this->hand(this->cardsInHand() - 1);
 
 		return this->hand(idx);

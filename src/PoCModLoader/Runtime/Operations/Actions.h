@@ -19,4 +19,5 @@ namespace Runtime::Operations::Actions
 	int GetZoneSpriteIndex(const std::string filename);
 	int GetCardIndexFromInstance(uint8_t side, uint16_t instance, Shared::Types::Location location);
 	int GetCardIndexFromContainer(uint8_t side, uint32_t cardDWORD, Shared::Types::Location& outLoc);
+	int GetEmptySpellTrapZone(uint8_t side);
 }

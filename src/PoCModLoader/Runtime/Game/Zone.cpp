@@ -78,41 +78,65 @@ namespace YGO
 		auto duel = Engine::Structures::Duel::getDuel();
 		for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
 		{
-			const auto type = static_cast<ZoneEffectType>(duel->players[this->side].cardZones[this->index].zoneEffects[i].type & 0xf);
+			const auto zone = duel->players[this->side].cardZones[this->index];
+			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
 			switch (type)
 			{
-				case ZoneEffectType::Equip:
-				{
-					// Not implemented yet
-				}break;
-				case ZoneEffectType::Absorb:
-				{
-					// Not implemented yet
-				}break;
 				case ZoneEffectType::Permanent:
 				{
-					// Not implemented yet
+					uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
+					effects.push_back(PermanentEffect(id));
+				}break;
+				case ZoneEffectType::Temporary:
+				{
+					uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
+					uint8_t duration = zone.zoneEffects[i].type >> 4;
+					effects.push_back(TemporaryEffect(id, duration));
+				}break;
+				case ZoneEffectType::WithCounter:
+				{
+					uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
+					uint8_t count = zone.zoneEffects[i].value;
+					effects.push_back(CounterEffect(id, count));
 				}break;
 			}
 		}
 
 		return effects;
 	}
+	std::vector<Zone> Zone::equippedCards()
+	{
+		std::vector<Zone> equipped;
+		auto duel = Engine::Structures::Duel::getDuel();
+		for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
+		{
+			const auto zone = duel->players[this->side].cardZones[this->index];
+			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
+			if (type == ZoneEffectType::Equip)
+			{
+				uint16_t loc = zone.zoneEffectIDs[i];
+				uint8_t equipSide = loc & 0x1;
+				uint8_t equipZone = loc >> 8 & 0xff;
+				equipped.push_back(Zone(equipSide, equipZone));
+			}
+		}
+		return equipped;
+	}
 	void Zone::AddEffect(ZoneEffect* effect)
 	{
 		if (auto e = dynamic_cast<PermanentEffect*>(effect))
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->source->id(), (uint8_t)ZoneEffectType::Permanent);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID, (uint8_t)ZoneEffectType::Permanent);
 			return;
 		}
 		if (auto e = dynamic_cast<TemporaryEffect*>(effect))
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->source->id(), (e->duration << 4) | (uint8_t)ZoneEffectType::Temporary);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID, (e->duration << 4) | (uint8_t)ZoneEffectType::Temporary);
 			return;
 		}
 		if (auto e = dynamic_cast<CounterEffect*>(effect))
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->source->id(), (e->count << 8) | (uint8_t)ZoneEffectType::WithCounter);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID, (e->count << 8) | (uint8_t)ZoneEffectType::WithCounter);
 			return;
 		}
 	}
@@ -284,4 +308,27 @@ namespace YGO
 	{
 		Engine::Functions::Action::TargetZone((uint32_t*)Duel::currentEffectBlock, this->side, this->index);
 	}
+	void Zone::Equip(Zone equipZone)
+	{
+		bool toOpponent = equipZone.side != this->side;
+
+		int destZone = equipZone.MoveToSpellTrapZone(toOpponent);
+		if (destZone < 0) return;
+		//destZoneYZ << 8 | funParam.playerIdx
+		//tZone << 8 | funParam.playerIdx
+		Engine::Functions::Action::EquipCard(equipZone.side, destZone << 8 | this->side ^ (toOpponent ? 1 : 0), this->index << 8 | this->side, 1);
+	}
+	void Zone::Equip(Card equipCard)
+	{
+
+	}
+	int Zone::MoveToSpellTrapZone(bool toOpponent)
+	{
+		if (this->isEmpty() || this->index > 4) return -1;
+		int idx = Runtime::Operations::Actions::GetEmptySpellTrapZone(this->side ^ (toOpponent ? 1 : 0));
+		if (idx < 0) return -1;
+
+		Engine::Functions::Action::MoveCardOnTheField((uint8_t*)Duel::currentEffectBlock, this->side, this->index, this->side ^ (toOpponent ? 1 : 0), idx);
+		return idx;
+	}	
 }

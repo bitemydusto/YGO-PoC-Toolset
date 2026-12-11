@@ -32,7 +32,11 @@ namespace YGO
 
 		uint16_t effectCount();
 		std::vector<ZoneEffect> effects();
+		std::vector<Zone> equippedCards();
 		void Target();
+		void Equip(Zone equipZone);
+		void Equip(Card equipCard);
+		int MoveToSpellTrapZone(bool toOpponent = false);
 		void AddEffect(ZoneEffect* effect);
 		void Set();
 		void Flip(bool allowFlipTrigger = true);

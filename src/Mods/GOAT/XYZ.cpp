@@ -1,4 +1,5 @@
 #include "GOAT.h"
+#include <string>
 
 namespace
 {
@@ -57,127 +58,98 @@ namespace
 	}
 
 
-	//uint32_t __cdecl Effect_YZ(unsigned int* param, int param2, int param3)
-	//{
-	//	FUN::Param funParam(param);
+	bool Effect_YZ(int& state, EffectContext* self, EffectContext* target)
+	{
+		if (self->sourceZone().MonsterZone())
+		{
+			if (self->targetZones().size() == 0) return true;
+			if (!self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
+				{
+					return !zone.MonsterZone() && zone.isEmpty();
+				})) return true;
 
-	//	if (funParam.finishedResolving) return 0;
-	//	if (funParam.targetCount == 0 && funParam.location < 5) return 0;
+			self->targetZones()[0].Equip(self->sourceZone());
+		}
+		else
+		{
+			if (!self->sourcePlayer().CanSummon()) return true;
+			if (!self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
+				{
+					return zone.MonsterZone() && zone.isEmpty();
+				})) return true;
 
+			self->sourceCard().SpecialSummon(self->sourcePlayer().playerIndex);
+		}
+		return true;
+	}
+	bool Condition_YZ(int& state, EffectContext* self, EffectContext* target)
+	{
+		if (self->sourceCard().getLocation() == Location::SPELLTRAPZONE)
+		{
+			if (!self->sourcePlayer().CanSummon()) return false;
+			if (!self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
+				{
+					return zone.MonsterZone() && zone.isEmpty();
+				})) return false;
+		}
+		else
+		{
+			if (!self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
+				{
+					return !zone.MonsterZone() && zone.isEmpty();
+				})) return false;
+		}
 
-	//	if (funParam.location < 5)
-	//	{
-	//		uint8_t tSide = funParam.GetFieldTargetSide(0);
-	//		uint8_t tZone = funParam.GetFieldTargetZone(0);
+		if (self->sourceZone().UsedEffectThisTurn()) return false;
+		for (size_t i = 0; i < 5; i++)
+		{
+			auto zone = self->sourcePlayer().zone(i);
+			if (!zone.isEmpty())
+			{
+				if (zone.card().id() == X_HEAD_CANNON) return true;
+				if (zone.card().id() == Y_DRAGON_HEAD && self->sourceCard().id() == Z_METAL_TANK) return true;
+			}
+		}
 
-	//		switch (GameData::GetEffectState())
-	//		{
-	//		case 0x80:
-	//		{
-	//			if (duel->players[tSide].cardZones[tZone].card.GetIntID() == 0 || duel->players[tSide].cardZones[tZone].IsFaceUp() == false) return 0;
+		return false;
+	}
+	bool Cost_YZ(int& state, EffectContext* self, EffectContext* target)
+	{
+		self->sourceZone().AddOncePerTurnFlag();
+		return true;
+	}
+	bool Target_YZ(int& state, EffectContext* self, EffectContext* target)
+	{
+		if (self->sourceCard().getLocation() == Location::SPELLTRAPZONE)
+		{
+			return true;
+		}
+		else
+		{
+			switch (state)
+			{
+				case 0:
+				{
+					std::string name = self->sourceCard().id() == Y_DRAGON_HEAD ? "X Head Cannon" : "Y Dragon Head";
+					std::string text = "Select " + name + " on your field";
+					Duel::ShowDialog(text.c_str());
+					state++;
+				}break;
+				case 1:
+				{
+					if (!Duel::FieldSelectionConfirmed()) return false;
+					auto zone = Duel::SelectedZone();
 
-	//			destZoneYZ = FUN::GetEmptySpellTrapZoneIdx(funParam.playerIdx);
-	//			if (destZoneYZ < 0) return 0;
+					if (!zone.MonsterZone() || zone.getSide() != self->sourcePlayer().playerIndex) return false;
+					if (zone.card().id() != X_HEAD_CANNON && (zone.card().id() != Y_DRAGON_HEAD || self->sourceCard().id() != Z_METAL_TANK)) return false;
+					zone.Target();
 
-	//			FUN::MoveCardOnTheField(funParam.block, funParam.playerIdx, funParam.zoneIdx, funParam.playerIdx, destZoneYZ);
-	//			FUN::EquipCard(funParam.playerIdx, destZoneYZ << 8 | funParam.playerIdx, tZone << 8 | funParam.playerIdx, 1);
-
-	//			return 0x7f;
-	//		}
-	//		case 0x7f:
-	//		{
-	//			// Set OPT flag
-	//			duel->players[funParam.playerIdx].cardZones[destZoneYZ].effectIDs[31] = 0x1;
-
-	//			return 0;
-	//		}
-	//		}
-	//	}
-	//	else
-	//	{
-	//		switch (GameData::GetEffectState())
-	//		{
-	//		case 0x80:
-	//		{
-	//			destZoneYZ = FUN::GetSummonZone(funParam.playerIdx);
-	//			if (destZoneYZ < 0) return 0;
-
-	//			uint32_t cardDWORD = duel->players[funParam.playerIdx].cardZones[funParam.zoneIdx].card.fullValue;
-	//			FUN::SpecialSummon(funParam.playerIdx, &cardDWORD, 1, 0x20, funParam.location, 0);
-	//			return 0x7f;
-	//		}
-	//		case 0x7f:
-	//		{
-	//			// Set OPT flag
-	//			duel->players[funParam.playerIdx].cardZones[destZoneYZ].effectIDs[31] = 0x1;
-
-	//			return 0;
-	//		}
-	//		}
-	//	}
-	//}
-	//bool __cdecl AppliesTo_YZ(unsigned int* param, int param2, int param3)
-	//{
-	//	FUN::Param funParam(param);
-
-	//	uint8_t zoneIdx = param2 >> 8 & 0xff;
-	//	uint8_t sideIdx = (param2 & 0xff) & 1;
-
-	//	if (4 < zoneIdx) return false;
-	//	if (sideIdx != funParam.playerIdx) return false;
-
-	//	if (sideIdx == funParam.playerIdx && zoneIdx == funParam.location) return false;
-
-	//	uint16_t selfID = FUN::GetCardID(funParam.cardIntID);
-	//	uint16_t targetID = FUN::GetCardID(duel->players[sideIdx].cardZones[zoneIdx].card.GetIntID());
-	//	if (targetID != X_HEAD_CANNON && (targetID != Y_DRAGON_HEAD || selfID != Z_METAL_TANK)) return false;
-
-	//	return true;
-	//}
-	//uint32_t __cdecl Condition_YZ(unsigned int* param, int param2, int param3)
-	//{
-	//	FUN::Param funParam(param);
-
-	//	if (funParam.location > 4)
-	//	{
-	//		if (FUN::CanPlayerSummon(funParam.playerIdx) == 0) return 0;
-	//		if (FUN::NumOfEmptyValidSummonZones(funParam.playerIdx) == 0) return 0;
-	//	}
-	//	else
-	//	{
-	//		if (FUN::GetEmptySpellTrapZoneIdx(funParam.playerIdx) < 0) return 0;
-	//	}
-
-	//	if (duel->players[funParam.playerIdx].cardZones[funParam.zoneIdx].effectIDs[31] == 0x1) return 0;
-	//	uint16_t selfID = FUN::GetCardID(funParam.cardIntID);
-	//	for (size_t i = 0; i < 5; i++)
-	//	{
-	//		uint16_t cardIntID = duel->players[funParam.playerIdx].cardZones[i].card.GetIntID();
-	//		if (cardIntID != 0)
-	//		{
-	//			uint16_t cardID = FUN::GetCardID(cardIntID);
-	//			if (cardID == X_HEAD_CANNON) return 1;
-	//			if (cardID == Y_DRAGON_HEAD && selfID == Z_METAL_TANK) return 1;
-	//		}
-	//	}
-
-	//	return 0;
-	//}
-	//uint32_t __cdecl Target_YZ(unsigned int* param, int param2, int param3)
-	//{
-	//	FUN::Param funParam(param);
-
-	//	if (funParam.location > 4)
-	//	{
-	//		return 1;
-	//	}
-	//	else
-	//	{
-	//		auto targetCard = reinterpret_cast<uint32_t(__cdecl*)(unsigned int* param, int param2, int param3)>(0x00596570);
-
-	//		return targetCard(param, param2, param3);
-	//	}
-	//}
+					return true;
+				}
+			}
+			return false;
+		}
+	}
 	bool XYZ_CanBeSummoned(uint8_t side)
 	{
 		bool hasX = false;
@@ -274,146 +246,58 @@ namespace
 
 		return false;
 	}
-	//void __stdcall StatChange_Y(uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)
-	//{
-	//	// Modify stats
-	//	// 0x20 = ATK, 0x24 = DEF
-	//	uint32_t& refATK = *(uint32_t*)(statAddress + 0x20);
-	//	uint32_t& refDEF = *(uint32_t*)(statAddress + 0x24);
+	void StatChange_Y(Zone zone, uint32_t& atk, uint32_t& def)
+	{
+		atk += 400;
+		def += 400;
+	}
+	void StatChange_Z(Zone zone, uint32_t& atk, uint32_t& def)
+	{
+		atk += 600;
+		def += 600;
+	}
+	void BattleProtection(BattleResult* battleResult)
+	{
+		for (size_t side = 0; side < 2; side++)
+		{
+			if (battleResult->side[side].destroyed)
+			{
+				auto equipments = battleResult->side[side].zone.equippedCards();
+				for (auto equip : equipments)
+				{
+					if (equip.card().id() == Y_DRAGON_HEAD || equip.card().id() == Z_METAL_TANK)
+					{
+						battleResult->side[side].destroyed = false;
+						equip.Destroy();
+						break;
+					}
+				}
+			}
+		}
+	}
+	bool EffectProtection(Zone zone, Location& destination, bool& destroy, uint16_t sourceCardID)
+	{
+		if (!destroy) return false;
+		if (!zone.MonsterZone()) return false;
 
-	//	refATK = refATK += 400;
-	//	refDEF = refDEF += 400;
-	//}
-	//void __stdcall StatChange_Z(uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)
-	//{
-	//	// Modify stats
-	//	// 0x20 = ATK, 0x24 = DEF
-	//	uint32_t& refATK = *(uint32_t*)(statAddress + 0x20);
-	//	uint32_t& refDEF = *(uint32_t*)(statAddress + 0x24);
+		auto equipments = zone.equippedCards();
+		for (auto equip : equipments)
+		{
+			if (equip.card().id() == Y_DRAGON_HEAD || equip.card().id() == Z_METAL_TANK)
+			{
+				equip.Destroy();
+				return true;
+			}
+		}
 
-	//	refATK = refATK += 600;
-	//	refDEF = refDEF += 600;
-
-	//}
-	//void __stdcall Protection()
-	//{
-	//	for (size_t side = 0; side < 2; side++)
-	//	{
-	//		if ((battleResult->sides[side].ResultFlags & 0x10) != 0)
-	//		{
-	//			uint8_t zone = (side == (battleResult->StateFlags & 1)) ? battleResult->GetZone(0) : battleResult->GetZone(1);
-
-	//			if (duel->players[side].cardZones[zone].effectCount != 0)
-	//			{
-	//				for (size_t i = 0; i < duel->players[side].cardZones[zone].effectCount; i++)
-	//				{
-	//					if (duel->players[side].cardZones[zone].effectEntries[i].type == 1)
-	//					{
-	//						uint16_t loc = duel->players[side].cardZones[zone].effectIDs[i];
-	//						uint8_t equipSide = loc & 0x1;
-	//						uint8_t equipZone = loc >> 8 & 0xff;
-
-	//						uint16_t equipIntID = duel->players[equipSide].cardZones[equipZone].card.GetIntID();
-	//						uint16_t equipID = FUN::GetCardID(equipIntID);
-	//						if (equipID == Y_DRAGON_HEAD || equipID == Z_METAL_TANK)
-	//						{
-	//							// Prevent destruction
-	//							battleResult->sides[side].ResultFlags &= ~0x10;
-
-	//							FUN::FieldMaskGenerator maskGen;
-	//							maskGen.zones[equipSide][equipZone] = true;
-	//							uint8_t block[32] = {};
-
-	//							FUN::SendCardFromField(block, maskGen.GenerateMask(), 0xe, 2);
-	//							break;
-	//						}
-	//					}
-	//				}
-	//			}
-	//		}
-	//	}
-	//}
-	//// Returns true if the rest of the stock function should be skipped, false otherwise
-	//bool __stdcall EffectProtection(uint32_t side, uint32_t zone, uint32_t* dest, uint32_t* action, uint32_t* effectIntID)
-	//{
-	//	// Check for destruction
-	//	// Same fxCode in SendCardFromField
-	//	if (*action != 2) return false;
-	//	if (zone > 4) return false;
-
-	//	auto effectCount = duel->players[side].cardZones[zone].effectCount;
-	//	if (effectCount == 0) return false;
-
-	//	for (size_t i = 0; i < effectCount; i++)
-	//	{
-	//		if (duel->players[side].cardZones[zone].effectEntries[i].type == 1)
-	//		{
-	//			uint16_t loc = duel->players[side].cardZones[zone].effectIDs[i];
-	//			uint8_t equipSide = loc & 0x1;
-	//			uint8_t equipZone = loc >> 8 & 0xff;
-
-
-	//			uint16_t equipIntID = duel->players[equipSide].cardZones[equipZone].card.GetIntID();
-	//			uint16_t equipID = FUN::GetCardID(equipIntID);
-	//			if (equipID == Y_DRAGON_HEAD || equipID == Z_METAL_TANK)
-	//			{
-	//				FUN::FieldMaskGenerator maskGen;
-	//				maskGen.zones[equipSide][equipZone] = true;
-	//				uint8_t block[32] = {};
-
-	//				FUN::SendCardFromField(block, maskGen.GenerateMask(), 0xe, 2);
-
-	//				return true;
-	//			}
-	//		}
-	//	}
-
-	//	return false;
-	//}
+		return false;
+	}
 }
 
 void Install_XYZ()
 {
-	//Register_ExtraSummonMonster(XYZ_DRAGON_CANNON, CanBeSummoned, SummonStates);
-	//Register_ActivatableEffect(XYZ_DRAGON_CANNON);
-	//Register_UnRevivable(XYZ_DRAGON_CANNON);
-	//Register_CanBeSummonedByEffect(XYZ_DRAGON_CANNON, false);
-
-	//Register_ActivatableEffect(Y_DRAGON_HEAD);
-	//Register_ActivatableStEffect(Y_DRAGON_HEAD);
-	//Register_StatChangeEquip(Y_DRAGON_HEAD, StatChange_Y);
-
-	//Register_ActivatableEffect(Z_METAL_TANK);
-	//Register_ActivatableStEffect(Z_METAL_TANK);
-	//Register_StatChangeEquip(Z_METAL_TANK, StatChange_Z);
-
-	//Register_AfterDamageCalculation(Protection);
-	//Register_OnCardLeavingField(EffectProtection);
-
-	//Register_EffectScript({
-	//	.CardID = XYZ_DRAGON_CANNON,
-	//	.Effect = 0x00585C10,
-	//	.AppliesTo = reinterpret_cast<uintptr_t>(&AppliesTo_XYZ),
-	//	.Condition = reinterpret_cast<uintptr_t>(&Condition_XYZ),
-	//	.Cost = reinterpret_cast<uintptr_t>(&Cost_XYZ),
-	//	.Target = 0x00596570
-	//	});
-	//Register_EffectScript({
-	//	.CardID = Y_DRAGON_HEAD,
-	//	.Effect = reinterpret_cast<uintptr_t>(&Effect_YZ),
-	//	.AppliesTo = reinterpret_cast<uintptr_t>(&AppliesTo_YZ),
-	//	.Condition = reinterpret_cast<uintptr_t>(&Condition_YZ),
-	//	.Cost = 0,
-	//	.Target = reinterpret_cast<uintptr_t>(&Target_YZ)
-	//	});
-	//Register_EffectScript({
-	//	.CardID = Z_METAL_TANK,
-	//	.Effect = reinterpret_cast<uintptr_t>(&Effect_YZ),
-	//	.AppliesTo = reinterpret_cast<uintptr_t>(&AppliesTo_YZ),
-	//	.Condition = reinterpret_cast<uintptr_t>(&Condition_YZ),
-	//	.Cost = 0,
-	//	.Target = reinterpret_cast<uintptr_t>(&Target_YZ)
-	//	});
+	Event::AfterDamageCalculation(BattleProtection);
+	Event::OnCardLeavingField(EffectProtection);
 
 	CardBuilder xyz;
 	xyz
@@ -430,4 +314,31 @@ void Install_XYZ()
 		.CustomSpecialSummon(XYZ_CanBeSummoned, XYZ_Summon)
 		.Build();
 			
+	CardBuilder y;
+	y
+		.ID(Y_DRAGON_HEAD)
+		.Activatable()
+		.ActivatableSt()
+		.EquipStatModifier(StatChange_Y)
+		.Effect({
+			.effect = Effect_YZ,
+			.condition = Condition_YZ,
+			.cost = Cost_YZ,
+			.target = Target_YZ
+			})
+		.Build();
+
+	CardBuilder z;
+	z
+		.ID(Z_METAL_TANK)
+		.Activatable()
+		.ActivatableSt()
+		.EquipStatModifier(StatChange_Z)
+		.Effect({
+			.effect = Effect_YZ,
+			.condition = Condition_YZ,
+			.cost = Cost_YZ,
+			.target = Target_YZ
+			})
+		.Build();
 }

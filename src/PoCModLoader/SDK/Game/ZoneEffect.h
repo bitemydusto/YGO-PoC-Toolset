@@ -25,21 +25,21 @@ namespace YGO
 	class PermanentEffect : public ZoneEffect
 	{
 	public:
-		PermanentEffect(Card* source);
-		Card* source;
+		PermanentEffect(uint16_t sourceID);
+		uint16_t sourceID;
 	};
 	class TemporaryEffect : public ZoneEffect
 	{
 	public:
-		TemporaryEffect(Card* source, uint8_t duration = 0);
-		Card* source;
+		TemporaryEffect(uint16_t sourceID, uint8_t duration = 1);
+		uint16_t sourceID;
 		uint8_t duration;
 	};
 	class CounterEffect : public ZoneEffect
 	{
 	public:
-		CounterEffect(Card* source, uint8_t count);
-		Card* source;
+		CounterEffect(uint16_t sourceID, uint8_t count);
+		uint16_t sourceID;
 		uint8_t count;
 	};
 }

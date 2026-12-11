@@ -79,6 +79,7 @@ namespace
 			{
 				Position position = Duel::CursorPrompt() == CursorPrompt::SpecialSummon_ATK ? Position::Attack : Position::Defense;
 				Duel::turnPlayer().UsedHandCard().SpecialSummonFromHand(position, true);
+				Duel::turnPlayer().SetNormalSummonedThisTurn(true);
 
 				return true;
 			}

@@ -214,4 +214,13 @@ namespace Runtime::Operations::Actions
 			else return -1;
 		}
 	}
+	int GetEmptySpellTrapZone(uint8_t side)
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		for (size_t i = 5; i < 10; i++)
+		{
+			if (duel->players[side].cardZones[i].card.fullValue == 0) return i;
+		}
+		return -1;
+	}
 }

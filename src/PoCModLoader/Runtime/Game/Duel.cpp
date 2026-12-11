@@ -32,7 +32,7 @@ namespace YGO
 		{
 			if (mode == DialogMode::YESNO)
 			{
-				Action::ShowDialogOptions(1, 0);
+				Action::SetupSelector(1, 0);
 			}
 			else
 			{

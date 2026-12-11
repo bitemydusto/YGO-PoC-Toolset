@@ -161,7 +161,16 @@ namespace YGO
 		definition.statModifier = modifier;
 		return *this;
 	}
-
+	CardBuilder& CardBuilder::EffectStatModifier(void(*modifier)(Zone zone, uint32_t& atk, uint32_t& def))
+	{
+		definition.effectStatModifier = modifier;
+		return *this;
+	}
+	CardBuilder& CardBuilder::EquipStatModifier(void(*modifier)(Zone zone, uint32_t& atk, uint32_t& def))
+	{
+		definition.equipModifier = modifier;
+		return *this;
+	}
 
 	bool CardBuilder::Build()
 	{
@@ -218,19 +227,54 @@ namespace YGO
 			Runtime::Registry::RegisterSummonProcedures(definition.cardID, summon.normalProcedure, summon.specialProcedure, extra);
 		}
 
-		if (definition.statModifier)
+		if (definition.statModifier || definition.effectStatModifier || definition.equipModifier)
 		{
-			auto modifier = definition.statModifier;
-			Runtime::Registry::RegisterStatChange(this->definition.cardID, [modifier](uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)
-				{
-					// Modify stats
-					// 0x20 = ATK, 0x24 = DEF
-					uint32_t& refATK = *(uint32_t*)(statAddress + 0x20);
-					uint32_t& refDEF = *(uint32_t*)(statAddress + 0x24);
 
-					modifier(Duel::getPlayer(playerIdx).zone(zoneIdx), refATK, refDEF);
+			if (definition.statModifier)
+			{
+				auto modifier = definition.statModifier;
+				auto fun = [modifier](uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)
+					{
+						// Modify stats
+						// 0x20 = ATK, 0x24 = DEF
+						uint32_t& refATK = *(uint32_t*)(statAddress + 0x20);
+						uint32_t& refDEF = *(uint32_t*)(statAddress + 0x24);
 
-				});
+						modifier(Duel::getPlayer(playerIdx).zone(zoneIdx), refATK, refDEF);
+
+					};
+				Runtime::Registry::RegisterStatChange(this->definition.cardID, fun);
+			}
+			if (definition.effectStatModifier)
+			{
+				auto modifier = definition.effectStatModifier;
+				auto fun = [modifier](uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)
+					{
+						// Modify stats
+						// 0x20 = ATK, 0x24 = DEF
+						uint32_t& refATK = *(uint32_t*)(statAddress + 0x20);
+						uint32_t& refDEF = *(uint32_t*)(statAddress + 0x24);
+
+						modifier(Duel::getPlayer(playerIdx).zone(zoneIdx), refATK, refDEF);
+
+					};
+				Runtime::Registry::RegisterStatChangeEffect(this->definition.cardID, fun);
+			}
+			if (definition.equipModifier)
+			{
+				auto modifier = definition.equipModifier;
+				auto fun = [modifier](uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)
+					{
+						// Modify stats
+						// 0x20 = ATK, 0x24 = DEF
+						uint32_t& refATK = *(uint32_t*)(statAddress + 0x20);
+						uint32_t& refDEF = *(uint32_t*)(statAddress + 0x24);
+
+						modifier(Duel::getPlayer(playerIdx).zone(zoneIdx), refATK, refDEF);
+
+					};
+				Runtime::Registry::RegisterStatChangeEquip(this->definition.cardID, fun);
+			}
 		}
 
 		return true;

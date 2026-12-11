@@ -15,4 +15,8 @@ namespace Engine::Functions::Predicate
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(uint32_t, uint32_t)>(Addresses::Functions::Predicate::CAN_BE_SUMMONED_BY_EFFECT)(side, cardIntID) != 0;
 	}
+	bool HasInherentSummon(uint16_t cardIntID)
+	{
+		return reinterpret_cast<uint32_t(__cdecl*)(uint32_t)>(Addresses::Functions::Predicate::HAS_INHERENT_SUMMON)(cardIntID) != 0;
+	}
 }

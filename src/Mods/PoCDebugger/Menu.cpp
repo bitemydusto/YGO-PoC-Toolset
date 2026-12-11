@@ -686,15 +686,15 @@ namespace DebugMenu
 				}
 				long idx;
 				if (!AskInt("Hand index", 0, p.cardsInHand() - 1, idx)) return;
-				bool banish = AskFlag("Banish instead of sending to the graveyard?", false);
-				p.Discard((uint8_t)idx, banish);
+				bool byOpponent = AskFlag("Discarded by the opponent's effect?", false);
+				p.Discard((uint8_t)idx, byOpponent);
 				Done();
 				});
 			m.Add("Discard random hand cards", [=] {
 				long n;
 				if (!AskInt("Cards to discard", 1, 80, n)) return;
-				bool banish = AskFlag("Banish instead of sending to the graveyard?", false);
-				YGO::Duel::getPlayer(side).DiscardRandom((uint8_t)n, banish);
+				bool byOpponent = AskFlag("Discarded by the opponent's effect?", false);
+				YGO::Duel::getPlayer(side).DiscardRandom((uint8_t)n, byOpponent);
 				Done();
 				});
 			m.Add("Force discard (player chooses)", [=] {

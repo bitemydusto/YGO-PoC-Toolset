@@ -61,6 +61,7 @@ namespace YGO
 		bool IsTuner();
 		bool IsSynchro();
 		bool CanBeSummonedByEffect();
+		bool HasInherentSummon();
 	private:
 		uint32_t* cardDWORD;
 		uint8_t side;

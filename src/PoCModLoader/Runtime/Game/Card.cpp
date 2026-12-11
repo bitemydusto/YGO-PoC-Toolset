@@ -211,5 +211,9 @@ namespace YGO
 	{
 		return Engine::Functions::Predicate::CanBeSummonedByEffect(this->side, this->intId());
 	}
+	bool Card::HasInherentSummon()
+	{
+		return Engine::Functions::Predicate::HasInherentSummon(this->intId());
+	}
 
 }

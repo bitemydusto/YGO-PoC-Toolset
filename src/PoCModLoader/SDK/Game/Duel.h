@@ -38,7 +38,7 @@ namespace YGO
 		static void ClearTributeMarks();
 		static void ClearFusionMarks();
 		static void AddMarkedZone(Zone zone);
-		static void DestroyMarkedZones();
+		static void SendMarkedZones(Location destination, bool destroy = false);
 		static std::vector<Card> SelectedCards();
 		static bool FieldSelectionConfirmed();
 		static bool HandSelectionConfirmed();

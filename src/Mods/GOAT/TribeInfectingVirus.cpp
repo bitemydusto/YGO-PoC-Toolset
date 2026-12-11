@@ -12,11 +12,11 @@ namespace
 			{
 				if (zone.faceUp() && zone.card().cardType() == declaredType)
 				{
-					zone.MarkForDestroy();
+					zone.Mark();
 				}
 				return true;
 			});
-		Duel::DestroyMarkedZones();
+		Duel::SendMarkedZones(Location::GRAVE, true);
 
 		return true;
 	}

@@ -260,7 +260,7 @@ namespace YGO
 
 		Engine::Functions::Action::MarkCardForFusion(this->side, loc, col);
 	}
-	void Zone::MarkForDestroy()
+	void Zone::Mark()
 	{
 		Duel::AddMarkedZone(*this);
 	}

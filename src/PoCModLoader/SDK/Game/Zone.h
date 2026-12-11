@@ -64,7 +64,9 @@ namespace YGO
 
 		void MarkForTribute();
 		void MarkForFusion();
-		void MarkForDestroy();
+		// Marks zone for sending to the given location.
+		// The zone will be sent when Duel::SendMarkedZones is called.
+		void Mark();
 	private:
 		uint8_t side;
 		uint8_t index;

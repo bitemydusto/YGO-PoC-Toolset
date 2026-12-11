@@ -115,9 +115,10 @@ namespace
 					for (uint8_t i = 0; i < 11; i++)
 					{
 						auto zone = Duel::getPlayer(side).zone(i);
-						if (!zone.isEmpty()) zone.ToGrave();
+						if (!zone.isEmpty()) zone.Mark();
 					}
 				}
+				Duel::SendMarkedZones(Location::GRAVE);
 				state++;
 			}break;
 			case 4:

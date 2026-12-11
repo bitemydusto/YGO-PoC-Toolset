@@ -215,7 +215,7 @@ namespace YGO
 	{
 		Duel::markedZones.push_back(zone);
 	}
-	void Duel::DestroyMarkedZones()
+	void Duel::SendMarkedZones(Location destination, bool destroy)
 	{
 		if (Duel::markedZones.empty()) return;
 
@@ -226,7 +226,7 @@ namespace YGO
 		}
 
 		auto block = Duel::currentEffectBlock;
-		Engine::Functions::Action::SendCardFromField((Shared::Structures::EffectBlock*)block, maskGen.GenerateMask(), Location::GRAVE, 2);
+		Engine::Functions::Action::SendCardFromField((Shared::Structures::EffectBlock*)block, maskGen.GenerateMask(), destination, destroy ? 2 : 0);
 
 		Duel::markedZones.clear();
 	}

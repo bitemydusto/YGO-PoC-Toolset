@@ -21,7 +21,7 @@ void Start()
 {
 	Install_Breaker();
 	Install_Tsukuyomi();
- //   Install_Chaos();
+    Install_Chaos();
     Install_XYZ();
     Install_Metamorphosis();
     Install_LavaGolem();

@@ -2,6 +2,7 @@
 #include "../../Registry/CardFlags.h"
 #include "../../Registry/SummonRegistry.h"
 #include "../../../Engine/Functions/CardProperty.h"
+#include "../../../SDK/Game/Duel.h"
 
 namespace Runtime::Patch::Summon
 {
@@ -15,7 +16,7 @@ namespace Runtime::Patch::Summon
 			{
 				uint32_t playerIdx = summonParam & 1;
 				uint32_t zoneIdx = (summonParam >> 1) & 0x1F;
-				event(playerIdx, zoneIdx);
+				event(YGO::Duel::getPlayer(playerIdx).zone(zoneIdx));
 			}
 			return Runtime::Registry::GetNormalSummonTriggerCards()[idx];
 		}
@@ -27,7 +28,7 @@ namespace Runtime::Patch::Summon
 			{
 				uint32_t playerIdx = summonParam & 1;
 				uint32_t zoneIdx = (summonParam >> 1) & 0x1F;
-				event(playerIdx, zoneIdx);
+				event(YGO::Duel::getPlayer(playerIdx).zone(zoneIdx));
 			}
 			return Runtime::Registry::GetSpecialSummonTriggerCards()[idx];
 		}
@@ -70,7 +71,6 @@ namespace Runtime::Patch::Summon
 			JMP[gSpecialSummonTriggerTrampoline]
 		}
 	}
-	// Not installed, see Install(). Kept as it was in the original code.
 	__declspec(naked) void SpecialSummonTrigger2()
 	{
 		__asm

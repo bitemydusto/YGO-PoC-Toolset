@@ -27,14 +27,22 @@ namespace YGO
 		uint8_t owner();
 		uint32_t instance();
 		const char* name();
+		static const char* name(uint16_t cardID);
 		const char* description();
+		static const char* description(uint16_t cardID);
 		uint8_t level();
+		static uint8_t level(uint16_t cardID);
 		Attribute attribute();
+		static Attribute attribute(uint16_t cardID);
 		CardSubType subType();
+		static CardSubType subType(uint16_t cardID);
 		CardType cardType();
+		static CardType cardType(uint16_t cardID);
 
 		uint32_t defaultATK();
+		static uint32_t defaultATK(uint16_t cardID);
 		uint32_t defaultDEF();
+		static uint32_t defaultDEF(uint16_t cardID);
 
 		std::vector<CardTag> tags();
 
@@ -53,6 +61,8 @@ namespace YGO
 		// Reveals the card in the player's hand
 		void Reveal();
 		void InvokeEffect();
+		void FlashPortrait();
+		static void FlashPortrait(uint16_t cardID);
 
 		bool CanBeRevived();
 		bool IsMonster();

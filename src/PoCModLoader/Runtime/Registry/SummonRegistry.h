@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <vector>
 #include "../../SDK/CardBuilder/SummonDefinition.h"
+#include "../../SDK/Game/Zone.h"
 
 // Summon related data that the patches read. Tables are indexed by the card's int ID.
 namespace Runtime::Registry
@@ -28,7 +29,7 @@ namespace Runtime::Registry
 
 
 	// Called after a summon trigger with the side and the zone of the summoned monster
-	using SummonTriggerEvent = void(__stdcall*)(uint32_t playerIdx, uint32_t zoneIdx);
+	using SummonTriggerEvent = void(*)(YGO::Zone zone);
 
 	void RegisterNormalSummonCustomTrigger(uint16_t cardID, SummonTriggerEvent event);
 	const std::vector<SummonTriggerEvent>& GetNormalSummonCustomTriggers(uint16_t cardIntID);

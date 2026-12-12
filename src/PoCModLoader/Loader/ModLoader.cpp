@@ -1,6 +1,6 @@
 #include "ModLoader.h"
 #include "CRC.h"
-#include "../Runtime/Patch/Patches.h"
+#include "../Runtime/Patch/Patch.h"
 #include "../Shared/Logger/Logger.h"
 
 namespace logger = Shared::Logger;

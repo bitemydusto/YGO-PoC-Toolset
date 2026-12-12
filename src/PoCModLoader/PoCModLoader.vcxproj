@@ -290,6 +290,7 @@
     <ClInclude Include="Runtime\Patch\Event\Event.h" />
     <ClInclude Include="Runtime\Patch\Input\Input.h" />
     <ClInclude Include="Runtime\Patch\Library\Library.h" />
+    <ClInclude Include="Runtime\Patch\Patch.h" />
     <ClInclude Include="Runtime\Patch\Patches.h" />
     <ClInclude Include="Runtime\Patch\Predicate\Predicate.h" />
     <ClInclude Include="Runtime\Patch\Render\Render.h" />
@@ -312,6 +313,7 @@
     <ClInclude Include="SDK\Game\Player.h" />
     <ClInclude Include="SDK\Game\Zone.h" />
     <ClInclude Include="SDK\Game\ZoneEffect.h" />
+    <ClInclude Include="SDK\Patch.h" />
     <ClInclude Include="SDK\YGO.h" />
     <ClInclude Include="Shared\Cards.h" />
     <ClInclude Include="Shared\Logger\Logger.h" />

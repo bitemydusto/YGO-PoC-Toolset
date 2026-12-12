@@ -24,7 +24,9 @@ namespace YGO
 		bool isSpirit = false;
 		bool isFlip = false;
 		bool hasNormalSummonTrigger = false;
+		void (*customNormalSummonTrigger)(Zone zone) = nullptr;
 		bool hasSpecialSummonTrigger = false;
+		void (*customSpecialSummonTrigger)(Zone zone) = nullptr;
 		bool isActivatable = false;
 		bool isActivatableGrave = false;
 		bool isActivatableSt = false;

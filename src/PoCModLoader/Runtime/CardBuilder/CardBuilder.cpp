@@ -52,9 +52,19 @@ namespace YGO
 		definition.hasNormalSummonTrigger = true;
 		return *this;
 	}
+	CardBuilder& CardBuilder::CustomNormalSummonTrigger(void(*event)(Zone zone))
+	{
+		definition.customNormalSummonTrigger = event;
+		return *this;
+	}
 	CardBuilder& CardBuilder::SpecialSummonTrigger()
 	{
 		definition.hasSpecialSummonTrigger = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::CustomSpecialSummonTrigger(void(*event)(Zone zone))
+	{
+		definition.customSpecialSummonTrigger = event;
 		return *this;
 	}
 	CardBuilder& CardBuilder::Activatable()
@@ -284,6 +294,14 @@ namespace YGO
 		if (definition.attackCondition)
 		{
 			Runtime::Registry::RegisterCanMonsterAttack(this->definition.cardID, definition.attackCondition);
+		}
+		if (definition.customNormalSummonTrigger)
+		{
+			Runtime::Registry::RegisterNormalSummonCustomTrigger(this->definition.cardID, this->definition.customNormalSummonTrigger);
+		}
+		if (definition.customSpecialSummonTrigger)
+		{
+			Runtime::Registry::RegisterSpecialSummonCustomTrigger(this->definition.cardID, this->definition.customSpecialSummonTrigger);
 		}
 
 		return true;

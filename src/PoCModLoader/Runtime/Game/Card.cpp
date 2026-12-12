@@ -55,33 +55,65 @@ namespace YGO
 	{
 		return Engine::Functions::CardProperty::GetCardName(this->intId());
 	}
+	const char* Card::name(uint16_t cardID)
+	{
+		return Engine::Functions::CardProperty::GetCardName(Engine::Functions::CardProperty::GetCardIntId(cardID));
+	}
 	const char* Card::description()
 	{
 		return Engine::Functions::CardProperty::GetCardDescription(this->intId());
+	}
+	const char* Card::description(uint16_t cardID)
+	{
+		return Engine::Functions::CardProperty::GetCardDescription(Engine::Functions::CardProperty::GetCardIntId(cardID));
 	}
 	uint8_t Card::level()
 	{
 		return Engine::Functions::CardProperty::GetCardLevel(this->intId());
 	}
+	uint8_t Card::level(uint16_t cardID)
+	{
+		return Engine::Functions::CardProperty::GetCardLevel(Engine::Functions::CardProperty::GetCardIntId(cardID));
+	}
 	Card::Attribute Card::attribute()
 	{
 		return Card::Attribute(Engine::Functions::CardProperty::GetCardAttribute(this->intId()));
+	}
+	Card::Attribute Card::attribute(uint16_t cardID)
+	{
+		return Card::Attribute(Engine::Functions::CardProperty::GetCardAttribute(Engine::Functions::CardProperty::GetCardIntId(cardID)));
 	}
 	Card::CardSubType Card::subType()
 	{
 		return Card::CardSubType(Engine::Functions::CardProperty::GetCardSubType(this->intId()));
 	}
+	Card::CardSubType Card::subType(uint16_t cardID)
+	{
+		return Card::CardSubType(Engine::Functions::CardProperty::GetCardSubType(Engine::Functions::CardProperty::GetCardIntId(cardID)));
+	}
 	Card::CardType Card::cardType()
 	{
 		return Card::CardType(Engine::Functions::CardProperty::GetCardType(this->intId()));
+	}
+	Card::CardType Card::cardType(uint16_t cardID)
+	{
+		return Card::CardType(Engine::Functions::CardProperty::GetCardType(Engine::Functions::CardProperty::GetCardIntId(cardID)));
 	}
 	uint32_t Card::defaultATK()
 	{
 		return Engine::Functions::CardProperty::GetCardAtk(this->intId());
 	}
+	uint32_t Card::defaultATK(uint16_t cardID)
+	{
+		return Engine::Functions::CardProperty::GetCardAtk(Engine::Functions::CardProperty::GetCardIntId(cardID));
+	}
 	uint32_t Card::defaultDEF()
 	{
 		return Engine::Functions::CardProperty::GetCardDef(this->intId());
+	}
+	uint32_t Card::defaultDEF(uint16_t cardID)
+	{
+		return Engine::Functions::CardProperty::GetCardDef(Engine::Functions::CardProperty::GetCardIntId(cardID));
 	}
 	void Card::Move(Location dest)
 	{
@@ -169,6 +201,16 @@ namespace YGO
 		uint32_t pack = ((uint32_t)(loc & 0x1F) | ((uint32_t)this->side << 0xf) | 0x0A20u) << 16 | this->intId();
 
 		Engine::Functions::Action::QueueEffect(pack, this->instance(), 0);
+	}
+	void Card::FlashPortrait()
+	{
+		if (this->isNull()) return;
+		Engine::Functions::Action::FlashCardPortrait(this->side, this->intId(), this->zone);
+	}
+	void Card::FlashPortrait(uint16_t cardID)
+	{
+		uint16_t cardIntID = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		Engine::Functions::Action::FlashCardPortrait(0, cardIntID, 0);
 	}
 	void Card::Target()
 	{

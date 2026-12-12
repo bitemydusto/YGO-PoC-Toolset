@@ -29,7 +29,9 @@ namespace YGO
 		CardBuilder& Spirit();
 		CardBuilder& Flip();
 		CardBuilder& NormalSummonTrigger();
+		CardBuilder& CustomNormalSummonTrigger(void(*event)(Zone zone));
 		CardBuilder& SpecialSummonTrigger();
+		CardBuilder& CustomSpecialSummonTrigger(void(*event)(Zone zone));
 		CardBuilder& Activatable();
 		CardBuilder& ActivatableGrave();
 		CardBuilder& ActivatableSt();

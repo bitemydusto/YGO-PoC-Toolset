@@ -44,6 +44,7 @@ namespace YGO
 		static bool HandSelectionConfirmed();
 		static Shared::Types::CursorPrompt CursorPrompt();
 		static Zone SelectedZone();
+		static Zone LastMonsterSummoned();
 		// Returns the card that the player was hovering over
 		static Card SelectedHandCard();
 		static uint8_t NumberOfCardsOnField(bool(*filter)(Zone zone) = [](Zone zone) { return true; });

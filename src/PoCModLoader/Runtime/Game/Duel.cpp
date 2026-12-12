@@ -56,6 +56,7 @@ namespace YGO
 		result.Type = (Shared::Types::CardType)(value + 1);
 		result.Position = (Shared::Types::Position)value;
 		result.Coin = (Shared::Types::Coin)value;
+		result.OptionIndex = value;
 
 		return result;
 	}
@@ -185,6 +186,14 @@ namespace YGO
 		uint8_t col = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_COLUMN;
 
 		return Duel::getPlayer(side).zone(loc + col);
+	}
+	Zone Duel::LastMonsterSummoned()
+	{
+		uint32_t summonParam = *(uint32_t*)Engine::Addresses::Data::GameState::SUMMON_PARAM;
+		uint8_t side = summonParam & 1;
+		uint8_t zone = (summonParam >> 1) & 0xf;
+		
+		return Duel::getPlayer(side).zone(zone);
 	}
 	Card Duel::SelectedHandCard()
 	{

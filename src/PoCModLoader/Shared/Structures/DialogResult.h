@@ -14,5 +14,6 @@ namespace Shared::Structures
 		Attribute Attribute;
 		Position Position;
 		Coin Coin;
+		int OptionIndex;
 	};
 }

@@ -614,5 +614,11 @@
     <ClInclude Include="Engine\Structures\BattleResult.h">
       <Filter>Engine\Structures</Filter>
     </ClInclude>
+    <ClInclude Include="Runtime\Patch\Patch.h">
+      <Filter>Runtime\Patch</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Patch.h">
+      <Filter>SDK</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

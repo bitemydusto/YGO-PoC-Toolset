@@ -18,9 +18,12 @@
     <ClCompile Include="DllMain.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Gods.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\Utils.h">
+    <ClInclude Include="Gods.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

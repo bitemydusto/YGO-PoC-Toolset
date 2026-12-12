@@ -493,6 +493,11 @@ namespace DebugMenu
 				}
 				AddSummonFunctions(m, side, container, index);
 				AddMoveFunctions(m, side, container, index);
+				m.Add("Target (stores into the current effect block)", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					GetCard(p, container, index).Target();
+					Done();
+					});
 				m.Add("Change card ID", [=] {
 					long id;
 					if (!AskCardId(id)) return;
@@ -613,6 +618,10 @@ namespace DebugMenu
 					});
 				m.Add("Flash the card's portrait", [=] {
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).card().FlashPortrait();
+					Done();
+					});
+				m.Add("Target (stores into the current effect block)", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Target();
 					Done();
 					});
 				m.Add("Invoke the card's effect", [=] {

@@ -199,7 +199,7 @@ namespace
 				{
 					if (card.getLocation() == Location::GRAVE && card.cardType() == CardType::Spell)
 					{
-						self->AddTarget(card);
+						card.Target();
 						return true;
 					}
 				}
@@ -280,7 +280,7 @@ namespace
 
 				for (auto& card : selected)
 				{
-					if (card.getLocation() == Location::BANISHED) self->AddTarget(card);
+					if (card.getLocation() == Location::BANISHED) card.Target();
 				}
 				return true;
 			}

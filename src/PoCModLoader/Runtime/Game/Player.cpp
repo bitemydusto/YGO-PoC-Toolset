@@ -363,7 +363,7 @@ namespace YGO
 		}
 		return Card(nullptr, 0, Location::MONSTERZONE, 0);
 	}
-	uint8_t Player::NumberOfCardsOnField(bool(*filter)(Zone zone))
+	uint8_t Player::NumberOfCardsOnField(std::function<bool(Zone)> filter)
 	{
 		uint8_t n = 0;
 		for (uint8_t i = 0; i < 11; i++)
@@ -372,7 +372,7 @@ namespace YGO
 		}
 		return n;
 	}
-	uint8_t Player::NumberOfCardsInLocation(Location location, bool(*filter)(Card card))
+	uint8_t Player::NumberOfCardsInLocation(Location location, std::function<bool(Card)> filter)
 	{
 		uint8_t n = 0;
 		switch (location)

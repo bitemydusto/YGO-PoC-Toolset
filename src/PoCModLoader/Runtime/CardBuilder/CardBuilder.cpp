@@ -224,7 +224,11 @@ namespace YGO
 		if (definition.isActivatable) Runtime::Registry::RegisterActivatable(definition.cardID);
 		if (definition.isActivatableGrave) Runtime::Registry::RegisterActivatableGrave(definition.cardID);
 		if (definition.isActivatableSt) Runtime::Registry::RegisterActivatableSt(definition.cardID);
-		if (definition.isActivatableHand) Runtime::Registry::RegisterActivatableHand(definition.cardID);
+		if (definition.isActivatableHand)
+		{
+			Runtime::Registry::RegisterActivatableHand(definition.cardID);
+			if (definition.spellSpeed > SpellSpeed::Normal) Runtime::Registry::RegisterResponseWindow(definition.cardID, 0x3f);
+		}
 		if (definition.hasNormalSummonTrigger) Runtime::Registry::RegisterNormalSummonTrigger(definition.cardID);
 		if (definition.hasSpecialSummonTrigger) Runtime::Registry::RegisterSpecialSummonTrigger(definition.cardID);
 		if (definition.isUnrevivable) Runtime::Registry::RegisterUnRevivable(definition.cardID);

@@ -205,7 +205,7 @@ namespace YGO
 	{
 		if (!chainCard.dword()) return;
 
-		uint32_t pack = ((uint32_t)(chainCard.zoneIndex() & 0x1F) | ((uint32_t)this->sourcePlayer().playerIndex << 0xf) | 0x0A20u) << 16 | chainCard.intId();
+		uint32_t pack = ((uint32_t)(chainCard.zoneIndex() & 0x1F) | ((uint32_t)chainCard.getSide() << 0xf) | 0x0A20u) << 16 | chainCard.intId();
 		Engine::Functions::Action::ChainEffect(pack, chainCard.instance(), (uint32_t*)this->_block, 1);
 	}
 }

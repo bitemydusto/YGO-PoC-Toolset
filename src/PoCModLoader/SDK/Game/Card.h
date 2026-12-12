@@ -22,6 +22,7 @@ namespace YGO
 
 		uint32_t* dword();
 		Location getLocation();
+		uint8_t getSide();
 		uint8_t zoneIndex();
 		uint16_t intId();
 		uint16_t id();

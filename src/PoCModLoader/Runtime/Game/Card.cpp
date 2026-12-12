@@ -29,6 +29,10 @@ namespace YGO
 	{
 		return this->cardDWORD;
 	}
+	uint8_t  Card::getSide()
+	{
+		return this->side;
+	}
 	uint8_t Card::zoneIndex()
 	{
 		return this->zone;

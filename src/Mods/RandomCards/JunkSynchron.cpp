@@ -65,6 +65,7 @@ namespace
 			}break;
 			case 4:
 			{
+				if (Duel::SelectedCards().empty()) return false;
 				Duel::SelectedCards()[0].Target();
 				return true;
 			}

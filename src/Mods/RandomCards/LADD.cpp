@@ -33,6 +33,8 @@ namespace
         else
         {
             target->NegateActivation(false);
+            PermanentEffect effect(LADD);
+			self->sourceZone().AddEffect(&effect);
             return true;
         }
         return false;
@@ -76,9 +78,9 @@ namespace
             }break;
             case 1:
             {
-                player.OpenSelectionMenu(1, Location::GRAVE, [](std::vector<Card>& list)
+                player.OpenSelectionMenu(1, Location::GRAVE, [self](std::vector<Card>& list)
                     {
-                        auto player = Duel::turnPlayer();
+                        auto player = self->sourcePlayer();
                         for (uint8_t i = 0; i < player.cardsInGrave(); i++)
                         {
                             auto card = player.grave(i);
@@ -89,6 +91,7 @@ namespace
             }break;
             case 2:
             {
+                if (Duel::SelectedCards().empty()) return false;
                 Duel::SelectedCards()[0].Target();
                 return true;
             }
@@ -139,7 +142,9 @@ void Install_LADD()
         .SentToGraveTrigger()
 		.SpellSpeed(SpellSpeed::Quick)
 		.Effect({
-
+			.effect = Effect_LADD,
+			.condition = Condition_LADD,
+			.target = Target_LADD
 			})
 		.Build();
 }

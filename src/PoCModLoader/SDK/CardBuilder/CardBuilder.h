@@ -45,7 +45,7 @@ namespace YGO
 		CardBuilder& FusionMaterials(const std::initializer_list<uint16_t>& materials);
 		CardBuilder& AttackCondition(bool(*condition)(Zone zone));
 
-		CardBuilder& InherentSpecialSummon(SummonRestriction restriction = SummonRestriction::None);
+		CardBuilder& InherentSpecialSummon(SummonRestriction restriction);
 		CardBuilder& CustomNormalSummon(bool(*condition)(uint8_t side), SummonProcedure procedure);
 		CardBuilder& CustomSpecialSummon(bool(*condition)(uint8_t side), SummonProcedure procedure);
 

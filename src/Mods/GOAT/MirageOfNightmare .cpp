@@ -46,9 +46,10 @@ namespace
 				auto zone = Duel::getPlayer(i).zone(j);
 				if (!zone.isEmpty() && zone.card().id() == MIRAGE_OF_NIGHTMARE)
 				{
-					if (Duel::turnPlayer().playerIndex != i && Duel::getPlayer(i).cardsInHand() > 4) continue;
-
-					zone.card().InvokeEffect();
+					if (Duel::turnPlayer().playerIndex == i || Duel::getPlayer(i).cardsInHand() < 4)
+					{
+						zone.card().InvokeEffect();
+					}
 				}
 			}
 		}

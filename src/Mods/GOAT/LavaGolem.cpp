@@ -38,7 +38,6 @@ namespace
 			}break;
 			case 1:
 			{
-				if (!Duel::DialogConfirmed()) return false;
 				if (Duel::DialogResult().Answer == Answer::No) return true;
 				state++;
 			}break;

@@ -19,7 +19,7 @@ namespace
 		return
 			target &&
 			target->sourceCard().cardType() == CardType::Spell &&
-			target->activationType() != 0 &&
+			target->activationType() == 0 &&
 			self->sourcePlayer().cardsInHand() > 0;
 	}
 	bool Cost_DarkPaladin(int& state, EffectContext* self, EffectContext* target)

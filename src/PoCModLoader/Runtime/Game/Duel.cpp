@@ -42,10 +42,6 @@ namespace YGO
 			}
 		}
 	}
-	bool Duel::DialogConfirmed()
-	{
-		return Engine::Functions::Selection::SelectionConfirmed();
-	}
 	Shared::Structures::DialogResult Duel::DialogResult()
 	{
 		auto value = *(uint8_t*)Engine::Addresses::Data::Input::DLG_RESULT;

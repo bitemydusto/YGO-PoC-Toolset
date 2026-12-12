@@ -174,7 +174,7 @@ namespace YGO
 		if (!Duel::getPlayer(this->owner()).CanSetMonsters()) set = false;
 
 		Engine::Functions::Action::SpecialSummonWithSpecifiedPosition(
-			side, this->cardDWORD, set ? 0 : 1, pos == Position::Attack ? 1 : 0, 0x20, (uint8_t)this->location, this->owner());
+			side, this->cardDWORD, set ? 0 : 1, pos == Position::Attack ? 0 : 1, 0x20, (uint8_t)this->location, this->owner());
 	}
 	void Card::SpecialSummon(uint8_t side, bool set)
 	{

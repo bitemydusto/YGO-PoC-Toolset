@@ -14,6 +14,8 @@ namespace
 		uint16_t cardID;
 	};
 	Material materials[3];
+	int destZone = -1;
+
 
 	bool Effect_XYZ(int& state, EffectContext* self, EffectContext* target)
 	{
@@ -60,44 +62,43 @@ namespace
 
 	bool Effect_YZ(int& state, EffectContext* self, EffectContext* target)
 	{
-		if (self->sourceZone().MonsterZone())
+		if (state == 0)
 		{
-			if (self->targetZones().size() == 0) return true;
-			if (!self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
-				{
-					return !zone.MonsterZone() && zone.isEmpty();
-				})) return true;
+			if (self->sourceZone().MonsterZone())
+			{
+				if (self->targetZones().size() == 0) return true;
+				if (!self->sourcePlayer().HasFreeSpellTrapZone()) return true;
+				destZone = self->sourcePlayer().GetFreeSpellTrapZoneIndex();
 
-			self->targetZones()[0].Equip(self->sourceZone());
+				self->targetZones()[0].Equip(self->sourceZone());
+			}
+			else
+			{
+				if (!self->sourcePlayer().CanSummon()) return true;
+				if (!self->sourcePlayer().HasFreeMonsterZone()) return true;
+				destZone = self->sourcePlayer().GetFreeMonsterZoneIndex();
+
+				self->sourceCard().SpecialSummon(self->sourcePlayer().playerIndex);
+			}
+			state++;
 		}
 		else
 		{
-			if (!self->sourcePlayer().CanSummon()) return true;
-			if (!self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
-				{
-					return zone.MonsterZone() && zone.isEmpty();
-				})) return true;
-
-			self->sourceCard().SpecialSummon(self->sourcePlayer().playerIndex);
+			self->sourcePlayer().zone(destZone).AddOncePerTurnFlag();
+			return true;
 		}
-		return true;
+		return false;
 	}
 	bool Condition_YZ(int& state, EffectContext* self, EffectContext* target)
 	{
-		if (self->sourceCard().getLocation() == Location::SPELLTRAPZONE)
+		if (self->sourceZone().MonsterZone())
 		{
-			if (!self->sourcePlayer().CanSummon()) return false;
-			if (!self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
-				{
-					return zone.MonsterZone() && zone.isEmpty();
-				})) return false;
+			if (!self->sourcePlayer().HasFreeSpellTrapZone()) return false;
 		}
 		else
 		{
-			if (!self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
-				{
-					return !zone.MonsterZone() && zone.isEmpty();
-				})) return false;
+			if (!self->sourcePlayer().CanSummon()) return false;
+			if (!self->sourcePlayer().HasFreeMonsterZone()) return false;
 		}
 
 		if (self->sourceZone().UsedEffectThisTurn()) return false;

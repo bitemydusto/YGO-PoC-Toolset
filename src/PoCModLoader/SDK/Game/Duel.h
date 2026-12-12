@@ -30,7 +30,6 @@ namespace YGO
 		static Player getPlayer(uint8_t index);
 
 		static void ShowDialog(const char* dlgText, DialogMode mode = DialogMode::OK, uint16_t cardID = 0);
-		static bool DialogConfirmed();
 		static Shared::Structures::DialogResult DialogResult();
 		static uint32_t IsCardFaceUpOnTheField(uint16_t cardID);
 		static bool UsedCardEffectThisTurn(uint8_t player,uint16_t cardID);

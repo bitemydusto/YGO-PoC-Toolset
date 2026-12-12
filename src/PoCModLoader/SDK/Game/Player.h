@@ -73,6 +73,11 @@ namespace YGO
 		bool CanSummon();
 		bool NormalSummonedThisTurn();
 		bool HasFreeMonsterZone();
+		bool HasFreeSpellTrapZone();
+		// Return from 0 to 4 if there is a free monster zone, otherwise returns -1
+		int GetFreeMonsterZoneIndex();
+		// Return from 5 to 9 if there is a free spell/trap zone, otherwise returns -1
+		int GetFreeSpellTrapZoneIndex();
 		// Returns the number of face-up monsters on the field with the given cardID
 		uint32_t IsCardFaceUpOnField(uint16_t cardID);
 		uint8_t NumberOfCardsOnField(bool(*filter)(Zone zone) = [](Zone zone) { return true; });

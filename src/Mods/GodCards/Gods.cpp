@@ -19,7 +19,7 @@ namespace
     bool Effect_Slifer(int& state, EffectContext* self, EffectContext* target)
     {
         auto tZone = self->eventZone();
-        if (!tZone.faceUp()) return true;
+        if (tZone.isEmpty() || !tZone.faceUp()) return true;
 
         switch (state)
         {
@@ -125,7 +125,6 @@ namespace
             }break;
             case 5:
             {
-                if (!Duel::DialogConfirmed()) return false;
                 obeliskEffectChoice = Duel::DialogResult().OptionIndex;
 
                 return true;
@@ -241,29 +240,29 @@ namespace
                     );
                     state++;
                 }
-                else state += 2;
+                else
+                {
+					raEffectChoice = 1;
+                    state += 2;
+                }
             }break;
             case 1:
             {
-                if (!Duel::DialogConfirmed()) return false;
                 raEffectChoice = Duel::DialogResult().OptionIndex;
-
+                state++;
+            }break;
+            case 2:
+            {
                 if (raEffectChoice == 0)
                 {
-					self->sourcePlayer().PayLP(1000);
-                    return true;
+                    self->sourcePlayer().PayLP(1000);
                 }
                 else
                 {
-                cost_2:
                     raLifePaid = self->sourcePlayer().LP() - 1;
                     self->sourcePlayer().PayLP(raLifePaid);
-                    return true;
                 }
-            }
-            case 2:
-            {
-				goto cost_2;
+                return true;
             }
         }
 
@@ -299,7 +298,6 @@ namespace
             }break;
 			case 1:
             {
-                if (!Duel::DialogConfirmed()) return false;
                 if (Duel::DialogResult().Answer == Answer::No) return true;
                 state++;
             }break;
@@ -448,19 +446,16 @@ namespace
     }
     void OnSummon(Zone zone)
     {
-        if (!zone.isEmpty() && zone.faceUp())
+        for (int i = 0; i < 2; i++)
         {
-			for (int i = 0; i < 2; i++)
-			{
-				for (int j = 0; j < 5; j++)
-				{
-					auto z = Duel::getPlayer(i).zone(j);
-					if (!z.isEmpty() && z.faceUp() && z.getSide() != zone.getSide() && z.card().id() == Cards::SLIFER_THE_SKY_DRAGON)
-					{
-                        z.card().InvokeEffect(&zone);
-					}
-				}
-			}
+            for (int j = 0; j < 5; j++)
+            {
+                auto z = Duel::getPlayer(i).zone(j);
+                if (!z.isEmpty() && z.faceUp() && z.getSide() != zone.getSide() && z.card().id() == Cards::SLIFER_THE_SKY_DRAGON)
+                {
+                    z.card().InvokeEffect(&zone);
+                }
+            }
         }
     }
     void OnSpecialSummon(Zone zone)
@@ -500,29 +495,19 @@ namespace
     }
     void RaBuff(Zone zone, uint32_t& atk, uint32_t& def)
     {
-		std::vector<CounterEffect*> buffs;
+        uint32_t atkTotal = 0, defTotal = 0;
+        int n = 0;
         for (int i = 0; i < zone.effectCount(); i++)
         {
             auto effect = zone.effect(i);
-            if (auto e = dynamic_cast<CounterEffect*>(effect.get()))
+            if (auto e = dynamic_cast<CounterEffect*>(effect.get()); e && e->sourceID() == Cards::THE_WINGED_DRAGON_OF_RA)
             {
-                if (e->sourceID() == Cards::THE_WINGED_DRAGON_OF_RA)
-                {
-                    buffs.push_back(e);
-                }
+                if (n++ % 2 == 0) atkTotal += e->count() * 50;
+                else              defTotal += e->count() * 50;
             }
         }
-		for (int i = 0; i < buffs.size(); i++)
-		{
-			if (i % 2 == 0)
-			{
-				atk += buffs[i]->count() * 50;
-			}
-			else
-			{
-				def += buffs[i]->count() * 50;
-			}
-		}
+        atk += atkTotal;
+        def += defTotal;
     }
 }
 void Start()

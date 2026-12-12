@@ -40,8 +40,6 @@ namespace
 			}break;
 			case 2:
 			{
-				if (!Duel::DialogConfirmed()) return false;
-
 				declaredType = Duel::DialogResult().Type;
 
 				return true;

@@ -256,6 +256,30 @@ namespace YGO
 	{
 		return Engine::Functions::GameState::NumberOfEmptyValidSummonZones(this->playerIndex) != 0;
 	}
+	bool Player::HasFreeSpellTrapZone()
+	{
+		for (uint8_t i = 5; i < 10; i++)
+		{
+			if (this->zone(i).isEmpty()) return true;
+		}
+		return false;
+	}
+	int Player::GetFreeMonsterZoneIndex()
+	{
+		for (uint8_t i = 0; i < 5; i++)
+		{
+			if (this->zone(i).isEmpty()) return i;
+		}
+		return -1;
+	}
+	int Player::GetFreeSpellTrapZoneIndex()
+	{
+		for (uint8_t i = 5; i < 10; i++)
+		{
+			if (this->zone(i).isEmpty()) return i;
+		}
+		return -1;
+	}
 	bool Player::SelectCardInHand(bool(*filter)(Card card))
 	{
 		bool validFilter = false;

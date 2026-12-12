@@ -172,7 +172,6 @@ namespace
 			}break;
 			case 1:
 			{
-				if (!Duel::DialogConfirmed()) return false;
 				if (Duel::DialogResult().Answer == Answer::No) return true;
 				state++;
 			}break;
@@ -346,7 +345,6 @@ namespace
 			}break;
 			case 1:
 			{
-				if (!Duel::DialogConfirmed()) return false;
 				if (Duel::DialogResult().Answer == Answer::No) return true;
 				state++;
 			}break;
@@ -430,7 +428,7 @@ void Install_Chaos()
 	ced
 		.ID(CED)
 		.Activatable()
-		.InherentSpecialSummon()
+		.InherentSpecialSummon(SummonRestriction::SpecialOnly)
 		.CustomSpecialSummon(SummonCondition, Summon)
 		.Effect({
 			.effect = Effect_CED,

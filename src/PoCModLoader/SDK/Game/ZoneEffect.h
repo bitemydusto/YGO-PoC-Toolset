@@ -23,7 +23,7 @@ namespace YGO
 		virtual uint16_t sourceID() const = 0;
 	};
 
-	class PermanentEffect : public ZoneEffect
+	class MOD_API PermanentEffect : public ZoneEffect
 	{
 	public:
 		PermanentEffect(uint16_t sourceID);
@@ -32,7 +32,7 @@ namespace YGO
 	private:
 		uint16_t _sourceID;
 	};
-	class TemporaryEffect : public ZoneEffect
+	class MOD_API TemporaryEffect : public ZoneEffect
 	{
 	public:
 		TemporaryEffect(uint16_t sourceID, uint8_t duration = 1);
@@ -43,7 +43,7 @@ namespace YGO
 		uint16_t _sourceID;
 		uint8_t _duration;
 	};
-	class CounterEffect : public ZoneEffect
+	class MOD_API CounterEffect : public ZoneEffect
 	{
 	public:
 		CounterEffect(uint16_t sourceID, uint8_t count);

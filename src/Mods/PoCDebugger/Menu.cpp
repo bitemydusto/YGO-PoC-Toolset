@@ -571,8 +571,8 @@ namespace DebugMenu
 						DoneAndBack();
 						});
 				}
-				m.Add("Mark for destroy (see Duel functions)", [=] {
-					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).MarkForDestroy();
+				m.Add("Mark", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Mark();
 					Done();
 					});
 				m.Add("Invoke the card's effect", [=] {
@@ -860,7 +860,7 @@ namespace DebugMenu
 				Done();
 				});
 			m.Add("Destroy the zones marked for destroy", [] {
-				YGO::Duel::DestroyMarkedZones();
+				YGO::Duel::SendMarkedZones(Location::GRAVE, true);
 				Done();
 				});
 			m.Add("Clear the once-per-turn flags", [] {

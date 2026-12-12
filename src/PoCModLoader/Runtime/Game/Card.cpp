@@ -1,5 +1,6 @@
 #include "../../SDK/Game/Card.h"
 #include "../../SDK/Game/Duel.h"
+#include "../../SDK/Game/Zone.h"
 #include "../../Engine/Functions/CardProperty.h"
 #include  "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
@@ -193,14 +194,21 @@ namespace YGO
 		Engine::Functions::Action::QueueCommand(sideBit | 0x1F, this->id(), handIdx, 0);
 		Engine::Functions::Action::QueueCommand(sideBit | 0xF1, 0x1E, 0, 0);   // hold for ~30 frames
 	}
-	void Card::InvokeEffect()
+	void Card::InvokeEffect(void* eventZone)
 	{
 		if (this->isNull()) return;
 
 		uint32_t loc = this->location < Location::HAND ? (uint32_t)this->zone : (uint32_t)this->location;
 		uint32_t pack = ((uint32_t)(loc & 0x1F) | ((uint32_t)this->side << 0xf) | 0x0A20u) << 16 | this->intId();
 
-		Engine::Functions::Action::QueueEffect(pack, this->instance(), 0);
+		uint32_t packZone = 0;
+		if (eventZone != nullptr)
+		{
+			auto z = reinterpret_cast<Zone*>(eventZone);
+			packZone = ((uint32_t)(z->getIndex()) << 9) | ((uint32_t)(z->getSide()) << 8);
+		}
+
+		Engine::Functions::Action::QueueEffect(pack, this->instance(), packZone);
 	}
 	void Card::FlashPortrait()
 	{

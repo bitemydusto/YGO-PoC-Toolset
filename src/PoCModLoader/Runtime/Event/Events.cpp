@@ -11,10 +11,6 @@ namespace YGO::Event
 	{
 		Runtime::Registry::RegisterSummonEvent(event);
 	}
-	void OnSpecialSummon(void(*event)(Zone zone))
-	{
-		Runtime::Registry::RegisterSpecialSummonEvent(event);
-	}
 	void OnEffectActivated(void(*event)(EffectContext* source, uint8_t respondingSide))
 	{
 		Runtime::Registry::RegisterEffectActivatedEvent(event);

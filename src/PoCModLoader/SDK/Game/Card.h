@@ -60,7 +60,7 @@ namespace YGO
 		void ChangeID(uint16_t newID);
 		// Reveals the card in the player's hand
 		void Reveal();
-		void InvokeEffect();
+		void InvokeEffect(void* eventZone = nullptr);
 		void FlashPortrait();
 		static void FlashPortrait(uint16_t cardID);
 

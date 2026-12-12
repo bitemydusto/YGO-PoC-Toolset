@@ -15,21 +15,20 @@ namespace
     };
     Tribute tributes[3];
 	Tribute obeliskTributes[2];
-	uint8_t summonZone;
 
     bool Effect_Slifer(int& state, EffectContext* self, EffectContext* target)
     {
-        auto tZone = Duel::LastMonsterSummoned();
+        auto tZone = self->eventZone();
         if (!tZone.faceUp()) return true;
 
         switch (state)
         {
             case 0:
             {
-				PermanentEffect effect(Cards::SLIFER_THE_SKY_DRAGON);
+                PermanentEffect effect(Cards::SLIFER_THE_SKY_DRAGON);
                 tZone.AddEffect(&effect);
                 state++;
-            }
+            }break;
             case 1:
             {
                 if (tZone.currentATK() == 0)
@@ -98,6 +97,8 @@ namespace
 				if (zone.getIndex() == obeliskTributes[0].zone && zone.getSide() == obeliskTributes[0].side) return false;
                 zone.MarkForTribute();
 
+				obeliskTributes[1].side = zone.getSide();
+				obeliskTributes[1].zone = zone.getIndex();
                 state++;
             }break;
             case 3:
@@ -124,6 +125,7 @@ namespace
             }break;
             case 5:
             {
+                if (!Duel::DialogConfirmed()) return false;
                 obeliskEffectChoice = Duel::DialogResult().OptionIndex;
 
                 return true;
@@ -144,6 +146,7 @@ namespace
         else
         {
             uint32_t atkBuff = raLifePaid / 50;
+			uint32_t remained = raLifePaid % 50;
 			auto zone = self->sourceZone();
 
             // Pack buffs in pairs
@@ -172,6 +175,13 @@ namespace
                 CounterEffect effectDef(Cards::THE_WINGED_DRAGON_OF_RA, 0);
                 zone.AddEffect(&effectDef);
             }
+			if (remained > 0)
+			{
+				CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, remained);
+				zone.AddEffect(&effect);
+				CounterEffect effectDef(Cards::THE_WINGED_DRAGON_OF_RA, 0);
+				zone.AddEffect(&effectDef);
+			}
 
         }
         return true;
@@ -220,9 +230,7 @@ namespace
             {
                 raEffectChoice = 0;
 
-                if (self->sourcePlayer().LP() > 1 ||
-                    (Duel::NumberOfCardsOnField([](Zone zone) { return zone.MonsterZone() && zone.CanBeTargeted(); }) > 0) && (self->sourcePlayer().LP() > 1000)
-                    )
+                if (Duel::NumberOfCardsOnField([](Zone zone) { return zone.MonsterZone() && zone.CanBeTargeted(); }) > 0 && self->sourcePlayer().LP() > 1000)
                 {
                     Duel::ShowDialog(
                         "Activate which effect?\n"
@@ -237,6 +245,7 @@ namespace
             }break;
             case 1:
             {
+                if (!Duel::DialogConfirmed()) return false;
                 raEffectChoice = Duel::DialogResult().OptionIndex;
 
                 if (raEffectChoice == 0)
@@ -265,6 +274,7 @@ namespace
 		auto player = Duel::getPlayer(side);
         auto opponent = player.opponent();
         
+		if (!player.CanSummon()) return false;
         int pTributes = player.NumberOfCardsOnField([](Zone zone)
         {
             return zone.MonsterZone() && zone.CanBeTributed(Duel::turnPlayer());
@@ -284,7 +294,7 @@ namespace
         {
             case 0:
             {
-                Duel::ShowDialog("You must tribute @33@0 monsters to summon this monster. Do you wish to @2Summon@0?");
+                Duel::ShowDialog("You must tribute @33@0 monsters to summon this monster. Do you wish to @2Summon@0?", DialogMode::YESNO);
                 state++;
             }break;
 			case 1:
@@ -303,6 +313,7 @@ namespace
 				if (zone.isEmpty() || !zone.MonsterZone() || !zone.CanBeTributed(Duel::turnPlayer())) return false;
 				if (state == 3 && zone.getIndex() == tributes[0].zone && zone.getSide() == tributes[0].side) return false;
 				if (state == 4 && ((zone.getIndex() == tributes[0].zone && zone.getSide() == tributes[0].side) || (zone.getIndex() == tributes[1].zone && zone.getSide() == tributes[1].side))) return false;
+				if (state == 4 && zone.getSide() != Duel::turnPlayer().playerIndex && Duel::turnPlayer().HasFreeMonsterZone()) return false;
 
 				tributes[state - 2].zone = zone.getIndex();
 				tributes[state - 2].side = zone.getSide();
@@ -329,9 +340,9 @@ namespace
             }break;
             case 7:
             {
-                if (Duel::turnPlayer().UsedHandCard().id() == Cards::THE_WINGED_DRAGON_OF_RA)
+                if (Duel::LastMonsterSummoned().card().id() == Cards::THE_WINGED_DRAGON_OF_RA)
                 {
-                    auto zone = Duel::turnPlayer().zone(summonZone);
+					auto zone = Duel::LastMonsterSummoned();
 
 					uint32_t atkBuff = (tributes[0].atk + tributes[1].atk + tributes[2].atk) / 50;
 					uint32_t defBuff = (tributes[0].def + tributes[1].def + tributes[2].def) / 50;
@@ -446,7 +457,7 @@ namespace
 					auto z = Duel::getPlayer(i).zone(j);
 					if (!z.isEmpty() && z.faceUp() && z.getSide() != zone.getSide() && z.card().id() == Cards::SLIFER_THE_SKY_DRAGON)
 					{
-                        z.card().InvokeEffect();
+                        z.card().InvokeEffect(&zone);
 					}
 				}
 			}

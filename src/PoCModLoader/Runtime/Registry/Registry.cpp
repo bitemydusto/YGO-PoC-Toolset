@@ -150,6 +150,10 @@ namespace Runtime::Registry
 			if (!callback) return 1;
 
 			YGO::Duel::currentEffectBlock = self;
+
+			uint8_t subState = *(uint8_t*)Engine::Addresses::Data::GameState::EFFECT_SUBSTATE;
+			if (subState == 0) self->flags &= 0x1FFF;
+
 			return DispatchSubEffect(callback, self, target, mode);
 		}
 	}

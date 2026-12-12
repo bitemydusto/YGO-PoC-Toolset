@@ -228,7 +228,6 @@ namespace YGO
 		Engine::Functions::Action::QueueCommand(sideBit | 0xDF, this->id(), this->instance(), 0);
 		Engine::Functions::Action::QueueCommand(sideBit | 0x08, owner(), (uint8_t)this->location, 0);
 
-		((Shared::Structures::EffectBlock*)Duel::currentEffectBlock)->flags &= 0x1FFF;
 		Engine::Functions::Action::StoreTarget(Duel::currentEffectBlock, (uint16_t)*dword());
 		Engine::Functions::Action::StoreTarget(Duel::currentEffectBlock, (uint16_t)(*dword() >> 16));
 	}

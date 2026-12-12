@@ -70,7 +70,6 @@ namespace
 					if (card.getLocation() == Location::GRAVE && card.cardType() == CardType::Spell)
 					{
 						card.Target();
-						self->AddTarget(card);
 						return true;
 					}
 				}

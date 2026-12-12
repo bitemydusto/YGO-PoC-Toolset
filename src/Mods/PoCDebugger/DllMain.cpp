@@ -75,6 +75,9 @@ void Start()
     freopen_s(&f, "CONOUT$", "w", stdout);
     freopen_s(&f, "CONOUT$", "w", stderr);
 
+    HWND console = GetConsoleWindow();
+    MoveWindow(console, 50, 50, 700, 900, TRUE);
+
 	std::cout << kBanner << "\n";
 	std::cout << "Type 'help' for the list of commands.\n\n";
 

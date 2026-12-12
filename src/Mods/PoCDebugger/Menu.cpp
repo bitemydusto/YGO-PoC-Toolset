@@ -115,12 +115,19 @@ namespace DebugMenu
 		{
 			return static_cast<bool>(std::getline(std::cin, line));
 		}
+		// Reads the answer to a prompt, then erases the prompt line from the console
+		bool ReadAnswer(std::string& line)
+		{
+			bool ok = ReadLine(line);
+			std::cout << "\x1b[1A\x1b[2K";
+			return ok;
+		}
 		// Returns false when cancelled (empty line) or invalid
 		bool AskInt(const char* prompt, long min, long max, long& out)
 		{
 			std::cout << prompt << " [" << min << "-" << max << ", empty = cancel]: ";
 			std::string line;
-			if (!ReadLine(line)) return false;
+			if (!ReadAnswer(line)) return false;
 			if (Trim(line).empty())
 			{
 				std::cout << "Cancelled.\n";
@@ -142,7 +149,7 @@ namespace DebugMenu
 		{
 			std::cout << prompt << (defaultValue ? " [Y/n]: " : " [y/N]: ");
 			std::string line;
-			if (!ReadLine(line)) return defaultValue;
+			if (!ReadAnswer(line)) return defaultValue;
 			line = Trim(line);
 			if (line.empty()) return defaultValue;
 			char c = line[0];
@@ -153,7 +160,7 @@ namespace DebugMenu
 		bool AskText(const char* prompt, std::string& out)
 		{
 			std::cout << prompt << " [empty = cancel]: ";
-			if (!ReadLine(out)) return false;
+			if (!ReadAnswer(out)) return false;
 			out = Trim(out);
 			if (out.empty())
 			{
@@ -163,12 +170,9 @@ namespace DebugMenu
 			return true;
 		}
 		void Done()
-		{
-			std::cout << "Done.\n";
-		}
+		{}
 		void DoneAndBack()
 		{
-			std::cout << "Done.\n";
 			g_goBack = true;
 			g_actionDone = true;
 		}

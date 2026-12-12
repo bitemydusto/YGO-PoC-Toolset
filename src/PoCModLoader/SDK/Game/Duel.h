@@ -33,6 +33,7 @@ namespace YGO
 		static Shared::Structures::DialogResult DialogResult();
 		static uint32_t IsCardFaceUpOnTheField(uint16_t cardID);
 		static bool UsedCardEffectThisTurn(uint8_t player,uint16_t cardID);
+		static void SetHardOncePerTurnFlag(uint8_t player, uint16_t cardID);
 		static void ClearHardOncePerTurnFlags();
 		static void ClearTributeMarks();
 		static void ClearFusionMarks();
@@ -49,9 +50,5 @@ namespace YGO
 		static uint8_t NumberOfCardsOnField(bool(*filter)(Zone zone) = [](Zone zone) { return true; });
 		static uint8_t NumberOfCardsInLocation(Location location, bool(*filter)(Card card) = [](Card card) { return true; });
 		static BattleResult BattleResult();
-
-	private:
-		inline static std::vector<uint16_t> cardEffectsUsedThisTurn[2];
-		inline static std::vector<Zone> markedZones;
 	};
 }

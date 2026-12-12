@@ -29,7 +29,7 @@ namespace YGO
 	{
 		return this->cardDWORD;
 	}
-	uint8_t  Card::getSide()
+	uint8_t Card::getSide()
 	{
 		return this->side;
 	}

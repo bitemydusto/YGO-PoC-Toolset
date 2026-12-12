@@ -60,7 +60,7 @@ namespace Runtime::Registry
 	StatChange* GetStatChangeEquips();
 
 	// A card is leaving the field. Return true from the callback to cancel the move.
-	using LeavingFieldEvent = bool(*)(YGO::Zone zone, Shared::Types::Location& destination, bool& destroy, uint16_t sourceCardID);
+	using LeavingFieldEvent = bool(*)(YGO::Zone zone, Shared::Types::Location& destination, bool& destroy, bool& banish, uint16_t sourceCardID);
 	void RegisterCardLeavingField(LeavingFieldEvent event);
 	const std::vector<LeavingFieldEvent>& GetCardLeavingFieldEvents();
 

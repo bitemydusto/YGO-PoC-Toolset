@@ -277,7 +277,7 @@ namespace
 			}
 		}
 	}
-	bool EffectProtection(Zone zone, Location& destination, bool& destroy, uint16_t sourceCardID)
+	bool EffectProtection(Zone zone, Location& destination, bool& destroy, bool& banish, uint16_t sourceCardID)
 	{
 		if (!destroy) return false;
 		if (!zone.MonsterZone()) return false;

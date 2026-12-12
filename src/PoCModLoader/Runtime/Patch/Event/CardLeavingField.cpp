@@ -13,10 +13,12 @@ namespace Runtime::Patch::Event
 			{
 				auto destination = *(Shared::Types::Location*)dest;
 				bool destroy = (*action & 2) != 0;
-				bool skip = event(YGO::Duel::getPlayer(side).zone(zone), destination, destroy, Engine::Functions::CardProperty::GetCardId(*effectIntID));
+				bool banish = (*action & 0x10000) != 0;
+				bool skip = event(YGO::Duel::getPlayer(side).zone(zone), destination, destroy, banish, Engine::Functions::CardProperty::GetCardId(*effectIntID));
 
 				*dest = (uint32_t)destination;
 				destroy ? *action |= 2 : *action &= ~2u;
+				banish ? *action |= 0x10000 : *action &= ~0x10000u;
 
 				if (skip) return true;
 			}

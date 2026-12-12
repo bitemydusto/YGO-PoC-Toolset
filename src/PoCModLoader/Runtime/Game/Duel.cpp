@@ -10,6 +10,11 @@
 
 namespace YGO
 {
+	namespace
+	{
+		static std::vector<uint16_t> cardEffectsUsedThisTurn[2];
+		static std::vector<Zone> markedZones;
+	}
 	Player Duel::turnPlayer()
 	{
 		auto turnInfo = Engine::Addresses::Data::GameState::TURN_INFO;
@@ -62,16 +67,20 @@ namespace YGO
 	}
 	bool Duel::UsedCardEffectThisTurn(uint8_t player, uint16_t cardID)
 	{
-		for (uint16_t id : Duel::cardEffectsUsedThisTurn[player])
+		for (uint16_t id : cardEffectsUsedThisTurn[player])
 		{
 			if (id == cardID) return true;
 		}
 		return false;
 	}
+	void Duel::SetHardOncePerTurnFlag(uint8_t player, uint16_t cardID)
+	{
+		if (!UsedCardEffectThisTurn(player, cardID)) cardEffectsUsedThisTurn[player].push_back(cardID);
+	}
 	void Duel::ClearHardOncePerTurnFlags()
 	{
-		Duel::cardEffectsUsedThisTurn[0].clear();
-		Duel::cardEffectsUsedThisTurn[1].clear();
+		cardEffectsUsedThisTurn[0].clear();
+		cardEffectsUsedThisTurn[1].clear();
 	}
 	void Duel::ClearTributeMarks()
 	{
@@ -218,14 +227,14 @@ namespace YGO
 	}
 	void Duel::AddMarkedZone(Zone zone)
 	{
-		Duel::markedZones.push_back(zone);
+		markedZones.push_back(zone);
 	}
 	void Duel::SendMarkedZones(Location destination, bool destroy)
 	{
-		if (Duel::markedZones.empty()) return;
+		if (markedZones.empty()) return;
 
 		Shared::Structures::FieldMaskGenerator maskGen;
-		for (Zone zone : Duel::markedZones)
+		for (Zone zone : markedZones)
 		{
 			maskGen.zones[zone.getSide()][zone.getIndex()] = true;
 		}
@@ -233,7 +242,7 @@ namespace YGO
 		auto block = Duel::currentEffectBlock;
 		Engine::Functions::Action::SendCardFromField((Shared::Structures::EffectBlock*)block, maskGen.GenerateMask(), destination, destroy ? 2 : 0);
 
-		Duel::markedZones.clear();
+		markedZones.clear();
 	}
 	BattleResult Duel::BattleResult()
 	{

@@ -44,7 +44,7 @@ namespace
 				break;
 			}
 		}
-
+		Duel::SetHardOncePerTurnFlag(self->sourcePlayer().playerIndex, ASH);
 		return true;
 	}
 }

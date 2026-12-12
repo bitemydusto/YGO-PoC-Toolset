@@ -19,7 +19,7 @@ namespace YGO::Event
 	{
 		Runtime::Registry::RegisterAfterDamageCalculation(event);
 	}
-	void OnCardLeavingField(bool(*event)(Zone zone, Location& destination, bool& destroy, uint16_t sourceCardID))
+	void OnCardLeavingField(bool(*event)(Zone zone, Location& destination, bool& destroy, bool& banish, uint16_t sourceCardID))
 	{
 		Runtime::Registry::RegisterCardLeavingField(event);
 	}

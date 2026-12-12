@@ -225,7 +225,7 @@ namespace
 			return;
 		}
 	}
-	bool DMOC_BanishOnLeavingField(Zone zone, Location& destination, bool& destroy, uint16_t sourceCardID)
+	bool DMOC_BanishOnLeavingField(Zone zone, Location& destination, bool& destroy, bool& banish, uint16_t sourceCardID)
 	{
 		if (!zone.MonsterZone() || zone.isEmpty() || zone.card().id() != DMOC) return false;
 

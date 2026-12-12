@@ -403,7 +403,7 @@ namespace
         }
         return false;
     }
-    bool TrapProtection(Zone zone, Location& location, bool& destroy, uint16_t sourceID)
+    bool TrapProtection(Zone zone, Location& location, bool& destroy, bool& banish, uint16_t sourceID)
     {
 		uint16_t id = zone.card().id();
 		if (id == Cards::SLIFER_THE_SKY_DRAGON || id == Cards::OBELISK_THE_TORMENTOR || id == Cards::THE_WINGED_DRAGON_OF_RA)

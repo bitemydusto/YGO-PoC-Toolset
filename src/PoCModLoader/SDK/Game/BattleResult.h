@@ -2,10 +2,11 @@
 
 #include <cstdint>
 #include "Zone.h"
+#include "../Export.h"
 
 namespace YGO
 {
-	class BattleResultSide
+	class MOD_API BattleResultSide
 	{
 	public:
 		BattleResultSide(void* result, void* resultSide, uint8_t index);
@@ -22,7 +23,7 @@ namespace YGO
 		void* resultSide;
 		uint8_t index;
 	};
-	class BattleResult
+	class MOD_API BattleResult
 	{
 	public:
 		BattleResult(void* result);

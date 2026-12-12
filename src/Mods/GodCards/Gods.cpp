@@ -313,7 +313,7 @@ namespace
 				if (zone.isEmpty() || !zone.MonsterZone() || !zone.CanBeTributed(Duel::turnPlayer())) return false;
 				if (state == 3 && zone.getIndex() == tributes[0].zone && zone.getSide() == tributes[0].side) return false;
 				if (state == 4 && ((zone.getIndex() == tributes[0].zone && zone.getSide() == tributes[0].side) || (zone.getIndex() == tributes[1].zone && zone.getSide() == tributes[1].side))) return false;
-				if (state == 4 && zone.getSide() != Duel::turnPlayer().playerIndex && Duel::turnPlayer().HasFreeMonsterZone()) return false;
+				if (state == 4 && zone.getSide() != Duel::turnPlayer().playerIndex && !Duel::turnPlayer().HasFreeMonsterZone()) return false;
 
 				tributes[state - 2].zone = zone.getIndex();
 				tributes[state - 2].side = zone.getSide();

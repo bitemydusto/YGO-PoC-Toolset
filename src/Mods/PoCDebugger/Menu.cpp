@@ -533,6 +533,21 @@ namespace DebugMenu
 				if (monsterZone) m.Info("Current ATK/DEF: " + std::to_string(zone.currentATK()) + " / " + std::to_string(zone.currentDEF()));
 				m.Info("Turn counters: " + std::to_string(zone.turnCounters()) + "  Death counters: " + std::to_string(zone.deathCounters()));
 				m.Info("Zone effects: " + std::to_string(zone.effectCount()) + "  Effect used this turn: " + (zone.UsedEffectThisTurn() ? "yes" : "no"));
+				for (uint8_t i = 0; i < zone.effectCount(); i++)
+				{
+					auto effect = zone.effect(i);
+					if (!effect) continue;
+
+					std::string line = "  [" + std::to_string(i) + "] ";
+					if (auto e = dynamic_cast<YGO::TemporaryEffect*>(effect.get())) line += "Temporary (" + std::to_string(e->duration()) + " turn(s))";
+					else if (auto e = dynamic_cast<YGO::CounterEffect*>(effect.get())) line += "Counter x" + std::to_string(e->count());
+					else line += "Permanent";
+
+					const char* source = YGO::Card::name(effect->sourceID());
+					line += " from " + std::string(source ? source : "?") + " (" + std::to_string(effect->sourceID()) + ")";
+					m.Info(line);
+				}
+				if (monsterZone) m.Info("Attacked this turn: " + YesNo(zone.AttackedThisTurn()));
 				m.Info("Can be targeted: " + YesNo(zone.CanBeTargeted()));
 
 				m.Header("Functions");
@@ -560,6 +575,10 @@ namespace DebugMenu
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Destroy();
 					DoneAndBack();
 					});
+				m.Add("Send to graveyard (not destroyed)", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).ToGrave();
+					DoneAndBack();
+					});
 				m.Add("Banish", [=] {
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Banish();
 					DoneAndBack();
@@ -571,8 +590,12 @@ namespace DebugMenu
 						DoneAndBack();
 						});
 				}
-				m.Add("Mark", [=] {
+				m.Add("Mark (see Duel functions)", [=] {
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Mark();
+					Done();
+					});
+				m.Add("Flash the card's portrait", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).card().FlashPortrait();
 					Done();
 					});
 				m.Add("Invoke the card's effect", [=] {
@@ -600,6 +623,32 @@ namespace DebugMenu
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).AddOncePerTurnFlag();
 					Done();
 					});
+				m.Add("Add a zone effect", [=] {
+					long kind, id, value = 0;
+					if (!AskInt("Type (0 Permanent, 1 Temporary, 2 Counter)", 0, 2, kind)) return;
+					if (!AskCardId(id)) return;
+					if (kind == 1 && !AskInt("Duration (turns)", 1, 16, value)) return;
+					if (kind == 2 && !AskInt("Count", 0, 255, value)) return;
+
+					YGO::Zone z = YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx);
+					if (kind == 0) { YGO::PermanentEffect e((uint16_t)id); z.AddEffect(&e); }
+					else if (kind == 1) { YGO::TemporaryEffect e((uint16_t)id, (uint8_t)value); z.AddEffect(&e); }
+					else { YGO::CounterEffect e((uint16_t)id, (uint8_t)value); z.AddEffect(&e); }
+					Done();
+					});
+				m.Add("Remove a zone effect", [=] {
+					YGO::Zone z = YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx);
+					if (z.effectCount() == 0)
+					{
+						std::cout << "There are no zone effects.\n";
+						return;
+					}
+					long idx;
+					if (!AskInt("Effect index", 0, z.effectCount() - 1, idx)) return;
+					auto effect = z.effect((uint8_t)idx);
+					if (effect) z.RemoveEffect(*effect);
+					Done();
+					});
 				m.Add("Add a custom counter", [=] {
 					std::string name;
 					if (!AskText("Counter name (uses <name>_counter.bmp)", name)) return;
@@ -619,6 +668,10 @@ namespace DebugMenu
 					});
 				if (monsterZone)
 				{
+					m.Add("Reset 'attacked this turn' (can attack again)", [=] {
+						YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).ResetAttackedThisTurn();
+						Done();
+						});
 					m.Add("Mark for tribute", [=] {
 						YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).MarkForTribute();
 						Done();
@@ -700,8 +753,8 @@ namespace DebugMenu
 			m.Add("Force discard (player chooses)", [=] {
 				long n;
 				if (!AskInt("Cards to discard", 1, 80, n)) return;
-				bool byEffect = AskFlag("Discard by the opponent's effect??", true);
-				YGO::Duel::getPlayer(side).ForceDiscard((uint8_t)n, byEffect);
+				bool byOpponent = AskFlag("Discarded by the opponent's effect?", false);
+				YGO::Duel::getPlayer(side).ForceDiscard((uint8_t)n, byOpponent);
 				Done();
 				});
 			m.Add("Move a hand card to the deck", [=] {
@@ -849,7 +902,8 @@ namespace DebugMenu
 					<< "  Type: " << TypeName(result.Type)
 					<< "  Attribute: " << AttributeName(result.Attribute)
 					<< "  Position: " << (result.Position == Position::Attack ? "Attack" : "Defense")
-					<< "  Coin: " << (result.Coin == Shared::Types::Coin::Heads ? "Heads" : "Tails") << "\n";
+					<< "  Coin: " << (result.Coin == Shared::Types::Coin::Heads ? "Heads" : "Tails")
+					<< "  Option: " << result.OptionIndex << "\n";
 				});
 			m.Add("Clear tribute marks", [] {
 				YGO::Duel::ClearTributeMarks();
@@ -859,8 +913,11 @@ namespace DebugMenu
 				YGO::Duel::ClearFusionMarks();
 				Done();
 				});
-			m.Add("Destroy the zones marked for destroy", [] {
-				YGO::Duel::SendMarkedZones(Location::GRAVE, true);
+			m.Add("Send the marked zones", [] {
+				long dest;
+				if (!AskInt("Destination (0 Graveyard, 1 Banished)", 0, 1, dest)) return;
+				bool destroy = AskFlag("Count as destroyed?", true);
+				YGO::Duel::SendMarkedZones(dest == 0 ? Location::GRAVE : Location::BANISHED, destroy);
 				Done();
 				});
 			m.Add("Clear the once-per-turn flags", [] {
@@ -923,6 +980,9 @@ namespace DebugMenu
 		Run("Duel", [](Menu& m) {
 			m.Info(std::string("Phase: ") + PhaseName(YGO::Duel::currentPhase()) +
 				"  |  Turn player: " + std::to_string(YGO::Duel::turnPlayer().playerIndex));
+			YGO::Zone last = YGO::Duel::LastMonsterSummoned();
+			if (last.getIndex() < 5)
+				m.Info("Last monster summoned: Player " + std::to_string(last.getSide()) + ", " + ZoneLabel(last.getSide(), last.getIndex()));
 
 			m.Header("Players");
 			for (uint8_t side = 0; side < 2; side++)

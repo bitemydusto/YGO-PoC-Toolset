@@ -5,6 +5,7 @@
 #include "Game/Player.h"
 #include "Game/Zone.h"
 #include "Game/ZoneEffect.h"
+#include "Game/BattleResult.h"
 
 #include "CardBuilder/CardBuilder.h"
 #include "Effects/EffectCallbacks.h"

@@ -30,6 +30,7 @@ namespace YGO
 		void AddTarget(Card card);
 		void AddZoneTarget(Zone zone);
 		void NegateActivation(bool destroy);
+		void Chain(Card chainCard);
 
 	private:
 		void* _block = nullptr;

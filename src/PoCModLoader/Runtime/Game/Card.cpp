@@ -2,6 +2,7 @@
 #include "../../SDK/Game/Duel.h"
 #include "../../SDK/Game/Zone.h"
 #include "../../Engine/Functions/CardProperty.h"
+#include "../../Engine/Functions/EffectInfo.h"
 #include  "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
 #include "../../Engine/Functions/Predicate.h"
@@ -99,6 +100,14 @@ namespace YGO
 	Card::CardType Card::cardType(uint16_t cardID)
 	{
 		return Card::CardType(Engine::Functions::CardProperty::GetCardType(Engine::Functions::CardProperty::GetCardIntId(cardID)));
+	}
+	Card::SpellSpeed Card::spellSpeed()
+	{
+		return Card::SpellSpeed(Engine::Functions::Effect::GetSpellSpeed(this->intId()));
+	}
+	Card::SpellSpeed Card::spellSpeed(uint16_t cardID)
+	{
+		return Card::SpellSpeed(Engine::Functions::Effect::GetSpellSpeed(Engine::Functions::CardProperty::GetCardIntId(cardID)));
 	}
 	uint32_t Card::defaultATK()
 	{

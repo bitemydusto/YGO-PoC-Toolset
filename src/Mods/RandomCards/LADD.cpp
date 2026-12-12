@@ -4,175 +4,123 @@ namespace
 {
 	constexpr uint16_t LADD = Cards::ARMA_KNIGHT;
 
-	uint32_t* selectedMonster = nullptr;
-
-	void __stdcall StatChange_LADD(uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx);
-	void __stdcall EffectActivated_LADD(unsigned int* srcParam, uint8_t respondingSide);
-
-    uint32_t __cdecl Effect_LADD(EffectBlock* self, EffectBlock* source, int mode)
+    bool Effect_LADD(int& state, EffectContext* self, EffectContext* target)
     {
-        FUN::Param selfParam((unsigned int* )self);
-
-        if (selfParam.finishedResolving) return 0;
-
-        if (selfParam.location == 0xe)
+        if (self->sourceCard().getLocation() == Location::GRAVE)
         {
-            uint8_t state = GameData::GetEffectState();
-
             switch (state)
             {
-            case 0x80:
-            {
-                FUN::FieldMaskGenerator maskGen;
-                for (size_t i = 0; i < 11; i++)
+                case 0:
                 {
-                    maskGen.zones[selfParam.playerIdx][i] = true;
+                    self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
+                        {
+                            zone.Mark();
+                            return true;
+                        });
+					Duel::SendMarkedZones(Location::GRAVE, true);
+                    state++;
+                }break;
+                case 1:
+                {
+                    if (self->targets().size() > 0 && self->targets()[0].getLocation() == Location::GRAVE)
+                    {
+						self->targets()[0].SpecialSummon(self->sourcePlayer().playerIndex);
+                    }
+                    return true;
                 }
-
-                FUN::SendCardFromField(selfParam.block, maskGen.GenerateMask(), 0xe, 2);
-                return 0x7f;
-            }
-            case 0x7f:
-            {
-                if (selfParam.targetCount < 1) return 0;
-                uint16_t intId = selfParam.outerTargets[0] & 0xFFF;
-
-                if (intId == 0) return 0;
-
-                FUN::SpecialSummon(selfParam.playerIdx, selectedMonster, 1, 0x20, 0x0e, 0);
-
-                return 0;
-            }
             }
         }
         else
         {
-            bool destroy = !FUN::IsMonster(source->GetIntID());
-            FUN::W_NegateActivation((unsigned int*)source, destroy);
-            FUN::W_AddEffectEntityToZone(selfParam.playerIdx, selfParam.zoneIdx, FUN::GetCardIntID(LADD), 0xb | (0 << 8));
-
-            return 0;
+            target->NegateActivation(false);
+            return true;
         }
-
+        return false;
     }
-    uint32_t __cdecl Condition_LADD(EffectBlock* self, EffectBlock* source, int mode)
+    bool Condition_LADD(int& state, EffectContext* self, EffectContext* target)
     {
-        if (self->GetLocation() == Location::GRAVE) return 1;
-        if (source == 0) return 0;
-		if (!FUN::IsMonster(source->GetIntID()) && source->GetActivationType() != 0) return 0;
+        if (self->sourceCard().getLocation() == Location::GRAVE)
+        {
+            if (!self->sourcePlayer().CanSummon()) return false;
+			return self->sourcePlayer().NumberOfCardsInLocation(Location::GRAVE, [](Card card)
+				{
+					return card.IsMonster() && card.CanBeRevived() && card.CanBeSummonedByEffect();
+				}) > 0;
+        }
+        if (!target) return false;
 
-        uint16_t tCardID = FUN::GetCardID(source->GetIntID());
+		auto tCard = target->sourceCard();
 
-        if (FUN::GetSpellSpeed(source->GetIntID()) > 2) return 0;
-        if (tCardID == LADD || tCardID == Cards::SPIRITUALISM) return 0;
+		if (!tCard.IsMonster() && target->activationType() != 0) return false;
+        if (tCard.spellSpeed() > SpellSpeed::Quick) return false;
+        if (tCard.id() == LADD || tCard.id() == Cards::SPIRITUALISM) return false;
 
-        int atk = FUN::GetCurrentATK(self->GetSide(), self->GetLocation());
-        int def = FUN::GetCurrentDEF(self->GetSide(), self->GetLocation());
+		auto zone = self->sourceZone();
 
-        if (atk < 500 || def < 500) return 0;
+        if (zone.currentATK() < 500 || zone.currentDEF() < 500) return false;
 
-        FUN::FlashCardPortrait(self->GetSide(), self->GetIntID(), self->GetLocation());
-        return 1;
+		zone.card().FlashPortrait();
+        return true;
     }
-    uint32_t __cdecl Target_LADD(unsigned int* self, unsigned int* source, int mode)
+    bool Target_LADD(int& state, EffectContext* self, EffectContext* target)
     {
-        FUN::Param selfParam(self);
-        if (selfParam.location != 0xe) return 1;
+        if (self->sourceCard().getLocation() != Location::GRAVE) return true;
 
-        uint8_t sub = GameData::GetEffectSubState();
-
-        switch (sub)
+		auto player = self->sourcePlayer(); 
+        switch (state)
         {
-        case 0:
-        {
-            FUN::PopulateSelectionList(selfParam.playerIdx, Cards::PREMATURE_BURIAL, 0);
-            if (FUN::GetSelectionListCount() < 1)
+            case 0:
             {
-                GameData::SetEffectSubState(0);
-                return 1;
-
+                Duel::ShowDialog("Select a @2Monster@0 from your Graveyard to @3Special Summon@0.");
+                state++;
+            }break;
+            case 1:
+            {
+                player.OpenSelectionMenu(1, Location::GRAVE, [](std::vector<Card>& list)
+                    {
+                        auto player = Duel::turnPlayer();
+                        for (uint8_t i = 0; i < player.cardsInGrave(); i++)
+                        {
+                            auto card = player.grave(i);
+                            if (card.IsMonster() && card.CanBeRevived() && card.CanBeSummonedByEffect()) list.push_back(card);
+                        }
+                    });
+                state++;
+            }break;
+            case 2:
+            {
+                Duel::SelectedCards()[0].Target();
+                return true;
             }
-            GameData::SetEffectSubState(1);
-            return 0;
         }
-        case 1:
-        {
-            FUN::ShowDialog("Select a @2Monster@0 from your Graveyard to @3Special Summon@0.");
-
-            GameData::SetEffectSubState(2);
-            return 0;
-        }
-        case 2:
-        {
-            FUN::InitiateSelectionList(selfParam.playerIdx, 6, Cards::PREMATURE_BURIAL, 0);
-
-            GameData::SetEffectSubState(3);
-            return 0;
-        }
-        case 3:
-        {
-            uint32_t count = FUN::GetSelectionListCount();
-            if (count == 0)
-            {
-                GameData::SetEffectSubState(0);
-                return 1;
-            }
-
-            uint32_t* entry = (uint32_t*)FUN::GetSelectedItem();
-            selectedMonster = entry;
-            if (!entry || (*entry & 0xFFF) == 0) return 0; // not ready
-
-            uint32_t dword = *entry;
-            uint8_t  owner = (dword >> 12) & 1;
-            uint32_t inst = owner + ((dword >> 24) & 0x7F) * 2;
-            uint32_t sideBit = owner ? 0x8000u : 0;
-
-            uint32_t cardId = FUN::GetCardID(dword & 0xFFF); // match your GetCardID arity
-
-            // Highlight / reveal
-            FUN::QueueCommand(sideBit | 0xDF, cardId, inst, 0);
-            FUN::QueueCommand(sideBit | 0x08, owner, 0x0E, 0);  // 0x0E = GY
-
-            // Store targets
-            FUN::StoreTarget((int)self, (uint16_t)dword);
-            FUN::StoreTarget((int)self, (uint16_t)(dword >> 16));
-
-            GameData::SetEffectSubState(0);
-            return 1;
-        }
-        default:
-        {
-            GameData::SetEffectSubState(0);
-            return 1;
-        }
-        }
+        return false;
     }
-    void __stdcall StatChange_LADD(uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)
+	void Debuff(Zone zone, uint32_t& atk, uint32_t& def)
     {
-        int count = FUN::HasEffectEntiry(playerIdx, zoneIdx, LADD);
-        if (count == 0) return;
-
-        // Modify stats
-        // 0x20 = ATK, 0x24 = DEF
-        uint32_t& refATK = *(uint32_t*)(statAddress + 0x20);
-        uint32_t& refDEF = *(uint32_t*)(statAddress + 0x24);
-
-        refATK = refATK += 500 * count * -1;
-        refDEF = refDEF += 500 * count * -1;
+		int n = 0;
+		for (int i = 0; i < zone.effectCount(); i++)
+		{
+			auto effect = zone.effect(i);
+			if (auto e = dynamic_cast<PermanentEffect*>(effect.get()))
+			{
+				if (e->sourceID() == LADD)
+				{
+					n++;
+				}
+			}
+		}
+		atk -= 500 * n;
+		def -= 500 * n;
 
     }
-    void __stdcall EffectActivated_LADD(unsigned int* srcParam, uint8_t respondingSide)
+    void EffectActivated(EffectContext* target, uint8_t respondingSide)
     {
-        for (uint8_t j = 0; j < 5; j++)
+        for (uint8_t i = 0; i < 5; i++)
         {
-            uint16_t cardIntID = duel->players[respondingSide].cardZones[j].card.GetIntID();
-            if (cardIntID == 0) continue;
-
-            uint16_t cardID = FUN::GetCardID(cardIntID);
-            if (cardID == LADD && duel->players[respondingSide].cardZones[j].IsFaceUp())
+			auto zone = Duel::getPlayer(respondingSide).zone(i);
+            if (!zone.isEmpty() && zone.faceUp() && zone.card().id() == LADD)
             {
-                uint32_t pack = ((uint32_t)(j & 0x1F) | ((uint32_t)respondingSide << 0xf) | 0x0A20u) << 16 | cardIntID;
-                FUN::ChainEffect(pack, duel->players[respondingSide].cardZones[j].card.GetInstance(), srcParam, 1);
+				target->Chain(zone.card());
             }
         }
     }
@@ -180,19 +128,18 @@ namespace
 
 void Install_LADD()
 {
-    Register_UnRevivable(LADD);
-	Register_CanBeSummonedByEffect(LADD, false);
-    Register_StatChange(LADD, StatChange_LADD);
-    Register_SpellSpeed(LADD, 2);
-    Register_OnSentToGraveTrigger(LADD, nullptr);
-    Register_OnEffectActivated(EffectActivated_LADD);
+	Event::OnEffectActivated(EffectActivated);
 
-	Register_EffectScript({
-		.CardID = LADD,
-		.Effect = reinterpret_cast<uintptr_t>(&Effect_LADD),
-		.AppliesTo = 0,
-		.Condition = reinterpret_cast<uintptr_t>(&Condition_LADD),
-		.Cost = 0,
-        .Target = reinterpret_cast<uintptr_t>(&Target_LADD)
-		});
+	CardBuilder builder;
+    builder
+		.ID(LADD)
+		.UnRevivable()
+		.UnSummonableByEffect()
+		.StatModifier(Debuff)
+        .SentToGraveTrigger()
+		.SpellSpeed(SpellSpeed::Quick)
+		.Effect({
+
+			})
+		.Build();
 }

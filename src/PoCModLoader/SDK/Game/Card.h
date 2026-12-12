@@ -15,6 +15,7 @@ namespace YGO
 		using CardSubType = Shared::Types::CardSubType;
 		using CardTag = Shared::Types::CardTag;
 		using Position = Shared::Types::Position;
+		using SpellSpeed = Shared::Types::SpellSpeed;
 
 	public:
 		Card(uint32_t* cardDWORD, uint8_t side, Location location, int zone = -1);
@@ -38,6 +39,8 @@ namespace YGO
 		static CardSubType subType(uint16_t cardID);
 		CardType cardType();
 		static CardType cardType(uint16_t cardID);
+		SpellSpeed spellSpeed();
+		static SpellSpeed spellSpeed(uint16_t cardID);
 
 		uint32_t defaultATK();
 		static uint32_t defaultATK(uint16_t cardID);

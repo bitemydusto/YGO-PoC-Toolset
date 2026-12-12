@@ -65,7 +65,7 @@ namespace Runtime::Registry
 	const std::vector<LeavingFieldEvent>& GetCardLeavingFieldEvents();
 
 	// A card was sent to the graveyard. A null event only marks the card as one that triggers an effect.
-	using SentToGraveEvent = void(__stdcall*)(uint32_t playerIdx, uint32_t zoneIdx);
+	using SentToGraveEvent = void(*)(YGO::Zone zone);
 	struct SentToGraveTrigger
 	{
 		bool registered = false;

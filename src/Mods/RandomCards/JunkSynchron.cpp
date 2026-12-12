@@ -65,15 +65,9 @@ namespace
 			}break;
 			case 4:
 			{
-				for (auto& card : Duel::SelectedCards())
-				{
-					if (card.getLocation() == Location::GRAVE && card.cardType() == CardType::Spell)
-					{
-						card.Target();
-						return true;
-					}
-				}
-			}break;
+				Duel::SelectedCards()[0].Target();
+				return true;
+			}
 		}
 
 		return false;

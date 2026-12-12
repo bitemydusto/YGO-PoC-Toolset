@@ -1,6 +1,7 @@
 #include "Event.h"
 #include "../../Registry/EventRegistry.h"
 #include "../../../Engine/Functions/CardProperty.h"
+#include "../../../SDK/Game/Duel.h"
 
 namespace Runtime::Patch::Event
 {
@@ -14,7 +15,8 @@ namespace Runtime::Patch::Event
 
 			if (trigger.event != nullptr)
 			{
-				trigger.event(playerIdx, zoneIdx);
+				auto zone = YGO::Duel::getPlayer(playerIdx).zone(zoneIdx);
+				trigger.event(zone);
 				return false;
 			}
 			else

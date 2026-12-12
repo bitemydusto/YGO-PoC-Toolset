@@ -32,6 +32,8 @@ namespace YGO
 		CardBuilder& CustomNormalSummonTrigger(void(*event)(Zone zone));
 		CardBuilder& SpecialSummonTrigger();
 		CardBuilder& CustomSpecialSummonTrigger(void(*event)(Zone zone));
+		CardBuilder& SentToGraveTrigger();
+		CardBuilder& CustomSentToGraveTrigger(void(*event)(Zone zone));
 		CardBuilder& Activatable();
 		CardBuilder& ActivatableGrave();
 		CardBuilder& ActivatableSt();

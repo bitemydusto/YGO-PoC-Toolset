@@ -67,6 +67,16 @@ namespace YGO
 		definition.customSpecialSummonTrigger = event;
 		return *this;
 	}
+	CardBuilder& CardBuilder::SentToGraveTrigger()
+	{
+		definition.hasSentToGraveTrigger = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::CustomSentToGraveTrigger(void(*event)(Zone zone))
+	{
+		definition.customSentToGraveTrigger = event;
+		return *this;
+	}
 	CardBuilder& CardBuilder::Activatable()
 	{
 		definition.isActivatable = true;
@@ -302,6 +312,10 @@ namespace YGO
 		if (definition.customSpecialSummonTrigger)
 		{
 			Runtime::Registry::RegisterSpecialSummonCustomTrigger(this->definition.cardID, this->definition.customSpecialSummonTrigger);
+		}
+		if (definition.hasSentToGraveTrigger || definition.customSentToGraveTrigger)
+		{
+			Runtime::Registry::RegisterSentToGraveTrigger(this->definition.cardID, this->definition.customSentToGraveTrigger);
 		}
 
 		return true;

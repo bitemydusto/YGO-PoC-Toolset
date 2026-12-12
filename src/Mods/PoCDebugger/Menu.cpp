@@ -83,6 +83,8 @@ namespace DebugMenu
 		constexpr Container kContainers[] = { Container::Hand, Container::Deck, Container::Grave, Container::Extra, Container::Banished };
 
 		bool g_goBack = false;
+		// Set when an action ran and went back; not cleared by Run
+		bool g_actionDone = false;
 
 		// ---- input
 
@@ -168,6 +170,7 @@ namespace DebugMenu
 		{
 			std::cout << "Done.\n";
 			g_goBack = true;
+			g_actionDone = true;
 		}
 
 		// ---- formatting
@@ -506,8 +509,18 @@ namespace DebugMenu
 				for (int i = 0; i < count; i++)
 				{
 					YGO::Card card = GetCard(player, container, i);
-					m.Add("[" + std::to_string(i) + "] " + ColoredName(card) + " (" + std::to_string(card.id()) + ")", [=] {
+					m.Add(ColoredName(card) + " (" + std::to_string(card.id()) + ")", [=] {
+						YGO::Player p = YGO::Duel::getPlayer(side);
+						int before = CountOf(p, container);
+
+						g_actionDone = false;
 						CardMenu(side, container, i);
+						if (g_actionDone)
+						{
+							g_actionDone = false;
+							// Moves and summons are queued in the game; wait until the card has left (up to 1 s)
+							for (int t = 0; t < 20 && CountOf(p, container) == before; t++) Sleep(50);
+						}
 						});
 				}
 				});

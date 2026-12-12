@@ -18,8 +18,6 @@
 
 DWORD WINAPI LoaderThread(LPVOID lpParam)
 {
-    DEBUG_ONLY(MessageBoxA(NULL, "PoCModLoader: Debug build loaded", "PoCModLoader", MB_OK | MB_ICONINFORMATION);)
-
     ModLoader::Initialize();
 
     return S_OK;
@@ -29,6 +27,7 @@ BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID)
     if (reason == DLL_PROCESS_ATTACH)
     {
         DisableThreadLibraryCalls(hinst);
+        DEBUG_ONLY(MessageBoxA(NULL, "Debug build loaded", "PoCModLoader", MB_OK | MB_ICONINFORMATION);)
         CreateThread(0, 0, &LoaderThread, 0, 0, NULL);
     }
 

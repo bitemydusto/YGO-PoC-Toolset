@@ -37,6 +37,7 @@ namespace
 					if (!Duel::FieldSelectionConfirmed()) break;
 					auto zone = Duel::SelectedZone();
 
+					if (zone.isEmpty() || zone.getSide() != opp.playerIndex) break;
 					zone.Banish();
 				}
 				state++;
@@ -65,9 +66,10 @@ namespace
 			}break;
 			case 6:
 			{
-				if (!Duel::SelectedCards().empty()) break;
+				auto selected = Duel::SelectedCards();
+				if (selected.empty()) break;
 
-				Duel::SelectedCards()[0].Move(Location::BANISHED);
+				selected[0].Move(Location::BANISHED);
 				state++;
 			}break;
 			case 7:
@@ -95,15 +97,17 @@ void Install_Trishula()
 		.ID(TRISHULA)
 		.Synchro([](std::vector<Card> materials)
 		{
+			int combinedLevel = 0;
 			int tuners = 0;
 			int nonTuners = 0;
 			for (auto& card : materials)
 			{
 				if (card.IsTuner()) tuners++;
 				else nonTuners++;
+				combinedLevel += card.level();
 			}
 
-			return tuners == 1 && nonTuners >= 2;
+			return tuners == 1 && nonTuners >= 2 && combinedLevel == 9;
 		})
 		.SynchroSummonTrigger()
 		.Effect({

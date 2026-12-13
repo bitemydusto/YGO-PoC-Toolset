@@ -31,6 +31,7 @@ namespace YGO
 	}
 	bool Zone::isEmpty()
 	{
+		if (index > 10) return true;
 		auto duel = Engine::Structures::Duel::getDuel();
 		return duel->players[this->side].cardZones[this->index].card.fullValue == 0;
 	}

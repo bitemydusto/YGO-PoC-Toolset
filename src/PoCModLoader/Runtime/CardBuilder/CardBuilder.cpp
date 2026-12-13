@@ -165,13 +165,13 @@ namespace YGO
 		definition.summonDefinition.summonRestriction = restriction;
 		return *this;
 	}
-	CardBuilder& CardBuilder::CustomNormalSummon(bool(*condition)(uint8_t side), SummonProcedure procedure)
+	CardBuilder& CardBuilder::CustomNormalSummon(std::function<bool(uint8_t side)> condition, SummonProcedure procedure)
 	{
 		definition.summonDefinition.normalSummonCondition = condition;
 		definition.summonDefinition.normalProcedure = procedure;
 		return *this;
 	}
-	CardBuilder& CardBuilder::CustomSpecialSummon(bool(*condition)(uint8_t side), SummonProcedure procedure)
+	CardBuilder& CardBuilder::CustomSpecialSummon(std::function<bool(uint8_t side)> condition, SummonProcedure procedure)
 	{
 		definition.summonDefinition.specialSummonCondition = condition;
 		definition.summonDefinition.specialProcedure = procedure;

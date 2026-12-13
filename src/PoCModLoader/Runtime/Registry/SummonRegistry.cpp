@@ -35,7 +35,7 @@ namespace Runtime::Registry
 		return specialSummonCustomTriggers[cardIntID & 0xFFF];
 	}
 
-	void RegisterSummonConditions(uint16_t cardID, SummonCondition normal, SummonCondition special)
+	void RegisterSummonConditions(uint16_t cardID, YGO::SummonCondition normal, YGO::SummonCondition special)
 	{
 		auto& c = summonConditions[IntID(cardID)];
 		if (c.normal || c.special) return;

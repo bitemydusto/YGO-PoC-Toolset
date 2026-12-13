@@ -8,14 +8,12 @@
 // Summon related data that the patches read. Tables are indexed by the card's int ID.
 namespace Runtime::Registry
 {
-	using SummonCondition = bool(*)(uint8_t side);
-
 	struct SummonConditions
 	{
-		SummonCondition normal = nullptr;
-		SummonCondition special = nullptr;
+		YGO::SummonCondition normal = nullptr;
+		YGO::SummonCondition special = nullptr;
 	};
-	void RegisterSummonConditions(uint16_t cardID, SummonCondition normal, SummonCondition special);
+	void RegisterSummonConditions(uint16_t cardID, YGO::SummonCondition normal, YGO::SummonCondition special);
 	SummonConditions* GetSummonConditions();
 
 	struct SummonProcedures

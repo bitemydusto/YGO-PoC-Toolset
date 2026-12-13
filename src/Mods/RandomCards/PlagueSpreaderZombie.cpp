@@ -11,12 +11,12 @@ namespace
 		auto player = self->sourcePlayer();
 		if (!player.CanSummon()) return true;
 		if (!player.HasFreeMonsterZone()) return true;
-		if (self->sourceCard().getLocation() != Location::GRAVE) return true;
 
 		switch (state)
 		{
 			case 0:
 			{
+				if (self->sourceCard().getLocation() != Location::GRAVE) return true;
 				summonZone = player.GetFreeMonsterZoneIndex();
 
 				auto inst = self->sourceCard().instance();

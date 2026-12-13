@@ -11,7 +11,7 @@ namespace Runtime::Patch::Input
 	namespace
 	{
 
-		bool __stdcall Dispatch_CardHover()
+		uint32_t __stdcall Dispatch_CardHover()
 		{
 			using namespace Engine::Addresses::Data::Input;
 			using Shared::Types::Location;
@@ -37,14 +37,14 @@ namespace Runtime::Patch::Input
 						{
 							if (Runtime::Registry::GetSummonConditions()[cardInExtra.GetIntID()].special(localSide))
 							{
-								return true;
+								return 1;
 							}
 						}
 						else
 						{
 							if (Runtime::Patch::Summon::GetSynchroCondition(cardInExtra.GetIntID(), localSide)(localSide))
 							{
-								return true;
+								return 1;
 							}
 						}
 					}
@@ -53,9 +53,12 @@ namespace Runtime::Patch::Input
 						auto procedure = Runtime::Registry::GetSummonProcedures()[cardInExtra.GetIntID()];
 						if (procedure.extra)
 						{
-							if (Runtime::Registry::GetSummonConditions()[cardInExtra.GetIntID()].special(localSide))
+							if (Runtime::Registry::GetSummonConditions()[cardInExtra.GetIntID()].special)
 							{
-								return true;
+								if (Runtime::Registry::GetSummonConditions()[cardInExtra.GetIntID()].special(localSide))
+								{
+									return 1;
+								}
 							}
 						}
 					}
@@ -70,11 +73,11 @@ namespace Runtime::Patch::Input
 					uint16_t cardIntID = duel->players[localSide].grave[i].GetIntID();
 					if (Runtime::Registry::GetActivatableGraveCards()[cardIntID])
 					{
-						return true;
+						return 2;
 					}
 				}
 			}
-			return false;
+			return 0;
 		}
 	}
 	__declspec(naked) void CardHover()
@@ -85,10 +88,16 @@ namespace Runtime::Patch::Input
 			PUSH EAX
 			CALL Dispatch_CardHover
 			TEST AL, AL
-			POP EAX
 			JZ hook_end
+			CMP AL, 2
+			JE hook_grave
+		hook_extra:
 			OR ESI, 0x400
+			JMP hook_end
+		hook_grave:
+			OR ESI, 0x8
 		hook_end:
+			POP EAX
 			MOV AX, SI
 			PUSH 0x005a0160
 			RET

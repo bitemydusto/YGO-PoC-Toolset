@@ -133,6 +133,15 @@ namespace YGO
 	{
 		return Engine::Functions::CardProperty::GetCardDef(Engine::Functions::CardProperty::GetCardIntId(cardID));
 	}
+	std::vector<Shared::Types::CardTag> Card::tags()
+	{
+		std::vector<Shared::Types::CardTag> tags;
+		for (const auto& tag : *Runtime::Registry::GetCardTags(this->id()))
+		{
+			tags.push_back(tag);
+		}
+		return tags;
+	}
 	void Card::Move(Location dest)
 	{
 		if (this->isNull() || this->location == Location::MONSTERZONE || this->location == Location::SPELLTRAPZONE || this->location == Location::FIELDZONE) return;

@@ -47,8 +47,8 @@ namespace YGO
 		static Zone LastMonsterSummoned();
 		// Returns the card that the player was hovering over
 		static Card SelectedHandCard();
-		static uint8_t NumberOfCardsOnField(bool(*filter)(Zone zone) = [](Zone zone) { return true; });
-		static uint8_t NumberOfCardsInLocation(Location location, bool(*filter)(Card card) = [](Card card) { return true; });
+		static uint8_t NumberOfCardsOnField(std::function<bool(Zone zone)> filter = [](Zone zone) { return true; });
+		static uint8_t NumberOfCardsInLocation(Location location, std::function<bool(Card card)> filter = [](Card card) { return true; });
 		static BattleResult BattleResult();
 	};
 }

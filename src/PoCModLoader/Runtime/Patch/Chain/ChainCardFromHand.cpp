@@ -1,6 +1,8 @@
 #include "Chain.h"
 #include "../../../Engine/Functions/CardProperty.h"
 #include "../../../Engine/Addresses/Data/GameState.h"
+#include "../../../Engine/Addresses/Data/Input.h"
+#include "../../../Shared/Types/Location.h"
 
 namespace Runtime::Patch::Chain
 {
@@ -11,7 +13,11 @@ namespace Runtime::Patch::Chain
 			if (cards == nullptr) return false;
 
 			uint16_t cardIntID = *(uint16_t*)Engine::Addresses::Data::GameState::LAST_CARD_USED & 0xfff;
-			if (Engine::Functions::CardProperty::GetCardType(cardIntID) < 0x15) return true;
+			if (Engine::Functions::CardProperty::GetCardType(cardIntID) < 0x15)
+			{
+				*(uint8_t*)(Engine::Addresses::Data::Input::SELECTED_CARD + 1) = (uint8_t)Shared::Types::Location::HAND;
+				return true;
+			}
 
 			return false;
 		}

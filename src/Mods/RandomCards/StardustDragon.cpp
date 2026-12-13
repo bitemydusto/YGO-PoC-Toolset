@@ -102,7 +102,9 @@ void Install_StardustDragon()
 		.Activatable()
 		.SpellSpeed(SpellSpeed::Quick)
 		.Effect({
-
+			.effect = Effect_StardustDragon,
+			.condition = Condition_StardustDragon,
+			.cost = Cost_StardustDragon
 			})
 		.Build();
 }

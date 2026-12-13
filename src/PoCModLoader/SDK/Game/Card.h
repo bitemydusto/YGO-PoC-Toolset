@@ -16,6 +16,7 @@ namespace YGO
 		using CardTag = Shared::Types::CardTag;
 		using Position = Shared::Types::Position;
 		using SpellSpeed = Shared::Types::SpellSpeed;
+		using CardTag = Shared::Types::CardTag;
 
 	public:
 		Card(uint32_t* cardDWORD, uint8_t side, Location location, int zone = -1);

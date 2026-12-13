@@ -217,6 +217,10 @@ namespace YGO
 	{
 		Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, 0, 0xf);
 	}
+	void Zone::Negate(bool untilEndOfTurn)
+	{
+		Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, 0, (untilEndOfTurn ? 1 : 2) << 4 | 0xf);
+	}
 
 	bool Zone::MonsterZone()
 	{
@@ -237,6 +241,22 @@ namespace YGO
 		{
 			const auto type = static_cast<ZoneEffectType>(duel->players[this->side].cardZones[this->index].zoneEffects[i].type & 0xf);
 			if (type == ZoneEffectType::OncePerTurnFlag)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+	bool Zone::IsNegated()
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		auto& z = duel->players[this->side].cardZones[this->index];
+		for (int i = 0; i < z.effectCount; i++)
+		{
+			uint8_t type = z.zoneEffects[i].type & 0xf;
+			uint8_t subType = z.zoneEffects[i].type >> 4;
+			if (type == 0xf && subType != 0)
 			{
 				return true;
 			}

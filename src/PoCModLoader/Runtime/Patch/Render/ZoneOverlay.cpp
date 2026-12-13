@@ -113,8 +113,9 @@ namespace Runtime::Patch::Render
 		void __stdcall Dispatch_ZoneOverlay(int actor, int renderer)
 		{
 			if (!actor) return;
-
 			uint16_t loc = *(uint16_t*)(actor + 0x24);
+			if ((loc & 0x8000) == 0 || (loc & 0x3E) > 0x14) return;
+
 			uint8_t  side = loc & 1;
 			uint8_t  place = ((loc & 0x3E) >> 1) + ((loc >> 6) & 0xFF);
 			if (place > 10) return;
@@ -142,10 +143,12 @@ namespace Runtime::Patch::Render
 		__asm
 		{
 		hook:
-			PUSH ESI
-			PUSH EDI
+			PUSHAD
+			PUSH DWORD PTR[ESP + 0x54]   // renderer: 0x34 + 0x20 (PUSHAD)
+			PUSH EDI                      // actor
 			CALL Dispatch_ZoneOverlay
-		hook_end:
+			POPAD
+		hook_end :
 			JMP[gZoneOverlayTrampoline]
 		}
 	}

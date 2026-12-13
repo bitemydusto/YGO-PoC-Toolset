@@ -51,6 +51,7 @@ namespace YGO
 		void ToDeck(bool top);
 		void ShuffleIntoDeck();
 		void AddOncePerTurnFlag();
+		void Negate(bool untilEndOfTurn = false);
 		void AddCustomCounter(const char* counterName);
 		void RemoveCustomCounter(const char* counterName);
 		uint8_t GetCustomCounter(const char* counterName);
@@ -60,6 +61,7 @@ namespace YGO
 		bool CanBeTributed(const Player& tributeBy);
 		bool CanBeTargeted();
 		bool UsedEffectThisTurn();
+		bool IsNegated();
 		bool AttackedThisTurn();
 
 		void MarkForTribute();

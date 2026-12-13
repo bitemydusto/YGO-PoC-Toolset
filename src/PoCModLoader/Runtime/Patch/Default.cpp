@@ -33,6 +33,9 @@ namespace Runtime::Patch
 		{
 			Runtime::Registry::RegisterFusion(fusions[0], { fusions[1], fusions[2], fusions[3] });
 		}
+
+		AddStockTags();
+		PatchStockCards();
 	}
 	void AddStockTags()
 	{

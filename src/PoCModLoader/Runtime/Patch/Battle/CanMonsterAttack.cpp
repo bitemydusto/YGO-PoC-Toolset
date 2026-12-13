@@ -8,7 +8,7 @@ namespace Runtime::Patch::Battle
 	{
 		bool __stdcall Dispatch_CanMonsterAttack(uint8_t side, uint8_t zone)
 		{
-			auto _zone = YGO::Duel::getPlayer(side).zone(zone);
+			auto _zone = YGO::Duel::getPlayer(side & 1).zone(zone);
 			auto condition = Runtime::Registry::GetCanMonsterAttackConditions(_zone.card().id());
 			if (condition)
 			{

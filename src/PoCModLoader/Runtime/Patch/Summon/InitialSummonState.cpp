@@ -23,7 +23,11 @@ namespace Runtime::Patch::Summon
 					else return 0xfd; // custom normal
 
 				}
-				return 0xfe; // custom special
+				else
+				{
+					if (!p.special) return 0;
+					else return 0xfe; // custom special
+				}
 			}
 			return 0;
 

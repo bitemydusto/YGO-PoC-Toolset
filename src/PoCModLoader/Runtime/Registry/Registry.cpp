@@ -131,13 +131,14 @@ namespace Runtime::Registry
 			YGO::Duel::currentEffectBlock = self;
 			return DispatchMainEffect(callback, self, target, mode);
 		}
-		bool __cdecl DispatchFilter(EffectBlock* self, EffectBlock* target, int mode)
+		bool __cdecl DispatchFilter(EffectBlock* self, uint16_t zoneSide)
 		{
 			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].filter;
 			if (!callback) return true;
 
 			YGO::Duel::currentEffectBlock = self;
-			return DispatchSubEffect(callback, self, target, mode);
+			auto ctx = EffectContext(self);
+			return callback(&ctx, YGO::Duel::getPlayer(zoneSide & 1).zone(zoneSide >> 8));
 		}
 		uint32_t __cdecl DispatchCondition(EffectBlock* self, EffectBlock* target, int mode)
 		{
@@ -145,7 +146,10 @@ namespace Runtime::Registry
 			if (!callback) return 1;
 			
 			YGO::Duel::currentEffectBlock = self;
-			return DispatchSubEffect(callback, self, target, mode);
+			auto selfCtx = EffectContext(self);
+			auto targetCtx = EffectContext(target);
+			int state = 0;
+			return callback(state, &selfCtx, target ? &targetCtx : nullptr) ? 1 : 0;
 		}
 		uint32_t __cdecl DispatchCost(EffectBlock* self, EffectBlock* target, int mode)
 		{

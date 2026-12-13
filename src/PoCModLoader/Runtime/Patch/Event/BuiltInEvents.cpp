@@ -50,7 +50,7 @@ namespace Runtime::Patch::Event
 					if (Runtime::Registry::GetSpiritMonsters()[cardIntID])
 					{
 						maskGen.zones[i][j] = true;
-						Engine::Functions::Action::FlashCardPortrait(j, cardIntID, 0);
+						Engine::Functions::Action::FlashCardPortrait(i, cardIntID, j);
 					}
 				}
 			}

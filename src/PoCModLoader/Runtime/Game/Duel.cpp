@@ -114,50 +114,68 @@ namespace YGO
 
 			for (size_t j = 0; j < 11; j++)
 			{
-				if (selectedCards.size() >= selectedDWORDs.size()) break;
-				if (*player.monsterZone(j).card().dword() == selectedDWORDs[selectedCards.size()])
+				for (size_t k = 0; k < selectedDWORDs.size(); k++)
 				{
-					selectedCards.push_back(player.monsterZone(j).card());
+					if (selectedCards.size() >= selectedDWORDs.size()) break;
+					if (*player.zone(j).card().dword() == selectedDWORDs[k])
+					{
+						selectedCards.push_back(player.zone(j).card());
+					}
 				}
 			}
 			for (size_t j = 0; j < player.cardsInHand(); j++)
 			{
-				if (selectedCards.size() >= selectedDWORDs.size()) break;
-				if (*player.hand(j).dword() == selectedDWORDs[selectedCards.size()])
+				for (size_t k = 0; k < selectedDWORDs.size(); k++)
 				{
-					selectedCards.push_back(player.hand(j));
+					if (selectedCards.size() >= selectedDWORDs.size()) break;
+					if (*player.hand(j).dword() == selectedDWORDs[k])
+					{
+						selectedCards.push_back(player.hand(j));
+					}
 				}
 			}
 			for (size_t j = 0; j < player.cardsInGrave(); j++)
 			{
-				if (selectedCards.size() >= selectedDWORDs.size()) break;
-				if (*player.grave(j).dword() == selectedDWORDs[selectedCards.size()])
+				for (size_t k = 0; k < selectedDWORDs.size(); k++)
 				{
-					selectedCards.push_back(player.grave(j));
+					if (selectedCards.size() >= selectedDWORDs.size()) break;
+					if (*player.grave(j).dword() == selectedDWORDs[k])
+					{
+						selectedCards.push_back(player.grave(j));
+					}
 				}
 			}
 			for (size_t j = 0; j < player.cardsInBanish(); j++)
 			{
-				if (selectedCards.size() >= selectedDWORDs.size()) break;
-				if (*player.banish(j).dword() == selectedDWORDs[selectedCards.size()])
+				for (size_t k = 0; k < selectedDWORDs.size(); k++)
 				{
-					selectedCards.push_back(player.banish(j));
+					if (selectedCards.size() >= selectedDWORDs.size()) break;
+					if (*player.banish(j).dword() == selectedDWORDs[k])
+					{
+						selectedCards.push_back(player.banish(j));
+					}
 				}
 			}
 			for (size_t j = 0; j < player.cardsInExtra(); j++)
 			{
-				if (selectedCards.size() >= selectedDWORDs.size()) break;
-				if (*player.extra(j).dword() == selectedDWORDs[selectedCards.size()])
+				for (size_t k = 0; k < selectedDWORDs.size(); k++)
 				{
-					selectedCards.push_back(player.extra(j));
+					if (selectedCards.size() >= selectedDWORDs.size()) break;
+					if (*player.extra(j).dword() == selectedDWORDs[k])
+					{
+						selectedCards.push_back(player.extra(j));
+					}
 				}
 			}
 			for (size_t j = 0; j < player.cardsInDeck(); j++)
 			{
-				if (selectedCards.size() >= selectedDWORDs.size()) break;
-				if (*player.deck(j).dword() == selectedDWORDs[selectedCards.size()])
+				for (size_t k = 0; k < selectedDWORDs.size(); k++)
 				{
-					selectedCards.push_back(player.deck(j));
+					if (selectedCards.size() >= selectedDWORDs.size()) break;
+					if (*player.deck(j).dword() == selectedDWORDs[k])
+					{
+						selectedCards.push_back(player.deck(j));
+					}
 				}
 			}
 		}

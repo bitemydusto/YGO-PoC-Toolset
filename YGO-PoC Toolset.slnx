@@ -5,12 +5,6 @@
     <Platform Name="x86" />
   </Configurations>
   <Folder Name="/Mods/">
-    <File Path="src/Mods/Cards.h" />
-    <File Path="src/Mods/EffectScripts.h" />
-    <File Path="src/Mods/FUN.h" />
-    <File Path="src/Mods/GameData.h" />
-    <File Path="src/Mods/HookAPI.h" />
-    <File Path="src/Mods/Utils.h" />
     <Project Path="src/Mods/GOAT/GOAT.vcxproj" Id="4a47c59c-4324-4502-9374-08b255f6af01" />
     <Project Path="src/Mods/GodCards/GodCards.vcxproj" Id="8e7a5a7d-2740-4130-b875-2de787417ee6">
       <Platform Solution="Release|Any CPU" Project="Win32" />

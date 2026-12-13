@@ -1,18 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
-    </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
-    </Filter>
     <Filter Include="Engine">
       <UniqueIdentifier>{d504a3f1-cd86-4cda-9227-c21e77310c32}</UniqueIdentifier>
     </Filter>
@@ -115,29 +103,11 @@
     <Filter Include="Runtime\Event">
       <UniqueIdentifier>{79324dbb-98ae-4602-9603-1d97608ea7e1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Legacy">
+      <UniqueIdentifier>{d3293182-73fb-4f25-8048-6b2cb093e8de}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="DllMain.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="HookManager.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="HookAPI.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="PatchLoader.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Lib.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="StockCards.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Tags.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Functions\CardProperty.cpp">
       <Filter>Engine\Functions</Filter>
     </ClCompile>
@@ -381,14 +351,11 @@
     <ClCompile Include="Runtime\Patch\Event\OnEffectResolve.cpp">
       <Filter>Runtime\Patch\Event</Filter>
     </ClCompile>
+    <ClCompile Include="Loader\DllMain.cpp">
+      <Filter>Loader</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="HookManager.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="PatchLoader.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Addresses\Data\Input.h">
       <Filter>Engine\Addresses\Data</Filter>
     </ClInclude>
@@ -631,6 +598,15 @@
     </ClInclude>
     <ClInclude Include="SDK\Version.h">
       <Filter>SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="Legacy\EffectScripts.h">
+      <Filter>Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Legacy\FUN.h">
+      <Filter>Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Legacy\GameData.h">
+      <Filter>Legacy</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

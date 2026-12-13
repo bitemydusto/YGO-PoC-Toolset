@@ -43,6 +43,7 @@ namespace YGO
 	}
 	uint16_t Card::intId()
 	{
+		if (this->isNull()) return 0;
 		return *(uint16_t*)(this->cardDWORD) & 0xFFF;
 	}
 	uint16_t Card::id()
@@ -55,10 +56,12 @@ namespace YGO
 	}
 	uint8_t Card::owner()
 	{
+		if (this->isNull()) return 0;
 		return (*(this->cardDWORD) >> 12) & 1;
 	}
 	uint32_t Card::instance()
 	{
+		if (this->isNull()) return 0;
 		return (uint32_t)((*(this->cardDWORD) >> 24) & 0x7F) * 2 + ((*(this->cardDWORD) >> 12) & 1);
 	}
 	const char* Card::name()
@@ -153,13 +156,13 @@ namespace YGO
 	}
 	void Card::MoveToDeck(bool top)
 	{
-		if (this->isNull() || this->location == Location::DECK) return;
+		if (this->isNull() || this->location == Location::DECK || this->location < Location::HAND) return;
 
 		uint8_t x = (uint8_t)(*(this->cardDWORD) >> 0xc);
 
 		Engine::Functions::Action::QueueCommand(
 			0x8e,
-			((((uint16_t)(char)(*(this->cardDWORD) >> 0x18) * 2 + (x & 1)) << 8) | this->side) & 0xff01 | 0x16,
+			((((uint16_t)(char)(*(this->cardDWORD) >> 0x18) * 2 + (x & 1)) << 8) | this->side) & 0xff01 | ((uint8_t)this->location) << 1,
 			((((uint16_t)(top == 0)) << 8) | (uint8_t)x) & 0xff01 | 0x1a,
 			0
 		);
@@ -294,9 +297,10 @@ namespace YGO
 	}
 	bool Card::WasProperlySummoned()
 	{
+		if (this->isNull()) return false;
+
 		auto card = Engine::Structures::Card();
 		card.fullValue = *this->cardDWORD;
-
 		return card.WasProperlySummoned();
 	}
 

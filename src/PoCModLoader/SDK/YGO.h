@@ -18,5 +18,6 @@
 #include "Version.h"
 
 #ifndef MODLOADER_EXPORTS
-extern "C" __declspec(dllexport) inline const uint32_t YGO_SdkVersion = YGO_SDK_VERSION;
+__declspec(selectany) uint32_t YGO_SdkVersion = YGO_SDK_VERSION;
+#pragma comment(linker, "/EXPORT:YGO_SdkVersion=?YGO_SdkVersion@@3IA,DATA")
 #endif

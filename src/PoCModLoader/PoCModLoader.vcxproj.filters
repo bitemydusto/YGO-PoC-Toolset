@@ -375,6 +375,9 @@
     <ClCompile Include="Runtime\Patch\Summon\SynchroSummon.cpp">
       <Filter>Runtime\Patch\Summon</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\OnCardSetFaceDown.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HookManager.h">

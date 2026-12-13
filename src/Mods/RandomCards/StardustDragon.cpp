@@ -49,7 +49,6 @@ namespace
 		if (self->sourceCard().getLocation() == Location::GRAVE)
 			return
 			self->sourcePlayer().CanSummon() &&
-			self->sourcePlayer().HasFreeMonsterZone() &&
 			self->sourcePlayer().HasFreeMonsterZone();
 
 		if (!target) return false;

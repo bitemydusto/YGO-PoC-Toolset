@@ -3,9 +3,10 @@
 
 namespace YGO
 {
-	PermanentEffect::PermanentEffect(uint16_t sourceID)
+	PermanentEffect::PermanentEffect(uint16_t sourceID, uint8_t param)
 	{
 		this->_sourceID = sourceID;
+		this->_param = param;
 	}
 	uint16_t PermanentEffect::sourceID() const
 	{
@@ -23,18 +24,5 @@ namespace YGO
 	uint8_t TemporaryEffect::duration()	const
 	{
 		return this->_duration;
-	}
-	CounterEffect::CounterEffect(uint16_t sourceID, uint8_t count)
-	{
-		this->_sourceID = sourceID;
-		this->_count = count;
-	}
-	uint16_t CounterEffect::sourceID() const
-	{
-		return this->_sourceID;
-	}
-	uint8_t CounterEffect::count() const
-	{
-		return this->_count;
 	}
 }

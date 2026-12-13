@@ -147,10 +147,15 @@ namespace
             uint16_t atkBuff = raLifePaid;
 			auto zone = self->sourceZone();
 
-			CounterEffect a1(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff & 0xff);
-			CounterEffect a2(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff >> 8 & 0xff);
-			CounterEffect d1(Cards::THE_WINGED_DRAGON_OF_RA, 0);
-			CounterEffect d2(Cards::THE_WINGED_DRAGON_OF_RA, 0);
+			PermanentEffect a1(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff & 0xff);
+			PermanentEffect a2(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff >> 8 & 0xff);
+			PermanentEffect d1(Cards::THE_WINGED_DRAGON_OF_RA, 0);
+			PermanentEffect d2(Cards::THE_WINGED_DRAGON_OF_RA, 0);
+
+			zone.AddEffect(&a1);
+			zone.AddEffect(&a2);
+			zone.AddEffect(&d1);
+			zone.AddEffect(&d2);
         }
         return true;
     }
@@ -314,10 +319,10 @@ namespace
 					uint16_t atkBuff = (tributes[0].atk + tributes[1].atk + tributes[2].atk);
                     uint16_t defBuff = (tributes[0].def + tributes[1].def + tributes[2].def);
 
-                    CounterEffect a1(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff & 0xff);
-                    CounterEffect a2(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff >> 8 & 0xff);
-                    CounterEffect d1(Cards::THE_WINGED_DRAGON_OF_RA, defBuff & 0xff);
-                    CounterEffect d2(Cards::THE_WINGED_DRAGON_OF_RA, defBuff >> 8 & 0xff);
+                    PermanentEffect a1(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff & 0xff);
+                    PermanentEffect a2(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff >> 8 & 0xff);
+                    PermanentEffect d1(Cards::THE_WINGED_DRAGON_OF_RA, defBuff & 0xff);
+                    PermanentEffect d2(Cards::THE_WINGED_DRAGON_OF_RA, defBuff >> 8 & 0xff);
 
 					zone.AddEffect(&a1);
 					zone.AddEffect(&a2);
@@ -427,9 +432,9 @@ namespace
         for (int i = 0; i < zone.effectCount(); i++)
         {
             auto effect = zone.effect(i);
-            if (auto e = dynamic_cast<CounterEffect*>(effect.get()); e && e->sourceID() == Cards::THE_WINGED_DRAGON_OF_RA)
+            if (auto e = dynamic_cast<PermanentEffect*>(effect.get()); e && e->sourceID() == Cards::THE_WINGED_DRAGON_OF_RA)
             {
-                values.push_back(e->count());
+                values.push_back(e->param());
             }
         }
         for (int i = 0; i < values.size(); i += 2)

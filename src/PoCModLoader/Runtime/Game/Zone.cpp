@@ -95,9 +95,8 @@ namespace YGO
 			uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
 			switch (type)
 			{
-			case ZoneEffectType::Permanent:   return std::make_unique<PermanentEffect>(id);
+			case ZoneEffectType::Permanent:   return std::make_unique<PermanentEffect>(id, zone.zoneEffects[i].value);
 			case ZoneEffectType::Temporary:   return std::make_unique<TemporaryEffect>(id, (zone.zoneEffects[i].type >> 4) + 1);
-			case ZoneEffectType::WithCounter: return std::make_unique<CounterEffect>(id, zone.zoneEffects[i].value);
 			}
 		}
 		return nullptr;
@@ -130,11 +129,6 @@ namespace YGO
 		if (auto e = dynamic_cast<TemporaryEffect*>(effect))
 		{
 			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), ((e->duration() - 1) << 4) | (uint8_t)ZoneEffectType::Temporary);
-			return;
-		}
-		if (auto e = dynamic_cast<CounterEffect*>(effect))
-		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), (e->count() << 8) | (uint8_t)ZoneEffectType::WithCounter);
 			return;
 		}
 	}

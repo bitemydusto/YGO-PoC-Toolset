@@ -12,6 +12,7 @@ namespace Runtime::Patch::Event
 		gSentToGraveTrampoline2 = InstallHook(0x00577d4b, 5, SentToGrave2);
 		gBanishOnLeavingFieldTrampoline = InstallHook(0x00576b58, 7, BanishOnLeavingField);
 		gCardLeavingFieldTrampoline = InstallHook(0x00576a80, 5, CardLeavingField);
+		gOnCardSetTrampoline = InstallHook(0x0056af9b, 5, OnCardSet);
 
 		// Both are end phase events, they run before the events registered by the mods
 		Runtime::Registry::RegisterPhaseEvent(Shared::Types::Phase::EndPhase, ReturnSpiritsToHand);

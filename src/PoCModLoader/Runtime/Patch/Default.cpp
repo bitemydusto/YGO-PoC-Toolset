@@ -187,6 +187,7 @@ namespace Runtime::Patch
 		{
 			return self->sourcePlayer().LP() > 5000 &&
 				self->sourcePlayer().CanSummon() &&
+				self->sourcePlayer().HasFreeMonsterZone() &&
 				self->sourcePlayer().NumberOfCardsInLocation(Location::EXTRA, [](Card card)
 					{
 						return !card.IsSynchro() && card.CanBeSummonedByEffect();

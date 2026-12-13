@@ -26,11 +26,13 @@ namespace YGO
 	class MOD_API PermanentEffect : public ZoneEffect
 	{
 	public:
-		PermanentEffect(uint16_t sourceID);
+		PermanentEffect(uint16_t sourceID, uint8_t param = 0);
 		uint16_t sourceID() const override; 
+		uint16_t param() const;
 
 	private:
 		uint16_t _sourceID;
+		uint8_t _param;
 	};
 	class MOD_API TemporaryEffect : public ZoneEffect
 	{
@@ -42,16 +44,5 @@ namespace YGO
 	private:
 		uint16_t _sourceID;
 		uint8_t _duration;
-	};
-	class MOD_API CounterEffect : public ZoneEffect
-	{
-	public:
-		CounterEffect(uint16_t sourceID, uint8_t count);
-		uint8_t count() const;
-		uint16_t sourceID() const override;
-
-	private:
-		uint16_t _sourceID;
-		uint8_t _count;
 	};
 }

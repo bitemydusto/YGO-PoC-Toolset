@@ -16,11 +16,11 @@ namespace
 			for (size_t i = 0; i < zone.effectCount(); i++)
 			{
 				auto effect = zone.effect(i);
-				if (auto e = dynamic_cast<CounterEffect*>(effect.get()))
+				if (auto e = dynamic_cast<PermanentEffect*>(effect.get()))
 				{
 					if (e->sourceID() == MIRAGE_OF_NIGHTMARE)
 					{
-						player.DiscardRandom(e->count());
+						player.DiscardRandom(e->param());
 						zone.RemoveEffect(*effect);
 						break;
 					}
@@ -31,7 +31,7 @@ namespace
 		{
 			int n = 4 - player.cardsInHand();
 
-			CounterEffect effect(self->sourceCard().id(), n);
+			PermanentEffect effect(self->sourceCard().id(), n);
 			self->sourceZone().AddEffect(&effect);
 			player.Draw(n);
 		}

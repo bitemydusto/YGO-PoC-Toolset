@@ -21,6 +21,9 @@ namespace Runtime::Patch::Event
 	inline void* gCardLeavingFieldTrampoline = nullptr;
 	void CardLeavingField();
 
+	inline void* gOnCardSetTrampoline = nullptr;
+	void OnCardSet();
+
 	// Built in phase events
 	void ReturnSpiritsToHand();
 	void ResetOncePerTurnFlags();

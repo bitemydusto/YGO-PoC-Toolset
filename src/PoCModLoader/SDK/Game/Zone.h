@@ -1,13 +1,18 @@
 #pragma once
 
 #include <vector>
+#include <string>
 #include "Card.h"
 #include "ZoneEffect.h"
 #include "../../Shared/Types/Types.h"
+#include "../Export.h"
+#include <memory>
 
 namespace YGO
 {
-	class Zone
+	class MOD_API Player;
+
+	class MOD_API Zone
 	{
 		using Position = Shared::Types::Position;
 		using Location = Shared::Types::Location;
@@ -15,6 +20,8 @@ namespace YGO
 	public:
 		Zone(uint8_t side, uint8_t index);
 
+		uint8_t getSide();
+		uint8_t getIndex();
 		bool isEmpty();
 		Card card();
 		bool faceUp();
@@ -25,16 +32,43 @@ namespace YGO
 		uint8_t deathCounters();
 
 		uint16_t effectCount();
-		std::vector<ZoneEffect> effects();
+		std::unique_ptr<ZoneEffect> effect(uint8_t index);
 		void AddEffect(ZoneEffect* effect);
+		void RemoveEffect(const ZoneEffect& effect);
+		std::vector<Zone> equippedCards();
+		void Target();
+		void Equip(Zone equipZone);
+		void Equip(Card equipCard);
+		int MoveToSpellTrapZone(bool toOpponent = false);
 		void Set();
 		void Flip(bool allowFlipTrigger = true);
 		void ToggleFaceUp(bool allowFlipTrigger = true);
 		void Destroy();
+		void ToGrave();
 		void Banish();
 		void ToHand();
+		void Tribute();
 		void ToDeck(bool top);
 		void ShuffleIntoDeck();
+		void AddOncePerTurnFlag();
+		void Negate(bool untilEndOfTurn = false);
+		void AddCustomCounter(const char* counterName);
+		void RemoveCustomCounter(const char* counterName);
+		uint8_t GetCustomCounter(const char* counterName);
+		void ResetAttackedThisTurn();
+
+		bool MonsterZone();
+		bool CanBeTributed(const Player& tributeBy);
+		bool CanBeTargeted();
+		bool UsedEffectThisTurn();
+		bool IsNegated();
+		bool AttackedThisTurn();
+
+		void MarkForTribute();
+		void MarkForFusion();
+		// Marks zone for sending to the given location.
+		// The zone will be sent when Duel::SendMarkedZones is called.
+		void Mark();
 	private:
 		uint8_t side;
 		uint8_t index;

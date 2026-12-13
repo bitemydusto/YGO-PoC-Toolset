@@ -81,9 +81,9 @@ namespace Engine::Functions::Action
 	{
 		reinterpret_cast<void(__cdecl*)(uint32_t)>(Addresses::Functions::Action::SET_SELECTED_ITEM_INDEX)(index);
 	}
-	void StoreTarget(int block, uint16_t value)
+	void StoreTarget(void* block, uint16_t value)
 	{
-		reinterpret_cast<void(__cdecl*)(int, uint16_t)>(Addresses::Functions::Action::STORE_TARGET)(block, value);
+		reinterpret_cast<void(__cdecl*)(void*, uint16_t)>(Addresses::Functions::Action::STORE_TARGET)(block, value);
 	}
 	void QueueCommand(uint16_t opCode, uint32_t arg0, uint32_t arg1, uint32_t flag)
 	{
@@ -177,13 +177,17 @@ namespace Engine::Functions::Action
 	{
 		reinterpret_cast<void(__cdecl*)()>(Addresses::Functions::Action::CLEAR_TRIBUTE_MARKS)();
 	}
+	void ClearFusionMark(uint8_t side, uint8_t loc, uint8_t col)
+	{
+		reinterpret_cast<void(__cdecl*)(uint8_t, uint8_t, uint8_t)>(Addresses::Functions::Action::CLEAR_FUSION_MARK)(side, loc, col);
+	}
 	void RemoveEffectEntity(uint32_t side, uint32_t zone, int effectIdx)
 	{
 		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t, int)>(Addresses::Functions::Action::REMOVE_EFFECT_ENTITY)(side, zone, effectIdx);
 	}
-	void TargetCard(uint32_t* param, uint32_t side, uint32_t zone)
+	void TargetZone(uint32_t* param, uint32_t side, uint32_t zone)
 	{
-		reinterpret_cast<void(__cdecl*)(uint32_t*, uint32_t, uint32_t)>(Addresses::Functions::Action::TARGET_CARD)(param, side, zone);
+		reinterpret_cast<void(__cdecl*)(uint32_t*, uint32_t, uint32_t)>(Addresses::Functions::Action::TARGET_ZONE)(param, side, zone);
 	}
 	void SpecialSummonFromHand(uint32_t playerIdx, uint32_t handIdx, uint32_t destZone, uint32_t packedTributes, uint32_t position)
 	{
@@ -204,5 +208,9 @@ namespace Engine::Functions::Action
 	uint32_t TargetFieldCard(uint32_t* param, int param2, int param3)
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(uint32_t*, int, int)>(Addresses::Functions::Action::TARGET_FIELD_CARD)(param, param2, param3);
+	}
+	void InitiateInteraction(uint8_t playerIdx, uint8_t mode, uint16_t arg0, uint16_t arg1)
+	{
+		reinterpret_cast<void(__cdecl*)(uint8_t, uint8_t, uint16_t, uint16_t)>(Addresses::Functions::Action::INITIATE_INTERACTION)(playerIdx, mode, arg0, arg1);
 	}
 }

@@ -54,6 +54,7 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.props" />
   </ImportGroup>
   <ImportGroup Label="Shared">
   </ImportGroup>
@@ -93,7 +94,7 @@
       <PreprocessorDefinitions>WIN32;MODLOADER_EXPORTS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <AdditionalIncludeDirectories>$(SolutionDir)src\Mods;$(SolutionDir)include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
@@ -115,7 +116,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(SolutionDir)src\Mods;$(SolutionDir)include</AdditionalIncludeDirectories>
       <Optimization>MaxSpeed</Optimization>
-      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -164,35 +165,110 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="DllMain.cpp" />
     <ClCompile Include="Engine\Functions\Action.cpp" />
     <ClCompile Include="Engine\Functions\CardProperty.cpp" />
+    <ClCompile Include="Engine\Functions\Deck.cpp" />
+    <ClCompile Include="Engine\Functions\EffectInfo.cpp" />
+    <ClCompile Include="Engine\Functions\Fusion.cpp" />
     <ClCompile Include="Engine\Functions\GameState.cpp" />
-    <ClCompile Include="HookAPI.cpp" />
-    <ClCompile Include="HookManager.cpp" />
-    <ClCompile Include="Lib.cpp" />
-    <ClCompile Include="ModLoader.cpp" />
-    <ClCompile Include="PatchLoader.cpp" />
+    <ClCompile Include="Engine\Functions\Predicate_fun.cpp" />
+    <ClCompile Include="Engine\Functions\Selection.cpp" />
+    <ClCompile Include="Loader\DllMain.cpp" />
+    <ClCompile Include="Loader\ModLoader.cpp" />
+    <ClCompile Include="Runtime\CardBuilder\CardBuilder.cpp" />
+    <ClCompile Include="Runtime\Effects\EffectContext.cpp" />
+    <ClCompile Include="Runtime\Event\Events.cpp" />
+    <ClCompile Include="Runtime\Game\BattleResult.cpp" />
     <ClCompile Include="Runtime\Game\Card.cpp" />
     <ClCompile Include="Runtime\Game\Duel.cpp" />
     <ClCompile Include="Runtime\Game\Player.cpp" />
     <ClCompile Include="Runtime\Game\Zone.cpp" />
     <ClCompile Include="Runtime\Game\ZoneEffect.cpp" />
     <ClCompile Include="Runtime\Operations\Actions.cpp" />
-    <ClCompile Include="SDK\Cards\CardBuilder.cpp" />
-    <ClCompile Include="StockCards.cpp" />
-    <ClCompile Include="Tags.cpp" />
+    <ClCompile Include="Runtime\Patch\Battle\AfterDamageCalculation.cpp" />
+    <ClCompile Include="Runtime\Patch\Battle\Battle.cpp" />
+    <ClCompile Include="Runtime\Patch\Battle\CanMonsterAttack.cpp" />
+    <ClCompile Include="Runtime\Patch\Battle\LosingBattle.cpp" />
+    <ClCompile Include="Runtime\Patch\Battle\StatChange.cpp" />
+    <ClCompile Include="Runtime\Patch\Chain\CanSideStartChain.cpp" />
+    <ClCompile Include="Runtime\Patch\Chain\Chain.cpp" />
+    <ClCompile Include="Runtime\Patch\Chain\ChainCardFromHand.cpp" />
+    <ClCompile Include="Runtime\Patch\Chain\CorrectResponseWindow.cpp" />
+    <ClCompile Include="Runtime\Patch\Chain\OnEffectActivated.cpp" />
+    <ClCompile Include="Runtime\Patch\Chain\SpellSpeed.cpp" />
+    <ClCompile Include="Runtime\Patch\Default.cpp" />
+    <ClCompile Include="Runtime\Patch\Effect\CardEffectScript.cpp" />
+    <ClCompile Include="Runtime\Patch\Effect\Effect.cpp" />
+    <ClCompile Include="Runtime\Patch\Effect\FusionRecipes.cpp" />
+    <ClCompile Include="Runtime\Patch\Event\BanishOnLeavingField.cpp" />
+    <ClCompile Include="Runtime\Patch\Event\BuiltInEvents.cpp" />
+    <ClCompile Include="Runtime\Patch\Event\CardLeavingField.cpp" />
+    <ClCompile Include="Runtime\Patch\Event\Event.cpp" />
+    <ClCompile Include="Runtime\Patch\Event\OnCardSetFaceDown.cpp" />
+    <ClCompile Include="Runtime\Patch\Event\OnEffectResolve.cpp" />
+    <ClCompile Include="Runtime\Patch\Event\Phase.cpp" />
+    <ClCompile Include="Runtime\Patch\Event\SentToGrave.cpp" />
+    <ClCompile Include="Runtime\Patch\Input\ActivatableGraveEffect.cpp" />
+    <ClCompile Include="Runtime\Patch\Input\CardHover.cpp" />
+    <ClCompile Include="Runtime\Patch\Input\Input.cpp" />
+    <ClCompile Include="Runtime\Patch\Input\InputProcess.cpp" />
+    <ClCompile Include="Runtime\Patch\Library\Album.cpp" />
+    <ClCompile Include="Runtime\Patch\Library\CardIds.cpp" />
+    <ClCompile Include="Runtime\Patch\Library\DeckBuilder.cpp" />
+    <ClCompile Include="Runtime\Patch\Library\Library.cpp" />
+    <ClCompile Include="Runtime\Patch\Library\LimitStatus.cpp" />
+    <ClCompile Include="Runtime\Patch\Patches.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\CanBeRevived.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\CanBeSpecialSummonedByEffect.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\CanBeTargeted.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\HasEffectInHand.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\HasInherentSpecialSummon.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\IsActivatable.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\IsActivatableSt.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\IsFlipMonster.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\IsUnaffectedBySpells.cpp" />
+    <ClCompile Include="Runtime\Patch\Predicate\Predicate.cpp" />
+    <ClCompile Include="Runtime\Patch\Render\Render.cpp" />
+    <ClCompile Include="Runtime\Patch\Render\ZoneOverlay.cpp" />
+    <ClCompile Include="Runtime\Patch\Summon\CustomSummon.cpp" />
+    <ClCompile Include="Runtime\Patch\Summon\InitialSummonState.cpp" />
+    <ClCompile Include="Runtime\Patch\Summon\NormalSummonCondition.cpp" />
+    <ClCompile Include="Runtime\Patch\Summon\SpecialSummonCondition.cpp" />
+    <ClCompile Include="Runtime\Patch\Summon\Summon.cpp" />
+    <ClCompile Include="Runtime\Patch\Summon\SummonMonster.cpp" />
+    <ClCompile Include="Runtime\Patch\Summon\SummonState.cpp" />
+    <ClCompile Include="Runtime\Patch\Summon\SummonTrigger.cpp" />
+    <ClCompile Include="Runtime\Patch\Summon\SynchroSummon.cpp" />
+    <ClCompile Include="Runtime\Patch\UI\HandCardSelection.cpp" />
+    <ClCompile Include="Runtime\Patch\UI\SelectionListPopulation.cpp" />
+    <ClCompile Include="Runtime\Patch\UI\UI.cpp" />
+    <ClCompile Include="Runtime\Registry\CardFlags.cpp" />
+    <ClCompile Include="Runtime\Registry\EventRegistry.cpp" />
+    <ClCompile Include="Runtime\Registry\Registry.cpp" />
+    <ClCompile Include="Runtime\Registry\SummonRegistry.cpp" />
+    <ClCompile Include="Shared\Logger\Logger.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="CRC.h" />
     <ClInclude Include="Engine\Addresses\Data\GameState.h" />
     <ClInclude Include="Engine\Addresses\Data\Input.h" />
+    <ClInclude Include="Engine\Addresses\Data\Misc.h" />
     <ClInclude Include="Engine\Addresses\Functions\Action.h" />
     <ClInclude Include="Engine\Addresses\Functions\CardProperty.h" />
+    <ClInclude Include="Engine\Addresses\Functions\Deck.h" />
+    <ClInclude Include="Engine\Addresses\Functions\Effect.h" />
+    <ClInclude Include="Engine\Addresses\Functions\Fusion.h" />
     <ClInclude Include="Engine\Addresses\Functions\GameState.h" />
+    <ClInclude Include="Engine\Addresses\Functions\Predicate.h" />
+    <ClInclude Include="Engine\Addresses\Functions\Selection.h" />
     <ClInclude Include="Engine\Functions\Action.h" />
     <ClInclude Include="Engine\Functions\CardProperty.h" />
+    <ClInclude Include="Engine\Functions\Deck.h" />
+    <ClInclude Include="Engine\Functions\EffectInfo.h" />
+    <ClInclude Include="Engine\Functions\Fusion.h" />
     <ClInclude Include="Engine\Functions\GameState.h" />
+    <ClInclude Include="Engine\Functions\Predicate.h" />
+    <ClInclude Include="Engine\Functions\Selection.h" />
+    <ClInclude Include="Engine\Structures\BattleResult.h" />
     <ClInclude Include="Engine\Structures\Card.h" />
     <ClInclude Include="Engine\Structures\CardZone.h" />
     <ClInclude Include="Engine\Structures\Duel.h" />
@@ -200,28 +276,56 @@
     <ClInclude Include="Engine\Structures\Player.h" />
     <ClInclude Include="Engine\Structures\SummonParam.h" />
     <ClInclude Include="Engine\Structures\ZoneEffect.h" />
-    <ClInclude Include="HookManager.h" />
-    <ClInclude Include="ModLoader.h" />
-    <ClInclude Include="PatchLoader.h" />
+    <ClInclude Include="Legacy\EffectScripts.h" />
+    <ClInclude Include="Legacy\FUN.h" />
+    <ClInclude Include="Legacy\GameData.h" />
+    <ClInclude Include="Loader\CRC.h" />
+    <ClInclude Include="Loader\ModLoader.h" />
     <ClInclude Include="Runtime\Operations\Actions.h" />
-    <ClInclude Include="SDK\Cards\CardBuilder.h" />
-    <ClInclude Include="SDK\Cards\CardDefinition.h" />
-    <ClInclude Include="SDK\Cards\SummonDefinition.h" />
+    <ClInclude Include="Runtime\Patch\Battle\Battle.h" />
+    <ClInclude Include="Runtime\Patch\Chain\Chain.h" />
+    <ClInclude Include="Runtime\Patch\Effect\Effect.h" />
+    <ClInclude Include="Runtime\Patch\Event\Event.h" />
+    <ClInclude Include="Runtime\Patch\Input\Input.h" />
+    <ClInclude Include="Runtime\Patch\Library\Library.h" />
+    <ClInclude Include="Runtime\Patch\Patch.h" />
+    <ClInclude Include="Runtime\Patch\Patches.h" />
+    <ClInclude Include="Runtime\Patch\Predicate\Predicate.h" />
+    <ClInclude Include="Runtime\Patch\Render\Render.h" />
+    <ClInclude Include="Runtime\Patch\Summon\Summon.h" />
+    <ClInclude Include="Runtime\Patch\UI\UI.h" />
+    <ClInclude Include="Runtime\Registry\CardFlags.h" />
+    <ClInclude Include="Runtime\Registry\EventRegistry.h" />
+    <ClInclude Include="Runtime\Registry\Registry.h" />
+    <ClInclude Include="Runtime\Registry\SummonRegistry.h" />
+    <ClInclude Include="SDK\CardBuilder\CardBuilder.h" />
+    <ClInclude Include="SDK\CardBuilder\CardDefinition.h" />
+    <ClInclude Include="SDK\CardBuilder\SummonDefinition.h" />
     <ClInclude Include="SDK\Effects\EffectCallbacks.h" />
+    <ClInclude Include="SDK\Effects\EffectContext.h" />
     <ClInclude Include="SDK\Event\Events.h" />
+    <ClInclude Include="SDK\Export.h" />
+    <ClInclude Include="SDK\Game\BattleResult.h" />
     <ClInclude Include="SDK\Game\Card.h" />
     <ClInclude Include="SDK\Game\Duel.h" />
     <ClInclude Include="SDK\Game\Player.h" />
     <ClInclude Include="SDK\Game\Zone.h" />
     <ClInclude Include="SDK\Game\ZoneEffect.h" />
+    <ClInclude Include="SDK\Patch.h" />
+    <ClInclude Include="SDK\Version.h" />
     <ClInclude Include="SDK\YGO.h" />
+    <ClInclude Include="Shared\Cards.h" />
+    <ClInclude Include="Shared\Logger\Logger.h" />
+    <ClInclude Include="Shared\Structures\DialogResult.h" />
     <ClInclude Include="Shared\Structures\EffectBlock.h" />
     <ClInclude Include="Shared\Structures\FieldMaskGenerator.h" />
+    <ClInclude Include="Shared\Types\Answer.h" />
     <ClInclude Include="Shared\Types\Attribute.h" />
     <ClInclude Include="Shared\Types\CardLimit.h" />
     <ClInclude Include="Shared\Types\CardSubType.h" />
     <ClInclude Include="Shared\Types\CardTag.h" />
     <ClInclude Include="Shared\Types\CardType.h" />
+    <ClInclude Include="Shared\Types\CursorPrompt.h" />
     <ClInclude Include="Shared\Types\DialogMode.h" />
     <ClInclude Include="Shared\Types\Location.h" />
     <ClInclude Include="Shared\Types\Phase.h" />
@@ -232,5 +336,6 @@
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.targets" />
   </ImportGroup>
 </Project>

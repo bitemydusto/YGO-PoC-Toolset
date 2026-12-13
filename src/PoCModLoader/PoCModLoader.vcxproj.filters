@@ -1,18 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
-    </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
-    </Filter>
     <Filter Include="Engine">
       <UniqueIdentifier>{d504a3f1-cd86-4cda-9227-c21e77310c32}</UniqueIdentifier>
     </Filter>
@@ -30,9 +18,6 @@
     </Filter>
     <Filter Include="SDK">
       <UniqueIdentifier>{8054e3ed-0e84-4fb3-9f38-c7ca96da0676}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="SDK\Cards">
-      <UniqueIdentifier>{3b176840-2967-4de2-8a31-4a685274b24c}</UniqueIdentifier>
     </Filter>
     <Filter Include="Shared">
       <UniqueIdentifier>{03e7fd14-97e9-41e0-a3be-de73f273a750}</UniqueIdentifier>
@@ -64,40 +49,70 @@
     <Filter Include="SDK\Event">
       <UniqueIdentifier>{c139d739-e3e5-4978-9dba-8dfd2baef6ff}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Loader">
+      <UniqueIdentifier>{db9959f1-c77d-4cc3-8973-89c375eead2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shared\Logger">
+      <UniqueIdentifier>{01943d1c-c894-405e-8667-803f7f2a7522}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch">
+      <UniqueIdentifier>{17d6a1c9-1b80-44cb-81a4-ad72eb87108e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\Predicate">
+      <UniqueIdentifier>{46e73bdb-5118-4c10-b411-fe5cabc7d423}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Registry">
+      <UniqueIdentifier>{839bd44c-fee5-4ecf-9792-ebafaab9aea5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\UI">
+      <UniqueIdentifier>{814bcf61-4800-4e24-aa61-8a0f62c9100a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\CardBuilder">
+      <UniqueIdentifier>{f7f32038-3272-47bf-987a-3198603ff8d6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="SDK\CardBuilder">
+      <UniqueIdentifier>{3b176840-2967-4de2-8a31-4a685274b24c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Effects">
+      <UniqueIdentifier>{e48f03d0-a64e-4b39-b0b1-826d60727a73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\Battle">
+      <UniqueIdentifier>{d757a8ec-c928-4937-b9a8-eaab2e97c218}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\Chain">
+      <UniqueIdentifier>{3cabe42b-25dd-4b2d-ae4a-13f8227c18c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\Effect">
+      <UniqueIdentifier>{2618fc99-6d1b-46b6-a56d-cbfb84fdb8ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\Event">
+      <UniqueIdentifier>{eb151538-02c1-4ef7-93c6-76739b3f1517}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\Input">
+      <UniqueIdentifier>{cf483804-f93c-4e23-ae36-2f1a6e19efc4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\Library">
+      <UniqueIdentifier>{5ded4cb2-603f-4613-8a38-c213cb456e60}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\Render">
+      <UniqueIdentifier>{7ff3db0b-a83f-4c5c-8443-d3d79663e27a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Patch\Summon">
+      <UniqueIdentifier>{82a373bd-b679-4a4e-a0b0-51364fc1f8e2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Event">
+      <UniqueIdentifier>{79324dbb-98ae-4602-9603-1d97608ea7e1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Legacy">
+      <UniqueIdentifier>{d3293182-73fb-4f25-8048-6b2cb093e8de}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="DllMain.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="ModLoader.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="HookManager.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="HookAPI.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="PatchLoader.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Lib.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="StockCards.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Tags.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Functions\CardProperty.cpp">
       <Filter>Engine\Functions</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Functions\Action.cpp">
       <Filter>Engine\Functions</Filter>
-    </ClCompile>
-    <ClCompile Include="SDK\Cards\CardBuilder.cpp">
-      <Filter>SDK\Cards</Filter>
     </ClCompile>
     <ClCompile Include="Runtime\Game\Duel.cpp">
       <Filter>Runtime\Game</Filter>
@@ -120,20 +135,227 @@
     <ClCompile Include="Runtime\Operations\Actions.cpp">
       <Filter>Runtime\Operations</Filter>
     </ClCompile>
+    <ClCompile Include="Shared\Logger\Logger.cpp">
+      <Filter>Shared\Logger</Filter>
+    </ClCompile>
+    <ClCompile Include="Loader\ModLoader.cpp">
+      <Filter>Loader</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Patches.cpp">
+      <Filter>Runtime\Patch</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\Predicate.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Registry\Registry.cpp">
+      <Filter>Runtime\Registry</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\CanBeRevived.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\UI\UI.cpp">
+      <Filter>Runtime\Patch\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\UI\SelectionListPopulation.cpp">
+      <Filter>Runtime\Patch\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\UI\HandCardSelection.cpp">
+      <Filter>Runtime\Patch\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\CardBuilder\CardBuilder.cpp">
+      <Filter>Runtime\CardBuilder</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Effects\EffectContext.cpp">
+      <Filter>Runtime\Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\IsFlipMonster.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\CanBeSpecialSummonedByEffect.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\CanBeTargeted.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\HasEffectInHand.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\HasInherentSpecialSummon.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\IsActivatable.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\IsActivatableSt.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Predicate\IsUnaffectedBySpells.cpp">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Battle\AfterDamageCalculation.cpp">
+      <Filter>Runtime\Patch\Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Battle\Battle.cpp">
+      <Filter>Runtime\Patch\Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Battle\CanMonsterAttack.cpp">
+      <Filter>Runtime\Patch\Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Battle\LosingBattle.cpp">
+      <Filter>Runtime\Patch\Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Battle\StatChange.cpp">
+      <Filter>Runtime\Patch\Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Chain\CanSideStartChain.cpp">
+      <Filter>Runtime\Patch\Chain</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Chain\Chain.cpp">
+      <Filter>Runtime\Patch\Chain</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Chain\ChainCardFromHand.cpp">
+      <Filter>Runtime\Patch\Chain</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Chain\CorrectResponseWindow.cpp">
+      <Filter>Runtime\Patch\Chain</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Chain\OnEffectActivated.cpp">
+      <Filter>Runtime\Patch\Chain</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Chain\SpellSpeed.cpp">
+      <Filter>Runtime\Patch\Chain</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Effect\CardEffectScript.cpp">
+      <Filter>Runtime\Patch\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Effect\Effect.cpp">
+      <Filter>Runtime\Patch\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Effect\FusionRecipes.cpp">
+      <Filter>Runtime\Patch\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\BanishOnLeavingField.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\BuiltInEvents.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\CardLeavingField.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\Event.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\Phase.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\SentToGrave.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Input\ActivatableGraveEffect.cpp">
+      <Filter>Runtime\Patch\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Input\CardHover.cpp">
+      <Filter>Runtime\Patch\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Input\Input.cpp">
+      <Filter>Runtime\Patch\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Input\InputProcess.cpp">
+      <Filter>Runtime\Patch\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Library\Album.cpp">
+      <Filter>Runtime\Patch\Library</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Library\CardIds.cpp">
+      <Filter>Runtime\Patch\Library</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Library\DeckBuilder.cpp">
+      <Filter>Runtime\Patch\Library</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Library\Library.cpp">
+      <Filter>Runtime\Patch\Library</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Library\LimitStatus.cpp">
+      <Filter>Runtime\Patch\Library</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Render\Render.cpp">
+      <Filter>Runtime\Patch\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Render\ZoneOverlay.cpp">
+      <Filter>Runtime\Patch\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Summon\CustomSummon.cpp">
+      <Filter>Runtime\Patch\Summon</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Summon\InitialSummonState.cpp">
+      <Filter>Runtime\Patch\Summon</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Summon\NormalSummonCondition.cpp">
+      <Filter>Runtime\Patch\Summon</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Summon\SpecialSummonCondition.cpp">
+      <Filter>Runtime\Patch\Summon</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Summon\Summon.cpp">
+      <Filter>Runtime\Patch\Summon</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Summon\SummonMonster.cpp">
+      <Filter>Runtime\Patch\Summon</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Summon\SummonState.cpp">
+      <Filter>Runtime\Patch\Summon</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Summon\SummonTrigger.cpp">
+      <Filter>Runtime\Patch\Summon</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Functions\Deck.cpp">
+      <Filter>Engine\Functions</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Functions\EffectInfo.cpp">
+      <Filter>Engine\Functions</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Functions\Fusion.cpp">
+      <Filter>Engine\Functions</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Functions\Selection.cpp">
+      <Filter>Engine\Functions</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Registry\CardFlags.cpp">
+      <Filter>Runtime\Registry</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Registry\EventRegistry.cpp">
+      <Filter>Runtime\Registry</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Registry\SummonRegistry.cpp">
+      <Filter>Runtime\Registry</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Default.cpp">
+      <Filter>Runtime\Patch</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Event\Events.cpp">
+      <Filter>Runtime\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Functions\Predicate_fun.cpp">
+      <Filter>Engine\Functions</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Game\BattleResult.cpp">
+      <Filter>Runtime\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Summon\SynchroSummon.cpp">
+      <Filter>Runtime\Patch\Summon</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\OnCardSetFaceDown.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\OnEffectResolve.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Loader\DllMain.cpp">
+      <Filter>Loader</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ModLoader.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="HookManager.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="PatchLoader.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="CRC.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Addresses\Data\Input.h">
       <Filter>Engine\Addresses\Data</Filter>
     </ClInclude>
@@ -154,9 +376,6 @@
     </ClInclude>
     <ClInclude Include="SDK\YGO.h">
       <Filter>SDK</Filter>
-    </ClInclude>
-    <ClInclude Include="SDK\Cards\CardDefinition.h">
-      <Filter>SDK\Cards</Filter>
     </ClInclude>
     <ClInclude Include="Shared\Types\Attribute.h">
       <Filter>Shared\Types</Filter>
@@ -209,9 +428,6 @@
     <ClInclude Include="Engine\Structures\EffectScript.h">
       <Filter>Engine\Structures</Filter>
     </ClInclude>
-    <ClInclude Include="SDK\Cards\CardBuilder.h">
-      <Filter>SDK\Cards</Filter>
-    </ClInclude>
     <ClInclude Include="SDK\Game\Card.h">
       <Filter>SDK\Game</Filter>
     </ClInclude>
@@ -242,9 +458,6 @@
     <ClInclude Include="Shared\Types\CardLimit.h">
       <Filter>Shared\Types</Filter>
     </ClInclude>
-    <ClInclude Include="SDK\Cards\SummonDefinition.h">
-      <Filter>SDK\Cards</Filter>
-    </ClInclude>
     <ClInclude Include="Shared\Types\SpellSpeed.h">
       <Filter>Shared\Types</Filter>
     </ClInclude>
@@ -256,6 +469,144 @@
     </ClInclude>
     <ClInclude Include="Shared\Structures\FieldMaskGenerator.h">
       <Filter>Shared\Structures</Filter>
+    </ClInclude>
+    <ClInclude Include="Loader\ModLoader.h">
+      <Filter>Loader</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Logger\Logger.h">
+      <Filter>Shared\Logger</Filter>
+    </ClInclude>
+    <ClInclude Include="Loader\CRC.h">
+      <Filter>Loader</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Patches.h">
+      <Filter>Runtime\Patch</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Predicate\Predicate.h">
+      <Filter>Runtime\Patch\Predicate</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Registry\Registry.h">
+      <Filter>Runtime\Registry</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\UI\UI.h">
+      <Filter>Runtime\Patch\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Export.h">
+      <Filter>SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Cards.h">
+      <Filter>Shared</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Effects\EffectContext.h">
+      <Filter>SDK\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\CardBuilder\CardBuilder.h">
+      <Filter>SDK\CardBuilder</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\CardBuilder\CardDefinition.h">
+      <Filter>SDK\CardBuilder</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\CardBuilder\SummonDefinition.h">
+      <Filter>SDK\CardBuilder</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Battle\Battle.h">
+      <Filter>Runtime\Patch\Battle</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Chain\Chain.h">
+      <Filter>Runtime\Patch\Chain</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Effect\Effect.h">
+      <Filter>Runtime\Patch\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Event\Event.h">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Input\Input.h">
+      <Filter>Runtime\Patch\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Library\Library.h">
+      <Filter>Runtime\Patch\Library</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Render\Render.h">
+      <Filter>Runtime\Patch\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Summon\Summon.h">
+      <Filter>Runtime\Patch\Summon</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Addresses\Data\Misc.h">
+      <Filter>Engine\Addresses\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Addresses\Functions\Deck.h">
+      <Filter>Engine\Addresses\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Addresses\Functions\Effect.h">
+      <Filter>Engine\Addresses\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Addresses\Functions\Fusion.h">
+      <Filter>Engine\Addresses\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Addresses\Functions\Selection.h">
+      <Filter>Engine\Addresses\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Functions\Deck.h">
+      <Filter>Engine\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Functions\EffectInfo.h">
+      <Filter>Engine\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Functions\Fusion.h">
+      <Filter>Engine\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Functions\Selection.h">
+      <Filter>Engine\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Registry\CardFlags.h">
+      <Filter>Runtime\Registry</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Registry\EventRegistry.h">
+      <Filter>Runtime\Registry</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Registry\SummonRegistry.h">
+      <Filter>Runtime\Registry</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Structures\DialogResult.h">
+      <Filter>Shared\Structures</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Types\Answer.h">
+      <Filter>Shared\Types</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Addresses\Functions\Predicate.h">
+      <Filter>Engine\Addresses\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Functions\Predicate.h">
+      <Filter>Engine\Functions</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Types\CursorPrompt.h">
+      <Filter>Shared\Types</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Game\BattleResult.h">
+      <Filter>SDK\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Structures\BattleResult.h">
+      <Filter>Engine\Structures</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Patch\Patch.h">
+      <Filter>Runtime\Patch</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Patch.h">
+      <Filter>SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Version.h">
+      <Filter>SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="Legacy\EffectScripts.h">
+      <Filter>Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Legacy\FUN.h">
+      <Filter>Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="Legacy\GameData.h">
+      <Filter>Legacy</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

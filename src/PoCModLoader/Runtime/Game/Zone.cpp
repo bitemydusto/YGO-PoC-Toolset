@@ -5,27 +5,40 @@
 #include "../Operations/Actions.h"
 #include "../../Shared/Structures/FieldMaskGenerator.h"
 #include "../../Shared/Types/Types.h"
+#include "../../Engine/Functions/CardProperty.h"
+#include "../../Engine/Functions/Predicate.h"
+#include "../../Shared/Logger/Logger.h"
+#include <fstream>
+
 
 namespace YGO
 {
+	using EffectBlock = Shared::Structures::EffectBlock;
+
 	Zone::Zone(uint8_t side, uint8_t index)
 	{
 		this->side = side;
 		this->index = index;
 	}
 
+	uint8_t  Zone::getSide()
+	{
+		return this->side;
+	}
+	uint8_t  Zone::getIndex()
+	{
+		return this->index;
+	}
 	bool Zone::isEmpty()
 	{
+		if (index > 10) return true;
 		auto duel = Engine::Structures::Duel::getDuel();
 		return duel->players[this->side].cardZones[this->index].card.fullValue == 0;
 	}
 	Card Zone::card()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return Card(
-			&duel->players[this->side].cardZones[this->index].card.fullValue,
-			this->side,
-			this->index < 5 ? Shared::Types::Location::MONSTERZONE : Shared::Types::Location::SPELLTRAPZONE);
+		return Card(&duel->players[this->side].cardZones[this->index].card.fullValue, this->side, Location(this->index < 5 ? 0 : (this->index < 10 ? 5 : 10)), this->index);
 	}
 	bool Zone::faceUp()
 	{
@@ -57,52 +70,80 @@ namespace YGO
 	}
 	uint16_t Zone::effectCount()
 	{
-		auto duel = Engine::Structures::Duel::getDuel();
-		return duel->players[this->side].cardZones[this->index].effectCount;
+		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
+		uint16_t n = 0;
+		for (size_t i = 0; i < zone.effectCount; i++)
+		{
+			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
+			if (type == ZoneEffectType::Permanent || type == ZoneEffectType::Temporary)
+			{
+				n++;
+			}
+		}
+		return n;
 	}
-	std::vector<ZoneEffect> Zone::effects()
+	std::unique_ptr<ZoneEffect> Zone::effect(uint8_t index)
 	{
-		std::vector<ZoneEffect> effects;
+		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
+		uint8_t n = 0;
+		for (size_t i = 0; i < zone.effectCount; i++)
+		{
+			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
+			if (type != ZoneEffectType::Permanent && type != ZoneEffectType::Temporary) continue;
+			if (n++ != index) continue;
+
+			uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
+			switch (type)
+			{
+			case ZoneEffectType::Permanent:   return std::make_unique<PermanentEffect>(id, zone.zoneEffects[i].value);
+			case ZoneEffectType::Temporary:   return std::make_unique<TemporaryEffect>(id, (zone.zoneEffects[i].type >> 4) + 1);
+			}
+		}
+		return nullptr;
+	}
+	std::vector<Zone> Zone::equippedCards()
+	{
+		std::vector<Zone> equipped;
 		auto duel = Engine::Structures::Duel::getDuel();
 		for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
 		{
-			const auto type = static_cast<ZoneEffectType>(duel->players[this->side].cardZones[this->index].zoneEffects[i].type & 0x0f);
-			switch (type)
+			const auto& zone = duel->players[this->side].cardZones[this->index];
+			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
+			if (type == ZoneEffectType::Equip)
 			{
-				case ZoneEffectType::Equip:
-				{
-					// Not implemented yet
-				}break;
-				case ZoneEffectType::Absorb:
-				{
-					// Not implemented yet
-				}break;
-				case ZoneEffectType::Permanent:
-				{
-					// Not implemented yet
-				}break;
+				uint16_t loc = zone.zoneEffectIDs[i];
+				uint8_t equipSide = loc & 0x1;
+				uint8_t equipZone = loc >> 8 & 0xff;
+				equipped.push_back(Zone(equipSide, equipZone));
 			}
 		}
-
-		return effects;
+		return equipped;
 	}
 	void Zone::AddEffect(ZoneEffect* effect)
 	{
 		if (auto e = dynamic_cast<PermanentEffect*>(effect))
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->source->id(), (uint8_t)ZoneEffectType::Permanent);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), (e->param() << 8) | (uint8_t)ZoneEffectType::Permanent);
 			return;
 		}
 		if (auto e = dynamic_cast<TemporaryEffect*>(effect))
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->source->id(), (e->duration << 4) | (uint8_t)ZoneEffectType::Temporary);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), ((e->duration() - 1) << 4) | (uint8_t)ZoneEffectType::Temporary);
 			return;
 		}
-		if (auto e = dynamic_cast<CounterEffect*>(effect))
+	}
+	void Zone::RemoveEffect(const ZoneEffect& effect)
+	{
+		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
+		for (size_t i = 0; i < zone.effectCount; i++)
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->source->id(), (e->count << 8) | (uint8_t)ZoneEffectType::WithCounter);
-			return;
+			if (zone.zoneEffectIDs[i] == Engine::Functions::CardProperty::GetCardIntId(effect.sourceID()))
+			{
+				Engine::Functions::Action::RemoveEffectEntity(this->side, this->index, i);
+				return;
+			}
 		}
+
 	}
 	void Zone::Set()
 	{
@@ -131,14 +172,24 @@ namespace YGO
 		Shared::Structures::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
-		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock, maskGen.GenerateMask(), Location::GRAVE, 2);
+		auto block = Duel::currentEffectBlock;
+		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::GRAVE, 2);
+	}
+	void Zone::ToGrave()
+	{
+		Shared::Structures::FieldMaskGenerator maskGen;
+		maskGen.zones[this->side][this->index] = true;
+
+		auto block = Duel::currentEffectBlock;
+		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::GRAVE, 0);
 	}
 	void Zone::Banish()
 	{
 		Shared::Structures::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
-		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock, maskGen.GenerateMask(), Location::BANISHED, 0);
+		auto block = Duel::currentEffectBlock;
+		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), Location::BANISHED, 0);
 	}
 	void Zone::ToHand()
 	{
@@ -146,7 +197,12 @@ namespace YGO
 		maskGen.zones[this->side][this->index] = true;
 		bool extra = this->card().subType() == Shared::Types::CardSubType::FUSION;
 
-		Engine::Functions::Action::SendCardFromField(Duel::getCurrentEffectBlock, maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
+		auto block = Duel::currentEffectBlock;
+		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), extra ? Location::EXTRA : Location::HAND, 0);
+	}
+	void Zone::Tribute()
+	{
+		Engine::Functions::Action::TributeZone(this->side, this->index);
 	}
 	void Zone::ToDeck(bool top)
 	{
@@ -156,5 +212,163 @@ namespace YGO
 	{
 		this->card().MoveToDeck(true);
 		Duel::getPlayer(this->side).ShuffleDeck();
+	}
+	void Zone::AddOncePerTurnFlag()
+	{
+		Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, 0, 0xf);
+	}
+	void Zone::Negate(bool untilEndOfTurn)
+	{
+		Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, 0, (untilEndOfTurn ? 1 : 2) << 4 | 0xf);
+		uint16_t opcode = (uint16_t)((this->side << 15) | 0xB1);
+
+		Engine::Functions::Action::QueueCommand(opcode, this->index, 1, 0);
+	}
+
+	bool Zone::MonsterZone()
+	{
+		return this->index < 5;
+	}
+	bool Zone::CanBeTributed(const Player& tributeBy)
+	{
+		return Engine::Functions::GameState::CanBeTributed(tributeBy.playerIndex, this->side, this->index) != 0;
+	}
+	bool Zone::CanBeTargeted()
+	{
+		return Engine::Functions::Predicate::CanBeTargeted(this->side, this->index);
+	}
+	bool Zone::UsedEffectThisTurn()
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
+		{
+			uint8_t type = duel->players[this->side].cardZones[this->index].zoneEffects[i].type;
+			if (type == 0xf) return true;
+		}
+
+		return false;
+	}
+	bool Zone::IsNegated()
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		auto& z = duel->players[this->side].cardZones[this->index];
+		for (int i = 0; i < z.effectCount; i++)
+		{
+			uint8_t type = z.zoneEffects[i].type & 0xf;
+			uint8_t subType = z.zoneEffects[i].type >> 4;
+			if (type == 0xf && subType != 0)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+	void Zone::MarkForTribute()
+	{
+		Engine::Functions::Action::MarkZoneForTribute(this->side, this->index);
+	}
+	void Zone::MarkForFusion()
+	{
+		auto loc = this->index < 5 ? Location::MONSTERZONE : (this->index < 10 ? Location::SPELLTRAPZONE : Location::FIELDZONE);
+		auto col = loc == Location::FIELDZONE ? 0 : this->index % 5;
+
+		Engine::Functions::Action::MarkCardForFusion(this->side, loc, col);
+	}
+	void Zone::Mark()
+	{
+		Duel::AddMarkedZone(*this);
+	}
+	void Zone::AddCustomCounter(const char* counterName)
+	{
+		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(std::string(counterName) + "_counter.bmp");
+
+		if (spriteIndex > -1)
+		{
+			uint16_t effectPack = spriteIndex << 8 | 0xe;
+
+			uint16_t id = Engine::Functions::CardProperty::GetCardId(((EffectBlock*)Duel::currentEffectBlock)->GetIntID());
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, id, effectPack);
+			return;
+
+		}
+
+		Shared::Logger::Log("Failed to add counter, could not find \"" + std::string(counterName) + "_counter.bmp\" in data/j/duel/card/card.txt");
+	}
+	void Zone::RemoveCustomCounter(const char* counterName)
+	{
+		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(std::string(counterName) + "_counter.bmp");
+		if (spriteIndex > -1)
+		{
+			auto duel = Engine::Structures::Duel::getDuel();
+			for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
+			{
+				auto zoneEffect = duel->players[this->side].cardZones[this->index].zoneEffects[i];
+				if ((zoneEffect.type & 0xf) == 0xe && zoneEffect.value == spriteIndex)
+				{
+					Engine::Functions::Action::RemoveEffectEntity(this->side, this->index, i);
+					return;
+				}
+			}
+			return;
+		}
+		Shared::Logger::Log("Failed to remove counter, could not find \"" + std::string(counterName) + "_counter.bmp\" in data/j/duel/card/card.txt");
+	}
+	uint8_t Zone::GetCustomCounter(const char* counterName)
+	{
+		int spriteIndex = Runtime::Operations::Actions::GetZoneSpriteIndex(std::string(counterName) + "_counter.bmp");
+
+		if (spriteIndex > -1)
+		{
+			auto duel = Engine::Structures::Duel::getDuel();
+
+			uint8_t n = 0;
+			for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
+			{
+				auto zoneEffect = duel->players[this->side].cardZones[this->index].zoneEffects[i];
+				if ((zoneEffect.type & 0xf) == 0xe && zoneEffect.value == spriteIndex)
+				{
+					n++;
+				}
+			}
+			return n;
+		}
+
+		Shared::Logger::Log("Failed to get counter, could not find \"" + std::string(counterName) + "_counter.bmp\" in data/j/duel/card/card.txt");
+		return 0;
+	}
+	void Zone::Target()
+	{
+		Engine::Functions::Action::TargetZone((uint32_t*)Duel::currentEffectBlock, this->side, this->index);
+	}
+	void Zone::Equip(Zone equipZone)
+	{
+		int destZone = equipZone.MoveToSpellTrapZone(equipZone.side != this->side);
+		if (destZone < 0) return;
+
+		Engine::Functions::Action::EquipCard(equipZone.side, destZone << 8 | this->side, this->index << 8 | this->side, 1);
+	}
+	void Zone::Equip(Card equipCard)
+	{
+
+	}
+	int Zone::MoveToSpellTrapZone(bool toOpponent)
+	{
+		if (this->isEmpty() || this->index > 4) return -1;
+		int idx = Runtime::Operations::Actions::GetEmptySpellTrapZone(this->side ^ (toOpponent ? 1 : 0));
+		if (idx < 0) return -1;
+
+		Engine::Functions::Action::MoveCardOnTheField((uint8_t*)Duel::currentEffectBlock, this->side, this->index, this->side ^ (toOpponent ? 1 : 0), idx);
+		return idx;
+	}
+	bool Zone::AttackedThisTurn()
+	{
+		const auto& player = Engine::Structures::Duel::getDuel()->players[this->side];
+		return ((1 << this->index) & player.alreadyAttackedZones) != 0;
+	}
+	void Zone::ResetAttackedThisTurn()
+	{
+		auto& player = Engine::Structures::Duel::getDuel()->players[this->side];
+		player.alreadyAttackedZones &= ~(1 << this->index);
 	}
 }

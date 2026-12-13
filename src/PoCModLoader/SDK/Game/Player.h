@@ -1,17 +1,21 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include "Card.h"
 #include "Zone.h"
 #include "../../Shared/Types/Types.h"
+#include "../Export.h"
 
 namespace YGO
 {
-	class Player
+	class MOD_API Player
 	{
 		using Location = Shared::Types::Location;
 
 	public:
+		uint8_t playerIndex;
+
 		Player(uint8_t index);
 
 		Player opponent();
@@ -44,28 +48,46 @@ namespace YGO
 		void GainLP(uint16_t amount);
 		void PayLP(uint16_t amount);
 		void Mill(uint8_t count = 1, bool banish = false);
-		void Discard(uint8_t handIndex, bool banish = false);
-		void DiscardRandom(uint8_t count = 1, bool banish = false);
+		void Discard(uint8_t handIndex, bool byOpponent = false);
+		void DiscardRandom(uint8_t count = 1, bool byOpponent = false);
 		// Make the player discard the given number of cards
-		void ForceDiscard(uint8_t count = 1, bool byEffect = true);
+		void ForceDiscard(uint8_t count = 1, bool byOpponent = false);
 		void MoveCardFromHandToDeck(uint8_t handIndex, bool top);
 		// Plays random hand picker animation and returns a random card from the hand
 		Card GetRandomCardInHand();
 		void RevealTopCard();
 		// Rolls a dice and returns the result (1-6)
-		uint8_t RollDice();
+		uint8_t RollDice(Card* source = nullptr);
 		// Rolls a dice with a predetermined result (1-6)
-		void RollRiggedDice(uint8_t roll);
+		void RollRiggedDice(uint8_t roll, Card* source = nullptr);
 		// Opens the card selection menu for the player. Add cards to the "list" vector inside the callback function to populate the selection menu.
 		// The "selectionCount" parameter specifies how many cards the player can select.
 		// The "location" parameter specifies where the cards are located, for the purpose of displaying the icons above the cards in the selection menu.
-		void OpenSelectionMenu(uint8_t selectionCount, Location location, void(*)(std::vector<Card>& list));
+		void OpenSelectionMenu(uint8_t selectionCount, Location location, std::function<void(std::vector<Card>& list)> callback);
 		void ShuffleDeck();
+		void SetNormalSummonedThisTurn(bool summoned);
+		// Makes the player select a card from their hand that satisfies the given filter function (optional)
+		// Returns true only if there were valid cards to select
+		bool SelectCardInHand(bool(*filter)(Card card) = [](Card card) { return true; });
 		
 		bool CanSummon();
+		bool NormalSummonedThisTurn();
+		bool HasFreeMonsterZone();
+		bool HasFreeSpellTrapZone();
+		// Return from 0 to 4 if there is a free monster zone, otherwise returns -1
+		int GetFreeMonsterZoneIndex();
+		// Return from 5 to 9 if there is a free spell/trap zone, otherwise returns -1
+		int GetFreeSpellTrapZoneIndex();
 		// Returns the number of face-up monsters on the field with the given cardID
 		uint32_t IsCardFaceUpOnField(uint16_t cardID);
-	private:
-		uint8_t playerIndex;
+		uint8_t NumberOfCardsOnField(std::function<bool(Zone)> filter = [](Zone zone) { return true; });
+		uint8_t NumberOfCardsInLocation(Location location, std::function<bool(Card)> filter = [](Card card) { return true; });
+		bool CanSetMonsters();
+		Card SelectedCardInHand();
+		Card GetCardFromLocation(Location location, uint16_t cardID);
+		// Returns the last card that was used/summoned
+		Card UsedHandCard();
+
+
 	};
 }

@@ -2,10 +2,12 @@
 #include "../../SDK/Game/Duel.h"
 #include "../../Engine/Structures/Duel.h"
 #include "../../Engine/Addresses/Data/GameState.h"
+#include "../../Engine/Addresses/Data/Input.h"
 #include "../../Engine/Addresses/Functions/Action.h"
 #include "../../Engine/Functions/Action.h"
 #include "../../Engine/Functions/GameState.h"
 #include "../Operations/Actions.h"
+#include "../../Shared/Cards.h"
 
 namespace YGO
 {
@@ -125,26 +127,23 @@ namespace YGO
 		if (count > this->cardsInDeck()) count = this->cardsInDeck();
 		for (uint8_t i = 0; i < count; i++)
 		{
-			if (banish) RevealTopCard();
-			deck(0).Move(banish ? Location::BANISHED : Location::GRAVE);
+			deck(i).Move(banish ? Location::BANISHED : Location::GRAVE);
 		}
 	}
-	void Player::Discard(uint8_t handIndex, bool banish)
+	void Player::Discard(uint8_t handIndex, bool byOpponent)
 	{
-		hand(handIndex).Move(banish ? Location::BANISHED : Location::GRAVE);
+		if (handIndex >= this->cardsInHand()) return;
+		Engine::Functions::Action::DiscardFromHand(this->playerIndex, handIndex, byOpponent ? 1 : 0);
 	}
-	void Player::DiscardRandom(uint8_t count, bool banish)
+	void Player::DiscardRandom(uint8_t count, bool byOpponent)
 	{
 		if (count > this->cardsInHand()) count = this->cardsInHand();
-		for (uint8_t i = 0; i < count; i++)
-		{
-			GetRandomCardInHand().Move(banish ? Location::BANISHED : Location::GRAVE);
-		}
+		Engine::Functions::Action::DiscardRandomCard(this->playerIndex, byOpponent ? 1 : 0, count);
 	}
-	void Player::ForceDiscard(uint8_t count, bool byEffect)
+	void Player::ForceDiscard(uint8_t count, bool byOpponent)
 	{
 		if (count > this->cardsInHand()) count = this->cardsInHand();
-		Engine::Functions::Action::SelectCardsToDiscard(this->playerIndex, count, 0, byEffect ? 1 : 0);
+		Engine::Functions::Action::SelectCardsToDiscard(this->playerIndex, count, 0, byOpponent ? 1 : 0);
 	}
 	void Player::MoveCardFromHandToDeck(uint8_t handIndex, bool top)
 	{
@@ -166,27 +165,53 @@ namespace YGO
 		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0x20, cardID, 0x0D, 0);
 		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0xf1, 0x1E, 0, 0);
 	}
-	uint8_t Player::RollDice()
+	uint8_t Player::RollDice(Card* source)
 	{
+		uint8_t src = (uint8_t)Location::HAND;
+		if (source)
+		{
+			auto loc = source->getLocation();
+			if (loc == Location::MONSTERZONE || loc == Location::SPELLTRAPZONE || loc == Location::FIELDZONE)
+			{
+				int z = Runtime::Operations::Actions::GetZoneIndex(this->playerIndex, *source->dword());
+				if (z >= 0) src = z;
+			}
+			else src = (uint8_t)loc;
+		}
+
 		int roll = Engine::Functions::Action::GetRandomNumber(6) + 1;
-		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, (this->playerIndex >> 1) & 0x1F, 0);
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, src, 0);
 
 		return roll;
 	}
-	void Player::RollRiggedDice(uint8_t roll)
+	void Player::RollRiggedDice(uint8_t roll, Card* source)
 	{
-		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, (this->playerIndex >> 1) & 0x1F, 0);
+		uint8_t src = (uint8_t)Location::HAND;
+		if (source)
+		{
+			auto loc = source->getLocation();
+			if (loc == Location::MONSTERZONE || loc == Location::SPELLTRAPZONE || loc == Location::FIELDZONE)
+			{
+				int z = Runtime::Operations::Actions::GetZoneIndex(this->playerIndex, *source->dword());
+				if (z >= 0) src = z;
+			}
+			else src = (uint8_t)loc;
+		}
+
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xe2, roll, src, 0);
 	}
-	void Player::OpenSelectionMenu(uint8_t selectionCount, Location location, void(*filter)(std::vector<Card>& list))
+	void Player::OpenSelectionMenu(uint8_t selectionCount, Location location, std::function<void(std::vector<Card>& list)> callback)
 	{
 		std::vector<Card> cardList;
-		filter(cardList);
+		callback(cardList);
+		if (cardList.empty()) return;
+		if (selectionCount > cardList.size()) selectionCount = cardList.size();
+
 		std::vector<uint32_t> dwordList;
 		for (auto& card : cardList)
 		{
 			dwordList.push_back(*card.dword());
 		}
-		if (selectionCount > cardList.size()) selectionCount = cardList.size();
 
 		uint8_t flags;
 		switch (location)
@@ -207,24 +232,190 @@ namespace YGO
 				flags = 0;
 				break;
 		}
-		// Uses the reusable population function registered for card id 1
-		//reusable_population_function = [dwordList, flags]() { Runtime::Operations::Actions::ChangeSelectionList(dwordList, flags); };
+		// Uses the reusable population function registered for card id 0 (blue-eyes)
+		Duel::selectionListPopulationFunction = [dwordList, flags]() { Runtime::Operations::Actions::ChangeSelectionList(dwordList, flags); };
 
-		// Uses card id 1 as a reusable placeholder for the selection list, since it is not used in the selection process
-		Engine::Functions::Action::InitiateSelectionList(this->playerIndex, selectionCount == 1 ? 6 : selectionCount + 6, 1, (uint8_t)location);
+		Engine::Functions::Action::InitiateSelectionList(this->playerIndex, selectionCount == 1 ? 6 : selectionCount + 6, 0, (uint8_t)location);
 	}
 	void Player::ShuffleDeck()
 	{
 		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0x60, 0, 0, 0);
 	}
+	void Player::SetNormalSummonedThisTurn(bool summoned)
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		if (summoned) duel->players[this->playerIndex].playerZone.stateFlags |= 0x20000;
+		else duel->players[this->playerIndex].playerZone.stateFlags &= ~0x20000;
+	}
+	bool Player::NormalSummonedThisTurn()
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		return (duel->players[this->playerIndex].playerZone.stateFlags & 0x20000) != 0;
+	}
+	bool Player::HasFreeMonsterZone()
+	{
+		return Engine::Functions::GameState::NumberOfEmptyValidSummonZones(this->playerIndex) != 0;
+	}
+	bool Player::HasFreeSpellTrapZone()
+	{
+		for (uint8_t i = 5; i < 10; i++)
+		{
+			if (this->zone(i).isEmpty()) return true;
+		}
+		return false;
+	}
+	int Player::GetFreeMonsterZoneIndex()
+	{
+		for (uint8_t i = 0; i < 5; i++)
+		{
+			if (this->zone(i).isEmpty()) return i;
+		}
+		return -1;
+	}
+	int Player::GetFreeSpellTrapZoneIndex()
+	{
+		for (uint8_t i = 5; i < 10; i++)
+		{
+			if (this->zone(i).isEmpty()) return i;
+		}
+		return -1;
+	}
+	bool Player::SelectCardInHand(bool(*filter)(Card card))
+	{
+		bool validFilter = false;
+		for (uint8_t i = 0; i < this->cardsInHand(); i++)
+		{
+			if (filter(this->hand(i)))
+			{
+				validFilter = true;
+				break;
+			}
+		}
+		if (!validFilter)
+		{
+			if (this->isLocal() && !this->isAI()) Duel::ShowDialog("No valid cards in hand to select.", Shared::Types::DialogMode::OK);
+			return false;
+		}
+
+		Duel::handCardSelectionFilter = filter;
+
+		// arg0: reuseable filter function registered for card id 0 (blue-eyes)
+		Engine::Functions::Action::InitiateInteraction(this->playerIndex, 6, Engine::Functions::CardProperty::GetCardIntId(0), 0);
+		return true;
+	}
+
 
 	bool Player::CanSummon()
 	{
-		return Engine::Functions::GameState::CanPlayerSummon(this->playerIndex) != 0 &&
-			   Engine::Functions::GameState::NumberOfEmptyValidSummonZones(this->playerIndex) != 0;
+		return Engine::Functions::GameState::CanPlayerSummon(this->playerIndex) != 0;
 	}
 	uint32_t Player::IsCardFaceUpOnField(uint16_t cardID)
 	{
-		return Engine::Functions::GameState::IsCardFaceUpOnField(cardID);
+		return Engine::Functions::GameState::IsCardFaceUpOnSideOfField(this->playerIndex, cardID);
+	}
+	bool Player::CanSetMonsters()
+	{
+		if (Duel::IsCardFaceUpOnTheField(Shared::Cards::LIGHT_OF_INTERVENTION)) return false;
+
+		return true;
+	}
+	Card Player::SelectedCardInHand()
+	{
+		return this->hand(Engine::Addresses::Data::Input::CONFIRMED_HAND_IDX);
+	}
+	Card Player::GetCardFromLocation(Location location, uint16_t cardID)
+	{
+		switch (location)
+		{
+		case Location::HAND:
+			for (uint8_t i = 0; i < this->cardsInHand(); i++)
+			{
+				if (this->hand(i).id() == cardID) return this->hand(i);
+			}
+			break;
+		case Location::DECK:
+			for (uint8_t i = 0; i < this->cardsInDeck(); i++)
+			{
+				if (this->deck(i).id() == cardID) return this->deck(i);
+			}
+			break;
+		case Location::GRAVE:
+			for (uint8_t i = 0; i < this->cardsInGrave(); i++)
+			{
+				if (this->grave(i).id() == cardID) return this->grave(i);
+			}
+			break;
+		case Location::EXTRA:
+			for (uint8_t i = 0; i < this->cardsInExtra(); i++)
+			{
+				if (this->extra(i).id() == cardID) return this->extra(i);
+			}
+			break;
+		case Location::BANISHED:
+			for (uint8_t i = 0; i < this->cardsInBanish(); i++)
+			{
+				if (this->banish(i).id() == cardID) return this->banish(i);
+			}
+			break;
+		default:
+			break;
+		}
+		return Card(nullptr, 0, Location::MONSTERZONE, 0);
+	}
+	uint8_t Player::NumberOfCardsOnField(std::function<bool(Zone)> filter)
+	{
+		uint8_t n = 0;
+		for (uint8_t i = 0; i < 11; i++)
+		{
+			if (!this->zone(i).isEmpty() && filter(this->zone(i))) n++;
+		}
+		return n;
+	}
+	uint8_t Player::NumberOfCardsInLocation(Location location, std::function<bool(Card)> filter)
+	{
+		uint8_t n = 0;
+		switch (location)
+		{
+		case Location::HAND:
+			for (uint8_t i = 0; i < this->cardsInHand(); i++)
+			{
+				if (filter(this->hand(i))) n++;
+			}
+			break;
+		case Location::DECK:
+			for (uint8_t i = 0; i < this->cardsInDeck(); i++)
+			{
+				if (filter(this->deck(i))) n++;
+			}
+			break;
+		case Location::GRAVE:
+			for (uint8_t i = 0; i < this->cardsInGrave(); i++)
+			{
+				if (filter(this->grave(i))) n++;
+			}
+			break;
+		case Location::EXTRA:
+			for (uint8_t i = 0; i < this->cardsInExtra(); i++)
+			{
+				if (filter(this->extra(i))) n++;
+			}
+			break;
+		case Location::BANISHED:
+			for (uint8_t i = 0; i < this->cardsInBanish(); i++)
+			{
+				if (filter(this->banish(i))) n++;
+			}
+			break;
+		default:
+			break;
+		}
+		return n;
+	}
+	Card Player::UsedHandCard()
+	{
+		uint8_t idx = *(uint8_t*)Engine::Addresses::Data::Input::SELECTED_CARD;
+		if (idx >= this->cardsInHand()) return this->hand(this->cardsInHand() - 1);
+
+		return this->hand(idx);
 	}
 }

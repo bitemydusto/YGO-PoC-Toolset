@@ -4,105 +4,79 @@ namespace
 {
 	constexpr uint16_t DDCROW = 0x807;
 
-	uint32_t __cdecl Effect_DDCrow(unsigned int* self, unsigned int* source, int mode)
+	bool Effect_DDCrow(int& state, EffectContext* self, EffectContext* target)
 	{
-		FUN::Param selfParam(self);
-
-		if (selfParam.finishedResolving) return 0;
-		if (selfParam.targetCount == 0) return 0;
-
-		FUN::W_MoveCard(selfParam.outerTargets[0], Location::GRAVE, Location::BANISHED);
-
-		return 0;
-	}
-	uint32_t __cdecl Condition_DDCrow(EffectBlock* self, EffectBlock* source, int mode)
-	{
-		if (duel->players[0].cardsInGrave == 0 && duel->players[1].cardsInGrave == 0) return 0;
-
-		return 1;
-	}
-	uint32_t __cdecl Cost_DDCrow(EffectBlock* self, EffectBlock* source, int mode)
-	{
-		uint16_t inst = self->GetInstance();
-		uint8_t handIdx = FUN::GetInstIndexInHand(self->GetSide(), inst);
-
-		if (handIdx > -1)
+		if (self->targets().size() > 0 && self->targets()[0].getLocation() == Location::GRAVE)
 		{
-			FUN::DiscardFromHand(self->GetSide(), handIdx, 0);
+			self->targets()[0].Move(Location::BANISHED);
 		}
 
-		return 1;
+		return true;
 	}
-	uint32_t __cdecl Target_DDCrow(unsigned int* self, unsigned int* source, int mode)
+	bool Condition_DDCrow(int& state, EffectContext* self, EffectContext* target)
 	{
-		FUN::Param selfParam(self);
+		return self->sourcePlayer().opponent().NumberOfCardsInLocation(Location::GRAVE) > 0;
+	}
+	bool Cost_DDCrow(int& state, EffectContext* self, EffectContext* target)
+	{
+		auto inst = self->sourceCard().instance();
 
-		auto sub = GameData::GetEffectSubState();
+		for (int i = 0; i < self->sourcePlayer().cardsInHand(); i++)
+		{
+			auto card = self->sourcePlayer().hand(i);
+			if (card.instance() == inst)
+			{
+				self->sourcePlayer().Discard(i);
+				break;
+			}
+		}
 
-		switch (sub)
+		return true;
+	}
+	bool Target_DDCrow(int& state, EffectContext* self, EffectContext* target)
+	{
+		switch (state)
 		{
 			case 0:
 			{
-				FUN::ShowDialog("Target a card in the graveyards.");
-
-				GameData::SetEffectSubState(1);
+				Duel::ShowDialog("Target a card in your opponent's graveyard.");
+				state++;
 			}break;
 			case 1:
 			{
-				FUN::InitiateSelectionList(selfParam.playerIdx, 6, DDCROW, 0);
-
-				GameData::SetEffectSubState(2);
+				self->sourcePlayer().OpenSelectionMenu(1, Location::GRAVE, [self](std::vector<Card>& list)
+					{
+						auto opponent = self->sourcePlayer().opponent();
+						for (uint8_t i = 0; i < opponent.cardsInGrave(); i++)
+						{
+							list.push_back(opponent.grave(i));
+						}
+					});
+				state++;
 			}break;
 			case 2:
 			{
-				if (FUN::GetSelectionListCount() == 0)
-				{
-					GameData::SetEffectSubState(0);
-					return 1;
-				}
-
-				uint32_t* entry = (uint32_t*)FUN::GetSelectedItem();
-				if (!entry || (*entry & 0xFFF) == 0) return 0; // not ready
-
-				FUN::W_HighlightAndStoreTarget(self, entry, Location::GRAVE);
-
-				GameData::SetEffectSubState(0);
-				return 1;
-			}break;
+				if (Duel::SelectedCards().empty()) return false;
+				Duel::SelectedCards()[0].Target();
+				return true;
+			}
 		}
-
-		return 0;
-	}
-	void __stdcall SelectionListPopulation_DDCrow(uint32_t playerIdx)
-	{
-		std::vector<uint32_t> items;
-		for (uint8_t i = 0; i < duel->players[0].cardsInGrave; i++)
-		{
-			auto card = duel->players[0].grave[i];
-			items.push_back(card.fullValue);
-		}
-		for (uint8_t i = 0; i < duel->players[1].cardsInGrave; i++)
-		{
-			auto card = duel->players[1].grave[i];
-			items.push_back(card.fullValue);
-		}
-		GameData::ChangeSelectionList(items, 4);
+		return false;
 	}
 }
 
 void Install_DDCrow()
 {
-	Register_HasEffectInHand(DDCROW);
-	Register_SpellSpeed(DDCROW, 2);
-	Register_SelectionListPopulation(DDCROW, SelectionListPopulation_DDCrow);
-	Register_ResponseWindow(DDCROW, 0x3f);
-
-	Register_EffectScript({
-		.CardID = DDCROW,
-		.Effect = (uintptr_t)Effect_DDCrow,
-		.AppliesTo = 0,
-		.Condition = (uintptr_t)Condition_DDCrow,
-		.Cost = (uintptr_t)Cost_DDCrow,
-		.Target = (uintptr_t)Target_DDCrow
-		});
+	CardBuilder builder;
+	builder
+		.ID(DDCROW)
+		.SpellSpeed(SpellSpeed::Quick)
+		.ActivatableHand()
+		.Effect({
+			.effect = Effect_DDCrow,
+			.condition = Condition_DDCrow,
+			.cost = Cost_DDCrow,
+			.target = Target_DDCrow
+			})
+		.Build();
 }

@@ -3,18 +3,30 @@
 
 namespace YGO
 {
-	PermanentEffect::PermanentEffect(Card* source)
+	PermanentEffect::PermanentEffect(uint16_t sourceID, uint8_t param)
 	{
-		this->source = source;
+		this->_sourceID = sourceID;
+		this->_param = param;
 	}
-	TemporaryEffect::TemporaryEffect(Card* source, uint8_t duration)
+	uint16_t PermanentEffect::sourceID() const
 	{
-		this->source = source;
-		this->duration = duration;
+		return this->_sourceID;
 	}
-	CounterEffect::CounterEffect(Card* source, uint8_t count)
+	uint8_t PermanentEffect::param() const
 	{
-		this->source = source;
-		this->count = count;
+		return this->_param;
+	}
+	TemporaryEffect::TemporaryEffect(uint16_t sourceID, uint8_t duration)
+	{
+		this->_sourceID = sourceID;
+		this->_duration = duration;
+	}
+	uint16_t TemporaryEffect::sourceID() const
+	{
+		return this->_sourceID;
+	}
+	uint8_t TemporaryEffect::duration()	const
+	{
+		return this->_duration;
 	}
 }

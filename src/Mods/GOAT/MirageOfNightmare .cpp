@@ -4,74 +4,53 @@ namespace
 {
 	constexpr uint16_t MIRAGE_OF_NIGHTMARE = Cards::THE_DRDEK;
 
-	uint32_t __cdecl Effect_Mirage(unsigned int* self, unsigned int* source, int mode);
-
-	void __stdcall StandbyPhase();
-
-	uint32_t __cdecl Effect_Mirage(unsigned int* self, unsigned int* source, int mode)
+	bool Effect_Mirage(int& state, EffectContext* self, EffectContext* target)
 	{
-		FUN::Param selfParam(self);
+		if (Duel::currentPhase() != Phase::StandbyPhase) return true;
+		if (!self->inOriginalLocation()) return true;
 
-		if (GameData::GetPhase() > 1 || selfParam.zoneIdx > 9) return 0;
-
-		uint16_t cardIntID = duel->players[selfParam.playerIdx].cardZones[selfParam.zoneIdx].card.GetIntID();
-		uint16_t cardID = FUN::GetCardID(cardIntID);
-
-		if (cardID != MIRAGE_OF_NIGHTMARE) return 0;
-
-		if (GameData::GetTurnPlayer() == selfParam.playerIdx)
+		auto player = self->sourcePlayer();
+		if (Duel::turnPlayer().playerIndex == player.playerIndex)
 		{
-			for (size_t i = 0; i < duel->players[selfParam.playerIdx].cardZones[selfParam.zoneIdx].effectCount; i++)
+			auto zone = self->sourceZone();
+			for (size_t i = 0; i < zone.effectCount(); i++)
 			{
-				uint16_t effectIntID = duel->players[selfParam.playerIdx].cardZones[selfParam.zoneIdx].effectIDs[i];
-				uint16_t effectID = FUN::GetCardID(effectIntID);
-				if (effectID == MIRAGE_OF_NIGHTMARE)
+				auto effect = zone.effect(i);
+				if (auto e = dynamic_cast<PermanentEffect*>(effect.get()))
 				{
-					int n = duel->players[selfParam.playerIdx].cardZones[selfParam.zoneIdx].effectEntries[i].value;
-
-					if (n != 0)
+					if (e->sourceID() == MIRAGE_OF_NIGHTMARE)
 					{
-						if (duel->players[selfParam.playerIdx].cardsInHand < n)
-						{
-							n = duel->players[selfParam.playerIdx].cardsInHand;
-						}
-						FUN::DiscardRandomCard(selfParam.playerIdx, 0, n);
-						FUN::RemoveEffectEntity(selfParam.playerIdx, selfParam.location, i);
-
-						return 0;
-
+						player.DiscardRandom(e->param());
+						zone.RemoveEffect(*effect);
+						break;
 					}
-
 				}
 			}
 		}
 		else
 		{
-			int n = 4 - duel->players[selfParam.playerIdx].cardsInHand;
+			int n = 4 - player.cardsInHand();
 
-			FUN::W_AddEffectEntityToZone(selfParam.playerIdx, selfParam.zoneIdx, selfParam.cardIntID, (n << 8) | 0xB);
-			FUN::DrawCards(selfParam.playerIdx, n);
+			PermanentEffect effect(self->sourceCard().id(), n);
+			self->sourceZone().AddEffect(&effect);
+			player.Draw(n);
 		}
-		return 0;
+		return true;
 	}
-	void __stdcall StandbyPhase()
+	void StandbyPhase()
 	{
 		for (size_t i = 0; i < 2; i++)
 		{
 			for (size_t j = 5; j < 10; j++)
 			{
-				uint16_t cardIntID = duel->players[i].cardZones[j].card.GetIntID();
-				uint16_t cardID = FUN::GetCardID(cardIntID);
-				if (cardID == MIRAGE_OF_NIGHTMARE)
+				auto zone = Duel::getPlayer(i).zone(j);
+				if (!zone.isEmpty() && zone.card().id() == MIRAGE_OF_NIGHTMARE)
 				{
-					if (GameData::GetTurnPlayer() != i && duel->players[i].cardsInHand > 4) return;
-
-					uint32_t pack = ((uint32_t)(j & 0x1F) | ((uint32_t)i << 0xf) | 0x0A20u) << 16 | cardIntID;
-					uint32_t inst = duel->players[i].cardZones[j].card.GetInstance();
-
-					FUN::QueueEffect(pack, inst, 0);
+					if (Duel::turnPlayer().playerIndex == i || Duel::getPlayer(i).cardsInHand() < 4)
+					{
+						zone.card().InvokeEffect();
+					}
 				}
-
 			}
 		}
 	}
@@ -79,14 +58,13 @@ namespace
 
 void Install_Mirage()
 {
-	Register_Phase(1, StandbyPhase);
+	Event::OnPhase(Phase::StandbyPhase, StandbyPhase);
 	
-	Register_EffectScript({
-		.CardID = MIRAGE_OF_NIGHTMARE,
-		.Effect = reinterpret_cast<uintptr_t>(&Effect_Mirage),
-		.AppliesTo = 0,
-		.Condition = 0,
-		.Cost = 0,
-		.Target = 0
-		});
+	CardBuilder builder;
+	builder
+		.ID(MIRAGE_OF_NIGHTMARE)
+		.Effect({
+		.effect = Effect_Mirage
+			})
+		.Build();
 }

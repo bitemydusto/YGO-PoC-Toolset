@@ -31,4 +31,16 @@ namespace Engine::Functions::GameState
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(uint8_t)>(Addresses::Functions::GameState::CAN_PLAYER_SUMMON)(playerIdx);
 	}
+	uint32_t CanBeRevived(unsigned int* cardDWORD)
+	{
+		return reinterpret_cast<uint32_t(__cdecl*)(unsigned int*)>(Addresses::Functions::GameState::CAN_BE_REVIVED)(cardDWORD);
+	}
+	uint32_t CanBeTributed(uint8_t playerIdx, uint8_t side, uint8_t zone)
+	{
+		return reinterpret_cast<uint32_t(__cdecl*)(uint8_t, uint8_t, uint8_t)>(Addresses::Functions::GameState::CAN_BE_TRIBUTED)(playerIdx, side, zone);
+	}
+	uint32_t GetSummonZone(uint8_t playerIdx)
+	{
+		return reinterpret_cast<uint32_t(__cdecl*)(uint8_t)>(Addresses::Functions::GameState::GET_SUMMON_ZONE)(playerIdx);
+	}
 }

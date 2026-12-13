@@ -1,6 +1,6 @@
 #include "Debugger.h"
+#include "Menu.h"
 
-GameData::Duel* duel = GameData::GetDuel();
 std::vector<Command> commands;
 
 DWORD WINAPI MainThread(LPVOID lpParam)
@@ -75,17 +75,15 @@ void Start()
     freopen_s(&f, "CONOUT$", "w", stdout);
     freopen_s(&f, "CONOUT$", "w", stderr);
 
-    std::cout << "Debugger ready.\n";
+    HWND console = GetConsoleWindow();
+    MoveWindow(console, 50, 50, 700, 900, TRUE);
+
+	std::cout << kBanner << "\n";
+	std::cout << "Type 'help' for the list of commands.\n\n";
 
     commands.push_back({"help", "", 0, (uintptr_t)HelpCommand});
+    commands.push_back({ "menu", "menu", 0, (uintptr_t)MenuCommand });
 	commands.push_back({"call", "call <address> [arg0] [arg1] ... [arg5]", 2, (uintptr_t)CallCommand});
-    commands.push_back({"disrand", "disrand <player> <amount>", 2, (uintptr_t)RandomDiscardCommand});
-    commands.push_back({"mill", "mill <player> <amount>", 2, (uintptr_t)MillCommand});
-    commands.push_back({"draw", "draw <player> <amount>", 2, (uintptr_t)DrawCommand});
-    commands.push_back({"add", "add <player> <cardID>", 2, (uintptr_t)AddCommand});
-    commands.push_back({"roll", "roll <player> <side> <diceCmd>", 3, (uintptr_t)RollCommand});
-    commands.push_back({"ss", "ss <player> <cardID>", 2, (uintptr_t)SummonCommand});
-    commands.push_back({"play", "play <player> <handIdx>", 2, (uintptr_t)PlayCommand});
 
     std::string line;
 
@@ -146,6 +144,14 @@ void HelpCommand()
         std::cout << cmd.usage << "\n";
     }
 }
+void MenuCommand()
+{
+	system("cls");
+    DebugMenu::OpenMainMenu();
+	system("cls");
+	std::cout << kBanner << "\n";
+    std::cout << "Type 'help' for the list of commands.\n\n";
+}
 void CallCommand(uintptr_t address, uint32_t argsAddress)
 {
 	const std::vector<uint32_t>& args = *reinterpret_cast<const std::vector<uint32_t>*>(argsAddress);
@@ -155,48 +161,4 @@ void CallCommand(uintptr_t address, uint32_t argsAddress)
         << std::hex << result
         << std::dec
         << " (" << result << ")\n";
-}
-void MillCommand(uint32_t playerIdx, uint32_t amount)
-{
-	FUN::MillCards(playerIdx, amount, 1);
-}
-void DrawCommand(uint32_t playerIdx, uint32_t amount)
-{
-	FUN::DrawCards(playerIdx, amount);
-}
-void AddCommand(uint8_t player, uint16_t cardID)
-{
-	uint32_t topcard = Utils::ReadUint32((void*)(GameData::BASE_PLAYER_ADDRESS + GameData::PLAYER_OFFSET * player + 0x810));
-	uint16_t cardIntID = FUN::GetCardIntID(cardID);
-	topcard = (topcard & 0xFFFFF000) | (cardIntID & 0xFFF);
-	Utils::WriteUint32((void*)(GameData::BASE_PLAYER_ADDRESS + GameData::PLAYER_OFFSET * player + 0x810), topcard);
-
-	DrawCommand(player, 1);
-}
-void SummonCommand(uint8_t player, uint16_t cardID)
-{
-    uint32_t topcard = duel->players[player].deck[0].fullValue;
-    uint16_t cardIntID = FUN::GetCardIntID(cardID);
-    topcard = (topcard & 0xFFFFF000) | (cardIntID & 0xFFF);
-	duel->players[player].deck[0].fullValue = topcard;
-
-    FUN::SpecialSummon(player, &(duel->players[player].deck[0].fullValue), 1, 0x20, 0x0d, player);
-}
-void PlayCommand(uint8_t player, uint16_t handIdx)
-{
-    uint8_t hand = handIdx;
-    uint8_t turn = player;
-
-    uint32_t pack = 0x45C | 0x200000 | (hand << 16) | ((player ^ turn) << 24) | (player << 31);
-
-	FUN::QueueEffect(pack, duel->players[player].hand[hand].GetInstance(), 0);
-}
-void RandomDiscardCommand(uint8_t player, uint32_t amount)
-{
-	FUN::DiscardRandomCard(player, 0, amount);
-}
-void RollCommand(uint32_t playerIdx, uint32_t sideIdx, uint8_t diceCmd)
-{
-    uint32_t result = FUN::W_RollDice(playerIdx, sideIdx, diceCmd);
-    std::cout << "Rolled: " << result << "\n";
 }

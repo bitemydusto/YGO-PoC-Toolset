@@ -2,111 +2,92 @@
 
 namespace
 {
-    constexpr uint16_t BREAKER = Cards::RHAIMUNDOS_OF_THE_RED_SWORD;
+    constexpr uint16_t BREAKER = Shared::Cards::RHAIMUNDOS_OF_THE_RED_SWORD;
 
-    uint32_t __cdecl Effect_Breaker(unsigned int* self, unsigned int* source, int mode);
-    uint32_t __cdecl AppliesTo_Breaker(unsigned int* self, unsigned int* source, int mode);
-    uint32_t __cdecl Condition_Breaker(unsigned int* self, unsigned int* source, int mode);
-    uint32_t __cdecl Cost_Breaker(unsigned int* self, unsigned int* source, int mode);
-    uint32_t __cdecl Target_Breaker(unsigned int* self, unsigned int* source, int mode);
-
-    void __stdcall ChangeStat(uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx);
-
-    uint32_t __cdecl Effect_Breaker(unsigned int* self, unsigned int* source, int mode)
+    bool Effect_Breaker(int& state, EffectContext* self, EffectContext* target)
     {
-        FUN::Param selfParam(self);
-
-        if (selfParam.responseWindow != 5)
+        if (self->responseWindow() != ResponseWindow::NORMAL_SUMMON)
         {
-            uint32_t result = FUN::DestroyEffect(self, source, mode);
+            if (self->targetZones().size() != 0)
+            {
+                self->targetZones()[0].Destroy();
+            }
+        }
+        else
+        {
+            self->sourceZone().AddCustomCounter("spell");
+        }
+        return true;
+    }
 
-            return result;
+    bool Condition_Breaker(int& state, EffectContext* self, EffectContext* target)
+    {
+        if (self->responseWindow() != ResponseWindow::NORMAL_SUMMON)
+        {
+			if (self->sourceZone().GetCustomCounter("spell") == 0) return false;
+            int st = Duel::NumberOfCardsOnField([](Zone zone)
+                {
+                    return !zone.isEmpty() && !zone.card().IsMonster();
+                });
+            return st > 0;
+		}
 
+		return self->eventZone().card().instance() == self->sourceCard().instance();
+    }
+    bool Cost_Breaker(int& state, EffectContext* self, EffectContext* target)
+    {
+        if (self->responseWindow() != ResponseWindow::NORMAL_SUMMON)
+        {
+			self->sourceZone().RemoveCustomCounter("spell");
         }
 
-        AddSpellCounter(selfParam.playerIdx, selfParam.zoneIdx);
-        return 0;
+        return true;
     }
-    uint32_t __cdecl AppliesTo_Breaker(unsigned int* self, unsigned int* source, int mode)
+    bool Target_Breaker(int& state, EffectContext* self, EffectContext* target)
     {
-        FUN::Param selfParam(self);
+        if (self->responseWindow() == ResponseWindow::NORMAL_SUMMON) return true;
 
-        if (selfParam.responseWindow != 5)
+        switch (state)
         {
-            auto SpellCards = reinterpret_cast<uint32_t(__cdecl*)(unsigned int* param, unsigned int* param2, int param3)>(0x0057B4A0);
+            case 0:
+            {
+				Duel::ShowDialog("Select a Spell/Trap to destroy");
+                state++;
+            }break;
+            case 1:
+            {
+                if (!Duel::FieldSelectionConfirmed()) return false;
 
-            return SpellCards(self, source, mode);
+                auto zone = Duel::SelectedZone();
+                if (zone.card().cardType() != CardType::Spell && zone.card().cardType() != CardType::Trap) return false;
+                zone.Target();
+
+                state = 0;
+				return true;
+            }
         }
-
-        return 1;
+        return false;
     }
-    uint32_t __cdecl Condition_Breaker(unsigned int* self, unsigned int* source, int mode)
-    {
-        FUN::Param selfParam(self);
-
-        if (selfParam.responseWindow != 5)
-        {
-            uint8_t n = GetSpellCounters(selfParam.playerIdx, selfParam.zoneIdx);
-
-            return n > 0 ? 1 : 0;
-        }
-        uint16_t t_zoneIdx = (selfParam.block16[8] >> 9) & 0xf;
-        uint16_t t_playerIdx = (selfParam.block16[8] >> 8) & 1;
-
-        uint32_t selfInst = duel->players[selfParam.playerIdx].cardZones[selfParam.zoneIdx].card.GetInstance();
-        uint32_t summonInst = duel->players[t_playerIdx].cardZones[t_zoneIdx].card.GetInstance();
-
-        return selfInst == summonInst ? 1 : 0;
-    }
-    uint32_t __cdecl Cost_Breaker(unsigned int* self, unsigned int* source, int mode)
-    {
-        FUN::Param selfParam(self);
-
-        if (selfParam.responseWindow != 5)
-        {
-            RemoveSpellCounter(selfParam.playerIdx, selfParam.zoneIdx);
-        }
-
-        return 1;
-    }
-    uint32_t __cdecl Target_Breaker(unsigned int* self, unsigned int* source, int mode)
-    {
-        FUN::Param selfParam(self);
-
-        if (selfParam.responseWindow != 5)
-        {
-            auto TargetCard = reinterpret_cast<uint32_t(__cdecl*)(unsigned int* param, unsigned int* param2, int param3)>(0x005959D0);
-
-            return TargetCard(self, source, mode);
-        }
-        return 1;
-    }
-    void __stdcall ChangeStat(uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)
-    {
-        int count = GetSpellCounters(playerIdx, zoneIdx);
-        if (count == 0) return;
-
-        // Modify stats
-        // 0x20 = ATK, 0x24 = DEF
-        uint32_t& refATK = *(uint32_t*)(statAddress + 0x20);
-
-        refATK = refATK += 300 * count;
-
-    }
+	void AttackBuff(Zone zone, uint32_t& atk, uint32_t& def)
+	{
+		int count = zone.GetCustomCounter("spell");
+		atk += 300 * count;
+	}
 }
 
 void Install_Breaker()
 {
-	Register_StatChange(BREAKER, ChangeStat);
-	Register_ActivatableEffect(BREAKER);
-	Register_NormalSummonTrigger(BREAKER);
-
-	Register_EffectScript({
-		.CardID = BREAKER,
-		.Effect = reinterpret_cast<uintptr_t>(&Effect_Breaker),
-		.AppliesTo = reinterpret_cast<uintptr_t>(&AppliesTo_Breaker),
-		.Condition = reinterpret_cast<uintptr_t>(&Condition_Breaker),
-		.Cost = reinterpret_cast<uintptr_t>(&Cost_Breaker),
-		.Target = reinterpret_cast<uintptr_t>(&Target_Breaker)
-		});
+    CardBuilder builder;
+    builder
+		.ID(BREAKER)
+        .Activatable()
+        .NormalSummonTrigger()
+		.StatModifier(AttackBuff)
+        .Effect({
+            .effect = Effect_Breaker,
+            .condition = Condition_Breaker,
+            .cost = Cost_Breaker,
+            .target = Target_Breaker
+            })
+        .Build();
 }

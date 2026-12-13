@@ -13,7 +13,7 @@ namespace Engine::Functions::Action
 	// fxCode: bit field for effect, 0 = no effect, 2 = play destroy sound and visual effect
 	uint32_t SendCardFromField(Shared::Structures::EffectBlock* block, uint32_t zoneBitField, Shared::Types::Location destCode, uint32_t fxCode);
 	// Discards the card at the specified hand index for the specified player
-	uint32_t DiscardFromHand(uint32_t playerIdx, uint32_t handIdx, uint32_t flag);
+	uint32_t DiscardFromHand(uint32_t playerIdx, uint32_t handIdx, uint32_t byEffect);
 	// Deals the specified amount of effect damage to the player
 	void DealEffectDamage(uint32_t playerIdx, uint32_t amount);
 	// Banishes the specified card from the graveyard for the specified player
@@ -37,7 +37,7 @@ namespace Engine::Functions::Action
 	void InitiateSelectionList(uint32_t playerIdx, uint32_t type, uint32_t cardID, uint32_t location);
 	void PopulateSelectionList(uint32_t playerIdx, uint32_t cardID, uint32_t param3);
 	void SetSelectedItemIndex(uint32_t index);
-	void StoreTarget(int block, uint16_t value);
+	void StoreTarget(void* block, uint16_t value);
 	void QueueCommand(uint16_t opCode, uint32_t arg0, uint32_t arg1, uint32_t flag);
 	void AddTargetedCardToHand(uint8_t* block, uint32_t playerIdx, uint32_t* param3);
 	void QueueEffect(uint32_t pack, uint32_t instance, uint32_t extra);
@@ -48,7 +48,7 @@ namespace Engine::Functions::Action
 	void ToggleFaceUp(uint32_t playerIdx, uint32_t zoneIdx, int allowFlipTrigger, uint32_t effectIntID);
 	void FlashCardPortrait(uint32_t side, uint32_t cardIntID, uint32_t zone);
 	void MillCards(uint32_t playerIdx, uint32_t amount, int fxFlag);
-	void DiscardRandomCard(uint32_t playerIdx, uint32_t param2, uint32_t amount);
+	void DiscardRandomCard(uint32_t playerIdx, uint32_t byEffect, uint32_t amount);
 	int GetRandomNumber(int max);
 	void GainLP(uint32_t playerIdx, uint32_t amount);
 	void SelectCardInOppHand(uint32_t activatingPlayerIdx);
@@ -59,13 +59,17 @@ namespace Engine::Functions::Action
 	void IssueCommand(uint32_t command, uint32_t source, uint32_t destination, uint32_t param3);
 	uint32_t SummonStateMachine(int position, int summonType, int consumeNormal);
 	bool MoveCardOnTheField(uint8_t* block, int srcSide, char srcZone, int destSide, int destZone);
+	// equipment, target = packed location (zone << 8 | side)
+	// mode = 1 : regular equip, 5 : absorbed monster
 	void EquipCard(int targetIdx, uint16_t equipment, uint16_t target, int mode);
 	void ClearTributeMarks();
+	void ClearFusionMark(uint8_t side, uint8_t loc, uint8_t col);
 	void RemoveEffectEntity(uint32_t side, uint32_t zone, int effectIdx);
-	void TargetCard(uint32_t* param, uint32_t side, uint32_t zone);
+	void TargetZone(uint32_t* param, uint32_t side, uint32_t zone);
 	void SpecialSummonFromHand(uint32_t playerIdx, uint32_t handIdx, uint32_t destZone, uint32_t packedTributes, uint32_t position);
 	void SpecialSummonWithPositionSelection(uint32_t side, uint32_t* card, uint32_t positionSelectorType, uint32_t flags, uint32_t sourceLocation, uint32_t owner);
 	void SpecialSummonWithSpecifiedPosition(uint32_t side, uint32_t* card, uint32_t faceUp, uint32_t position, uint32_t flags, uint32_t sourceLocation, uint32_t owner);
 	uint32_t DestroyEffect(uint32_t* param, uint32_t* param2, int param3);
 	uint32_t TargetFieldCard(uint32_t* param, int param2, int param3);
+	void InitiateInteraction(uint8_t playerIdx, uint8_t mode, uint16_t arg0, uint16_t arg1);
 }

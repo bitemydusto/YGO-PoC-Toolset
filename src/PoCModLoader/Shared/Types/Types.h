@@ -11,3 +11,5 @@
 #include "CardLimit.h"
 #include "SpellSpeed.h"
 #include "Phase.h"
+#include "Answer.h"
+#include "CursorPrompt.h"

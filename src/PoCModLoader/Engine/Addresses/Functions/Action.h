@@ -45,11 +45,13 @@ namespace Engine::Addresses::Functions::Action
 	inline constexpr uintptr_t MOVE_CARD_ON_THE_FIELD = 0x00577bf0;
 	inline constexpr uintptr_t EQUIP_CARD = 0x00574900;
 	inline constexpr uintptr_t CLEAR_TRIBUTE_MARKS = 0x00486c30;
+	inline constexpr uintptr_t CLEAR_FUSION_MARK = 0x00486c10;
 	inline constexpr uintptr_t REMOVE_EFFECT_ENTITY = 0x005695e0;
-	inline constexpr uintptr_t TARGET_CARD = 0x00592a80;
+	inline constexpr uintptr_t TARGET_ZONE = 0x00592a80;
 	inline constexpr uintptr_t SPECIAL_SUMMON_FROM_HAND = 0x005adbc0;
 	inline constexpr uintptr_t SPECIAL_SUMMON_WITH_POSITION_SELECTION = 0x005adae0;
 	inline constexpr uintptr_t SPECIAL_SUMMON_WITH_SPECIFIED_POSITION = 0x005ad9f0;
 	inline constexpr uintptr_t DESTROY_EFFECT = 0x00585C10;
 	inline constexpr uintptr_t TARGET_FIELD_CARD = 0x00596570;
+	inline constexpr uintptr_t INITIATE_INTERACTION = 0x005bcce0;
 }

@@ -4,121 +4,107 @@ namespace
 {
 	constexpr uint16_t PLAGUESPREADER_ZOMBIE = Cards::ALINSECTION;
 
-	uint8_t pzZone = 0;
+	uint8_t summonZone = 0;
 
-	uint32_t __cdecl Effect_PZ(unsigned int* param, int param2, int param3);
-	uint32_t __cdecl Condition_PZ(unsigned int* param, int param2, int param3);
-	uint32_t __cdecl Cost_PZ(unsigned int* param, int param2, int param3);
-
-	bool __stdcall PZ_FieldLeave(uint32_t side, uint32_t zone, uint32_t* dest, uint32_t* action, uint32_t* effectIntID);
-	void __stdcall PZ_BanishOnDeath();
-
-	uint32_t __cdecl Effect_PZ(unsigned int* param, int param2, int param3)
+	bool Effect_PZ(int& state, EffectContext* self, EffectContext* target)
 	{
-		FUN::Param funParam(param);
+		auto player = self->sourcePlayer();
 
-		if (FUN::CanPlayerSummon(funParam.playerIdx) == 0) return 0;
-		if (FUN::NumOfEmptyValidSummonZones(funParam.playerIdx) == 0) return 0;
-		if (funParam.location != Location::GRAVE) return 0;
-
-		uint8_t state = GameData::GetEffectState();
 		switch (state)
 		{
-		case 0x80:
-		{
-			for (size_t i = 0; i < duel->players[funParam.playerIdx].cardsInGrave; i++)
+			case 0:
 			{
-				auto& card = duel->players[funParam.playerIdx].grave[i];
+				if (!player.CanSummon()) return true;
+				if (!player.HasFreeMonsterZone()) return true;
+				if (self->sourceCard().getLocation() != Location::GRAVE) return true;
 
-				if (card.GetInstance() == funParam.instance)
-				{
-					pzZone = FUN::GetSummonZone(funParam.playerIdx);
+				summonZone = player.GetFreeMonsterZoneIndex();
 
-					FUN::SpecialSummon(funParam.playerIdx, (uint32_t*)&card.fullValue, 1, 0x20, 0x0E, 0);
-				}
+				auto inst = self->sourceCard().instance();
+				player.NumberOfCardsInLocation(Location::GRAVE, [inst, player](Card card)
+					{
+						if (card.instance() == inst) card.SpecialSummon(player.playerIndex);
+						return true;
+					});
+				state++;
+			}break;
+			case 1:
+			{
+				PermanentEffect effect(PLAGUESPREADER_ZOMBIE);
+				player.zone(summonZone).AddEffect(&effect);
+
+				return true;
 			}
-			return 0x7f;
 		}
-		case 0x7f:
-		{
-			FUN::W_AddEffectEntityToZone(funParam.playerIdx, pzZone, FUN::GetCardIntID(PLAGUESPREADER_ZOMBIE), 0xB | (0 << 8));
-
-			return 0;
-		}
-		default:
-		{
-			return 0;
-		}
-
-		}
+		return false;
 	}
-	uint32_t __cdecl Condition_PZ(unsigned int* param, int param2, int param3)
+	bool Condition_PZ(int& state, EffectContext* self, EffectContext* target)
 	{
-		FUN::Param funParam(param);
+		auto player = self->sourcePlayer();
 
-		if (FUN::CanPlayerSummon(funParam.playerIdx) == 0) return 0;
-		if (FUN::NumOfEmptyValidSummonZones(funParam.playerIdx) == 0) return 0;
-		if (duel->players[funParam.playerIdx].cardsInHand == 0) return 0;
-
-		return 1;
+		return
+			player.CanSummon() &&
+			player.HasFreeMonsterZone() &&
+			player.cardsInHand() > 0;
 	}
-	uint32_t __cdecl Cost_PZ(unsigned int* param, int param2, int param3)
+	bool Cost_PZ(int& state, EffectContext* self, EffectContext* target)
 	{
-		FUN::Param funParam(param);
-
-		uint8_t sub = GameData::GetEffectSubState();
-
-		switch (sub)
+		switch (state)
 		{
-		case 0:
-		{
-			FUN::ShowDialog("Select @31@0 card from your hand to place on top of your Deck.");
-			GameData::SetEffectSubState(1);
-		}break;
-		case 1:
-		{
-			if (GameData::GetSelectedLocation() != Location::HAND) return 0;
-
-			if (FUN::IsFieldSelectionConfirmed() == 0) return 0;
-
-			FUN::W_PutCardFromLocationToDeck(funParam.playerIdx, Location::HAND, GameData::GetSelectedColumn(), true);
-			GameData::SetEffectSubState(0);
-			return 1;
-		}break;
-		}
-
-		return 0;
-	}
-	bool __stdcall PZ_FieldLeave(uint32_t side, uint32_t zone, uint32_t* dest, uint32_t* action, uint32_t* effectIntID)
-	{
-		auto& card = duel->players[side].cardZones[zone].card;
-		if (card.GetIntID() != 0)
-		{
-			if (card.GetCardID() == PLAGUESPREADER_ZOMBIE)
+			case 0:
 			{
-				if (FUN::HasEffectEntiry(side, zone, PLAGUESPREADER_ZOMBIE) != 0)
+				Duel::ShowDialog("Select @31@0 card from your hand to place on top of your Deck.");
+				state++;
+			}break;
+			case 1:
+			{
+				if (!Duel::HandSelectionConfirmed()) return false;
+				auto card = Duel::SelectedHandCard();
+
+				card.MoveToDeck(true);
+				return true;
+			}
+		}
+
+		return false;
+	}
+	bool PZ_FieldLeave(Zone zone, Location& destination, bool& destroy, bool& banish, uint16_t sourceCardID)
+	{
+		if (!zone.isEmpty() && zone.card().id() == PLAGUESPREADER_ZOMBIE)
+		{
+			for (int i = 0; i < zone.effectCount(); i++)
+			{
+				auto effect = zone.effect(i);
+				if (auto e = dynamic_cast<PermanentEffect*>(effect.get()))
 				{
-					*action |= 0x10000; // Banish flag
+					if (e->sourceID() == PLAGUESPREADER_ZOMBIE)
+					{
+						banish = true;
+					}
 				}
 			}
 		}
 		return false;
 	}
-	void __stdcall PZ_BanishOnDeath()
+	void PZ_BanishOnDeath()
 	{
+		auto battleResult = Duel::BattleResult();
 		for (size_t side = 0; side < 2; side++)
 		{
-			if ((battleResult->sides[side].ResultFlags & 0x10) != 0)
+			auto zone = battleResult.side(side).zone();
+			if (battleResult.side(side).isDestroyed() && zone.card().id() == PLAGUESPREADER_ZOMBIE)
 			{
-				uint8_t zone = (side == (battleResult->StateFlags & 1)) ? battleResult->GetZone(0) : battleResult->GetZone(1);
-
-				if (duel->players[side].cardZones[zone].card.GetCardID() == PLAGUESPREADER_ZOMBIE && FUN::HasEffectEntiry(side, zone, PLAGUESPREADER_ZOMBIE) != 0)
+				for (int i = 0; i < zone.effectCount(); i++)
 				{
-					FUN::FieldMaskGenerator maskGen;
-					maskGen.zones[side][zone] = true;
-					uint8_t block[32] = {};
-
-					FUN::SendCardFromField(block, maskGen.GenerateMask(), 0xf, 0);
+					auto effect = zone.effect(i);
+					if (auto e = dynamic_cast<PermanentEffect*>(effect.get()))
+					{
+						if (e->sourceID() == PLAGUESPREADER_ZOMBIE)
+						{
+							zone.Banish();
+							return;
+						}
+					}
 				}
 			}
 		}
@@ -127,16 +113,18 @@ namespace
 
 void Install_PlagueSpreaderZombie()
 {
-	Register_ActivatableGraveEffect(PLAGUESPREADER_ZOMBIE);
-	Register_OnCardLeavingField(PZ_FieldLeave);
-	Register_AfterDamageCalculation(PZ_BanishOnDeath);
+	Event::OnCardLeavingField(PZ_FieldLeave);
+	Event::AfterDamageCalculation(PZ_BanishOnDeath);
 
-	Register_EffectScript({
-		.CardID = PLAGUESPREADER_ZOMBIE,
-		.Effect = reinterpret_cast<uintptr_t>(Effect_PZ),
-		.AppliesTo = 0,
-		.Condition = reinterpret_cast<uintptr_t>(Condition_PZ),
-		.Cost = reinterpret_cast<uintptr_t>(Cost_PZ),
-		.Target = 0
-		});
+	CardBuilder builder;
+	builder
+		.ID(PLAGUESPREADER_ZOMBIE)
+		.ActivatableGrave()
+		.Tuner()
+		.Effect({
+			.effect = Effect_PZ,
+			.condition = Condition_PZ,
+			.cost = Cost_PZ
+			})
+		.Build();
 }

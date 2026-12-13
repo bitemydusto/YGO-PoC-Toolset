@@ -1,1 +1,23 @@
 #pragma once
+
+#include "Game/Card.h"
+#include "Game/Duel.h"
+#include "Game/Player.h"
+#include "Game/Zone.h"
+#include "Game/ZoneEffect.h"
+#include "Game/BattleResult.h"
+
+#include "CardBuilder/CardBuilder.h"
+#include "Effects/EffectCallbacks.h"
+#include "Event/Events.h"
+
+#include "../Shared/Cards.h"
+#include "../Shared/Logger/Logger.h"
+#include "../Shared/Types/Types.h"
+
+#include "Version.h"
+
+#ifndef MODLOADER_EXPORTS
+__declspec(selectany) uint32_t YGO_SdkVersion = YGO_SDK_VERSION;
+#pragma comment(linker, "/EXPORT:YGO_SdkVersion=?YGO_SdkVersion@@3IA,DATA")
+#endif

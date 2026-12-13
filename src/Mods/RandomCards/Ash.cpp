@@ -4,56 +4,63 @@ namespace
 {
 	constexpr uint16_t ASH = 0x808;
 
-	uint32_t __cdecl Effect_ASH(EffectBlock* self, EffectBlock* source, int mode)
+	bool Effect_ASH(int& state, EffectContext* self, EffectContext* target)
 	{
-		if (self->GetFinishedResolving()) return 0;
-		if (source == nullptr) return 0;
-
-		FUN::W_NegateActivation((unsigned int*)source, false);
-
-		return 0;
-	}
-	uint32_t __cdecl Condition_ASH(EffectBlock* self, EffectBlock* source, int mode)
-	{
-		if (source == nullptr) return 0;
-		if (CardWasUsedThisTurn(ASH, self->GetSide())) return 0;
-		uint16_t cardID = FUN::GetCardID(source->GetIntID());
-		if (HasTag(cardID, CardTag::DRAW) ||
-			HasTag(cardID, CardTag::SEARCH) ||
-			HasTag(cardID, CardTag::SEND_FROM_DECK) ||
-			HasTag(cardID, CardTag::SUMMON_DECK))
+		if (target)
 		{
-			return 1;
+			target->NegateActivation(false);
+		}
+		return true;
+	}
+	bool Condition_ASH(int& state, EffectContext* self, EffectContext* target)
+	{
+		if (!target) return false;
+		if (Duel::UsedCardEffectThisTurn(self->sourcePlayer().playerIndex, ASH)) return false;
+
+		auto card = target->sourceCard();
+		for (const auto tag : card.tags())
+		{
+			if (tag == CardTag::DRAW ||
+				tag == CardTag::SEARCH ||
+				tag == CardTag::SEND_FROM_DECK ||
+				tag == CardTag::SUMMON_DECK)
+			{
+				return true;
+			}
 		}
 
-		return 0;
+		return false;
 	}
-	uint32_t __cdecl Cost_ASH(EffectBlock* self, EffectBlock* source, int mode)
+	bool Cost_ASH(int& state, EffectContext* self, EffectContext* target)
 	{
-		uint8_t handIdx = FUN::GetInstIndexInHand(self->GetSide(), self->GetInstance());
+		auto inst = self->sourceCard().instance();
 
-		if (handIdx > -1) FUN::DiscardFromHand(self->GetSide(), handIdx, 0);
-
-		SetHardOncePerTurnFlag(ASH, self->GetSide());
-
-		return 1;
+		for (int i = 0; i < self->sourcePlayer().cardsInHand(); i++)
+		{
+			auto card = self->sourcePlayer().hand(i);
+			if (card.instance() == inst)
+			{
+				self->sourcePlayer().Discard(i);
+				break;
+			}
+		}
+		Duel::SetHardOncePerTurnFlag(self->sourcePlayer().playerIndex, ASH);
+		return true;
 	}
-
 }
 
 void Install_Ash()
 {
-	Register_TunerMonster(ASH);
-	Register_HasEffectInHand(ASH);
-	Register_ResponseWindow(ASH, 0x3f);
-	Register_SpellSpeed(ASH, 2);
-
-	Register_EffectScript({
-		.CardID = ASH,
-		.Effect = reinterpret_cast<uintptr_t>(&Effect_ASH),
-		.AppliesTo = 0,
-		.Condition = reinterpret_cast<uintptr_t>(&Condition_ASH),
-		.Cost = reinterpret_cast<uintptr_t>(&Cost_ASH),
-		.Target = 0
-		});
+	CardBuilder builder;
+	builder
+		.ID(ASH)
+		.Tuner()
+		.ActivatableHand()
+		.SpellSpeed(SpellSpeed::Quick)
+		.Effect({
+			.effect = Effect_ASH,
+			.condition = Condition_ASH,
+			.cost = Cost_ASH
+			})
+		.Build();
 }

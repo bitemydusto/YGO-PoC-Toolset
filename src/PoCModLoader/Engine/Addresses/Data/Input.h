@@ -4,6 +4,8 @@
 
 namespace Engine::Addresses::Data::Input
 {
+	inline constexpr uintptr_t INPUT_INFO = 0x00a57804;
+	inline constexpr uintptr_t SELECTED_CARD = 0x00a5780c;
 	inline constexpr uintptr_t SELECTED_SIDE = 0x000a55044;
 	// 0x0 : Monster Zone
 	// 0x5 : Spell/Trap Zone

@@ -2,42 +2,47 @@
 
 #include <cstdint>
 #include "Card.h"
+#include "../Export.h"
 
 namespace YGO
 {
-	enum class ZoneEffectType : uint8_t
+	enum class MOD_API ZoneEffectType : uint8_t
 	{
 		Equip = 0x1,
 		Absorb = 0x5,
 		Permanent = 0xb,
 		Temporary = 0xc,
 		WithCounter = 0xd,
+		OncePerTurnFlag = 0xf
 	};
 
-	class ZoneEffect
+	class MOD_API ZoneEffect
 	{
 	public:
 		virtual ~ZoneEffect() = default;
+		virtual uint16_t sourceID() const = 0;
 	};
 
-	class PermanentEffect : public ZoneEffect
+	class MOD_API PermanentEffect : public ZoneEffect
 	{
 	public:
-		PermanentEffect(Card* source);
-		Card* source;
+		PermanentEffect(uint16_t sourceID, uint8_t param = 0);
+		uint16_t sourceID() const override; 
+		uint8_t param() const;
+
+	private:
+		uint16_t _sourceID;
+		uint8_t _param;
 	};
-	class TemporaryEffect : public ZoneEffect
+	class MOD_API TemporaryEffect : public ZoneEffect
 	{
 	public:
-		TemporaryEffect(Card* source, uint8_t duration = 0);
-		Card* source;
-		uint8_t duration;
-	};
-	class CounterEffect : public ZoneEffect
-	{
-	public:
-		CounterEffect(Card* source, uint8_t count);
-		Card* source;
-		uint8_t count;
+		TemporaryEffect(uint16_t sourceID, uint8_t duration = 1);
+		uint8_t duration() const;
+		uint16_t sourceID() const override;
+
+	private:
+		uint16_t _sourceID;
+		uint8_t _duration;
 	};
 }

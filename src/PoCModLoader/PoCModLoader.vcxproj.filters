@@ -378,7 +378,7 @@
     <ClCompile Include="Runtime\Patch\Event\OnCardSetFaceDown.cpp">
       <Filter>Runtime\Patch\Event</Filter>
     </ClCompile>
-    <ClCompile Include="Runtime\Patch\Event\OneffectResolve.cpp">
+    <ClCompile Include="Runtime\Patch\Event\OnEffectResolve.cpp">
       <Filter>Runtime\Patch\Event</Filter>
     </ClCompile>
   </ItemGroup>

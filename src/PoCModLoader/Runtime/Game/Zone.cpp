@@ -220,6 +220,9 @@ namespace YGO
 	void Zone::Negate(bool untilEndOfTurn)
 	{
 		Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, 0, (untilEndOfTurn ? 1 : 2) << 4 | 0xf);
+		uint16_t opcode = (uint16_t)((this->side << 15) | 0xB1);
+
+		Engine::Functions::Action::QueueCommand(opcode, this->index, 1, 0);
 	}
 
 	bool Zone::MonsterZone()

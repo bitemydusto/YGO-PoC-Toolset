@@ -559,7 +559,7 @@ namespace DebugMenu
 					(monsterZone ? (zone.position() == Position::Attack ? ", Attack Position" : ", Defense Position") : ""));
 				if (monsterZone) m.Info("Current ATK/DEF: " + std::to_string(zone.currentATK()) + " / " + std::to_string(zone.currentDEF()));
 				m.Info("Turn counters: " + std::to_string(zone.turnCounters()) + "  Death counters: " + std::to_string(zone.deathCounters()));
-				m.Info("Zone effects: " + std::to_string(zone.effectCount()) + "  Effect used this turn: " + (zone.UsedEffectThisTurn() ? "yes" : "no"));
+				m.Info("Zone effects: " + std::to_string(zone.effectCount()) + "  Effect used this turn: " + (zone.UsedEffectThisTurn() ? "yes" : "no") + "  Negated: " + (zone.IsNegated() ? "yes" : "no"));
 				for (uint8_t i = 0; i < zone.effectCount(); i++)
 				{
 					auto effect = zone.effect(i);
@@ -652,6 +652,14 @@ namespace DebugMenu
 					});
 				m.Add("Add once-per-turn flag", [=] {
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).AddOncePerTurnFlag();
+					Done();
+					});
+				m.Add("Negate until the end of the turn", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Negate(true);
+					Done();
+					});
+				m.Add("Negate permanently", [=] {
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Negate(false);
 					Done();
 					});
 				m.Add("Add a zone effect", [=] {

@@ -3,23 +3,36 @@
 namespace
 {
 	constexpr uint16_t JUNK_SYNCHRON = 0x805;
+	uint8_t summonZone = 0;
 
 	bool Effect_JunkSynchron(int& state, EffectContext* self, EffectContext* target)
 	{
-		if (self->targets().size() == 0) return true;
-		auto inst = self->targets()[0].instance();
-	
-		for (int i = 0; i < self->sourcePlayer().cardsInGrave(); i++)
+		switch (state)
 		{
-			auto card = self->sourcePlayer().grave(i);
-			if (card.instance() == inst)
+			case 0:
 			{
-				card.SpecialSummon(self->sourcePlayer().playerIndex, Position::Defense);
+				if (self->targets().size() == 0) return true;
+				auto inst = self->targets()[0].instance();
+
+				for (int i = 0; i < self->sourcePlayer().cardsInGrave(); i++)
+				{
+					auto card = self->sourcePlayer().grave(i);
+					if (card.instance() == inst)
+					{
+						summonZone = self->sourcePlayer().GetFreeMonsterZoneIndex();
+						card.SpecialSummon(self->sourcePlayer().playerIndex, Position::Defense);
+						break;
+					}
+				}
+				state++;
+			}break;
+			case 1:
+			{
+				self->sourcePlayer().zone(summonZone).Negate();
 				return true;
 			}
 		}
-
-		return true;
+		return false;
 	}
 	bool Condition_JunkSynchron(int& state, EffectContext* self, EffectContext* target)
 	{

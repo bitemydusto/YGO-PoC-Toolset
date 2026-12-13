@@ -1,6 +1,7 @@
 #include "Event.h"
 #include "../../../Shared/Structures/EffectBlock.h"
 #include "../../../SDK/Game/Duel.h"
+#include "../../../Engine/Functions/Action.h"
 
 namespace Runtime::Patch::Event
 {
@@ -15,10 +16,14 @@ namespace Runtime::Patch::Event
             if (zone.isEmpty()) return;
             if (zone.card().instance() != block->GetInstance()) return;
 
+            uint16_t locWord = block->properties;
+            uint16_t opcode = (uint16_t)((locWord << 15) | 0xB1);
+
+            Engine::Functions::Action::QueueCommand(opcode, block->GetLocation(), 1, 0);
             if (zone.IsNegated()) block->flags |= 4;
         }
     }
-    __declspec(naked) void EffectResolve()
+    __declspec(naked) void OnEffectResolve()
     {
         __asm
         {

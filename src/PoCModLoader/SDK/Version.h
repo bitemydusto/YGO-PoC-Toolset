@@ -1,0 +1,7 @@
+#pragma once
+#include <cstdint>
+
+#define YGO_SDK_VERSION_MAJOR 2
+#define YGO_SDK_VERSION_MINOR 0
+#define YGO_SDK_VERSION_PATCH 0
+#define YGO_SDK_VERSION ((YGO_SDK_VERSION_MAJOR << 16) | (YGO_SDK_VERSION_MINOR << 8) | YGO_SDK_VERSION_PATCH)

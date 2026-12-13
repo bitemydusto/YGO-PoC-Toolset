@@ -623,5 +623,8 @@
     <ClInclude Include="SDK\Patch.h">
       <Filter>SDK</Filter>
     </ClInclude>
+    <ClInclude Include="SDK\Version.h">
+      <Filter>SDK</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

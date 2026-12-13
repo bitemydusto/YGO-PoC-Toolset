@@ -6,6 +6,7 @@
 #include "../../Shared/Cards.h"
 #include <vector>
 #include "../../SDK/YGO.h"
+#include "Patch.h"
 
 namespace Runtime::Patch
 {

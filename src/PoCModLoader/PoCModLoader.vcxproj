@@ -315,6 +315,7 @@
     <ClInclude Include="SDK\Game\Zone.h" />
     <ClInclude Include="SDK\Game\ZoneEffect.h" />
     <ClInclude Include="SDK\Patch.h" />
+    <ClInclude Include="SDK\Version.h" />
     <ClInclude Include="SDK\YGO.h" />
     <ClInclude Include="Shared\Cards.h" />
     <ClInclude Include="Shared\Logger\Logger.h" />

@@ -14,3 +14,9 @@
 #include "../Shared/Cards.h"
 #include "../Shared/Logger/Logger.h"
 #include "../Shared/Types/Types.h"
+
+#include "Version.h"
+
+#ifndef MODLOADER_EXPORTS
+extern "C" __declspec(dllexport) inline const uint32_t YGO_SdkVersion = YGO_SDK_VERSION;
+#endif

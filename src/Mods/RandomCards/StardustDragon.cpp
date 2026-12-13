@@ -36,11 +36,12 @@ namespace
 					return true;
 				}
 			}
+			return false;
 		}
 		else
 		{
 			target->NegateActivation(true);
-			tribtedInstances.push_back(target->sourceCard().instance());
+			tribtedInstances.push_back(self->sourceCard().instance());
 
 			return true;
 		}

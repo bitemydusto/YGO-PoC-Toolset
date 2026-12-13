@@ -360,7 +360,7 @@
     <ClCompile Include="Runtime\Registry\SummonRegistry.cpp">
       <Filter>Runtime\Registry</Filter>
     </ClCompile>
-    <ClCompile Include="Runtime\Patch\DefaultData.cpp">
+    <ClCompile Include="Runtime\Patch\Default.cpp">
       <Filter>Runtime\Patch</Filter>
     </ClCompile>
     <ClCompile Include="Runtime\Event\Events.cpp">

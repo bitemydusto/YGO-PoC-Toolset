@@ -78,6 +78,11 @@ namespace YGO
 		definition.customSentToGraveTrigger = event;
 		return *this;
 	}
+	CardBuilder& CardBuilder::SynchroSummonTrigger()
+	{
+		definition.hasSynchroSummonTrigger = true;
+		return *this;
+	}
 	CardBuilder& CardBuilder::Activatable()
 	{
 		definition.isActivatable = true;
@@ -227,6 +232,10 @@ namespace YGO
 			if (definition.summonDefinition.synchroRule)
 			{
 				Runtime::Registry::RegisterSynchroRule(definition.cardID, definition.summonDefinition.synchroRule);
+			}
+			if (definition.hasSynchroSummonTrigger)
+			{
+				Runtime::Registry::RegisterSynchroSummonTrigger(definition.cardID);
 			}
 		}
 		if (definition.isActivatable) Runtime::Registry::RegisterActivatable(definition.cardID);

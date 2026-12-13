@@ -30,6 +30,9 @@ namespace Runtime::Registry
 	void RegisterSynchroMonster(uint16_t cardID);
 	bool* GetSynchroMonsters();
 
+	void RegisterSynchroSummonTrigger(uint16_t cardID);
+	bool* GetSynchroSummonTriggers();
+
 	void AddCardTag(uint16_t cardID, CardTag tag);
 	std::vector<CardTag>* GetCardTags(uint16_t cardID);
 }

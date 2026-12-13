@@ -16,6 +16,7 @@ namespace Runtime::Registry
 	bool flipMonsters[4096] = { false };
 	bool tunerMonsters[4096] = { false };
 	bool synchroMonsters[4096] = { false };
+	bool synchroSummonTriggers[4096] = { false };
 
 	void RegisterUnRevivable(uint16_t cardID)
 	{
@@ -80,6 +81,15 @@ namespace Runtime::Registry
 	bool* GetSynchroMonsters()
 	{
 		return synchroMonsters;
+	}
+	void RegisterSynchroSummonTrigger(uint16_t cardID)
+	{
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		synchroSummonTriggers[idx] = true;
+	}
+	bool* GetSynchroSummonTriggers()
+	{
+		return synchroSummonTriggers;
 	}
 	namespace
 	{

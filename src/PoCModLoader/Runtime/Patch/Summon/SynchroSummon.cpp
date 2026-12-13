@@ -1,6 +1,7 @@
 #include "Summon.h"
 #include "../../../SDK/Game/Duel.h"
 #include "../../Registry/SummonRegistry.h"
+#include "../../Registry/Registry.h"
 #include "../../../Shared/Types/Types.h"
 
 namespace Runtime::Patch::Summon
@@ -8,6 +9,7 @@ namespace Runtime::Patch::Summon
 	namespace
 	{
 		std::vector<int> _validMasks;
+		int summonZone = 0;
 
 		YGO::SynchroRule StandardSynchroRule(uint16_t cardIntID)
 		{
@@ -112,8 +114,17 @@ namespace Runtime::Patch::Summon
 					}break;
 					case 2:
 					{
+						summonZone = YGO::Duel::getPlayer(side).GetFreeMonsterZoneIndex();
 						YGO::Duel::getPlayer(side).GetCardFromLocation(Shared::Types::Location::EXTRA, YGO::Card::id(cardIntID)).SpecialSummon(side);
 
+						state++;
+					}break;
+					case 3:
+					{
+						if (Runtime::Registry::GetSynchroSummonTriggers()[cardIntID])
+						{
+							YGO::Duel::getPlayer(side).zone(summonZone).card().InvokeEffect();
+						}
 						return true;
 					}
 				}

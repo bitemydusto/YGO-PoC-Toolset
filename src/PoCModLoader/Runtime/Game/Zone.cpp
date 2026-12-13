@@ -219,6 +219,7 @@ namespace YGO
 	}
 	void Zone::Negate(bool untilEndOfTurn)
 	{
+		if (this->IsNegated()) return;
 		Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, 0, (untilEndOfTurn ? 1 : 2) << 4 | 0xf);
 		uint16_t opcode = (uint16_t)((this->side << 15) | 0xB1);
 

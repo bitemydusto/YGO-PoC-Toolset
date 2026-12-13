@@ -70,6 +70,7 @@ namespace
     }
 	void AttackBuff(Zone zone, uint32_t& atk, uint32_t& def)
 	{
+		if (zone.IsNegated()) return;
 		int count = zone.GetCustomCounter("spell");
 		atk += 300 * count;
 	}

@@ -156,7 +156,7 @@ namespace YGO
 	}
 	void Card::MoveToDeck(bool top)
 	{
-		if (this->isNull() || this->location == Location::DECK || this->location < Location::HAND) return;
+		if (this->isNull() || this->location == Location::DECK) return;
 
 		uint8_t x = (uint8_t)(*(this->cardDWORD) >> 0xc);
 

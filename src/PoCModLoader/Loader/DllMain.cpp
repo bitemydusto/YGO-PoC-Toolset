@@ -1,5 +1,5 @@
 #include <Windows.h>
-#include "Loader/ModLoader.h"
+#include "ModLoader.h"
 
 #ifdef _DEBUG
     #define DEBUG_ONLY(code) code

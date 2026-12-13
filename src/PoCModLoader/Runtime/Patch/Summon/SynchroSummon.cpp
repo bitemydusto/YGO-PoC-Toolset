@@ -1,6 +1,7 @@
 #include "Summon.h"
 #include "../../../SDK/Game/Duel.h"
 #include "../../Registry/SummonRegistry.h"
+#include "../../../Shared/Types/Types.h"
 
 namespace Runtime::Patch::Summon
 {
@@ -31,13 +32,15 @@ namespace Runtime::Patch::Summon
 			for (int mask = 1; mask < 32; mask++)
 			{
 				std::vector<YGO::Card> materials;
-				for (int zoneIdx = 0; zoneIdx < 5; zoneIdx++)
+				bool valid = true;
+				for (int zoneIdx = 0; zoneIdx < 5 && valid; zoneIdx++)
 				{
 					if ((mask & (1 << zoneIdx)) == 0) continue;
 					auto zone = YGO::Duel::getPlayer(side).zone(zoneIdx);
-					if (!zone.isEmpty()) materials.push_back(zone.card());
+					if (zone.isEmpty() || !zone.faceUp()) valid = false;
+					else materials.push_back(zone.card());
 				}
-				if (materials.size() > 0 && rule(materials)) validMasks.push_back(mask);
+				if (valid && rule(materials)) validMasks.push_back(mask);
 			}
 			return validMasks;
 		}
@@ -45,7 +48,7 @@ namespace Runtime::Patch::Summon
 		{
 			return (mask & (1 << zoneIdx)) != 0;
 		}
-		void ConsumeZone(int zoneIdx)
+		bool ConsumeZone(int zoneIdx)
 		{
 			_validMasks.erase(std::remove_if(_validMasks.begin(), _validMasks.end(),
 				[zoneIdx](int mask)
@@ -56,7 +59,8 @@ namespace Runtime::Patch::Summon
 			{
 				mask &= ~(1 << zoneIdx);
 			}
-			if (_validMasks.size() == 1 && _validMasks[0] == 0) _validMasks.clear();
+			for (int mask : _validMasks) if (mask == 0) return true;
+			return false;
 		}
 	}
 	YGO::SummonCondition GetSynchroCondition(uint16_t cardIntID, uint8_t side)
@@ -75,7 +79,7 @@ namespace Runtime::Patch::Summon
 		auto rule = Runtime::Registry::GetSynchroRule(cardIntID);
 		if (!rule) rule = StandardSynchroRule(cardIntID);
 
-		return [side, rule](int& state) -> bool
+		return [side, rule, cardIntID](int& state) -> bool
 			{
 				switch (state)
 				{
@@ -104,10 +108,14 @@ namespace Runtime::Patch::Summon
 							}
 						}
 						if (selectedZone < 0) return false;
-						ConsumeZone(selectedZone);
-
-						if (_validMasks.size() == 0) return true;
+						if (ConsumeZone(selectedZone)) state++;
 					}break;
+					case 2:
+					{
+						YGO::Duel::getPlayer(side).GetCardFromLocation(Shared::Types::Location::EXTRA, YGO::Card::id(cardIntID)).SpecialSummon(side);
+
+						return true;
+					}
 				}
 				return false;
 			};

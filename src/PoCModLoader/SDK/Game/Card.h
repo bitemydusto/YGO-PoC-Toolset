@@ -26,6 +26,7 @@ namespace YGO
 		uint8_t zoneIndex();
 		uint16_t intId();
 		uint16_t id();
+		static uint16_t id(uint16_t cardIntID);
 		uint8_t owner();
 		uint32_t instance();
 		const char* name();
@@ -76,6 +77,7 @@ namespace YGO
 		bool IsSynchro();
 		bool CanBeSummonedByEffect();
 		bool HasInherentSummon();
+		bool WasProperlySummoned();
 	private:
 		uint32_t* cardDWORD;
 		uint8_t side;

@@ -36,4 +36,7 @@ namespace Runtime::Registry
 
 	void RegisterSpecialSummonCustomTrigger(uint16_t cardID, SummonTriggerEvent event);
 	const std::vector<SummonTriggerEvent>& GetSpecialSummonCustomTriggers(uint16_t cardIntID);
+
+	void RegisterSynchroRule(uint16_t cardID, YGO::SynchroRule rule);
+	YGO::SynchroRule GetSynchroRule(uint16_t cardIntID);
 }

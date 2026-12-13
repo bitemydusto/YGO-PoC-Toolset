@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include "../../../SDK/CardBuilder/SummonDefinition.h"
 
 namespace Runtime::Patch::Summon
 {
@@ -36,4 +37,7 @@ namespace Runtime::Patch::Summon
 
 	// Returns true when finished
 	bool CustomSummon(uint8_t stateCode);
+
+	YGO::SummonCondition GetSynchroCondition(uint16_t cardIntID, uint8_t side);
+	YGO::SummonProcedure GetSynchroProcedure(uint16_t cardIntID, uint8_t side);
 }

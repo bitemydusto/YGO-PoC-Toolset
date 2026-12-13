@@ -240,6 +240,7 @@
     <ClCompile Include="Runtime\Patch\Summon\SummonMonster.cpp" />
     <ClCompile Include="Runtime\Patch\Summon\SummonState.cpp" />
     <ClCompile Include="Runtime\Patch\Summon\SummonTrigger.cpp" />
+    <ClCompile Include="Runtime\Patch\Summon\SynchroSummon.cpp" />
     <ClCompile Include="Runtime\Patch\UI\HandCardSelection.cpp" />
     <ClCompile Include="Runtime\Patch\UI\SelectionListPopulation.cpp" />
     <ClCompile Include="Runtime\Patch\UI\UI.cpp" />

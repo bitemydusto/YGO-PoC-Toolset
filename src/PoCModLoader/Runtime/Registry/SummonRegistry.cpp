@@ -7,6 +7,7 @@ namespace Runtime::Registry
 	{
 		SummonConditions summonConditions[4096] = {};
 		SummonProcedures summonProcedures[4096] = {};
+		YGO::SynchroRule synchroRules[4096] = {};
 		std::vector<SummonTriggerEvent> normalSummonCustomTriggers[4096] = {};
 		std::vector<SummonTriggerEvent> specialSummonCustomTriggers[4096] = {};
 
@@ -49,4 +50,13 @@ namespace Runtime::Registry
 		p = { normal, special, extra };
 	}
 	SummonProcedures* GetSummonProcedures() { return summonProcedures; }
+
+	void RegisterSynchroRule(uint16_t cardID, YGO::SynchroRule rule)
+	{
+		synchroRules[IntID(cardID)] = rule;
+	}
+	YGO::SynchroRule GetSynchroRule(uint16_t cardIntID)
+	{
+		return synchroRules[cardIntID & 0xFFF];
+	}
 }

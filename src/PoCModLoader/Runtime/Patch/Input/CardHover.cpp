@@ -4,6 +4,7 @@
 #include "../../../Engine/Structures/Duel.h"
 #include "../../../Engine/Addresses/Data/Input.h"
 #include "../../../Shared/Types/Types.h"
+#include "../Summon/Summon.h"
 
 namespace Runtime::Patch::Input
 {
@@ -30,12 +31,32 @@ namespace Runtime::Patch::Input
 				for (size_t i = 0; i < duel->players[localSide].cardsInExtra; i++)
 				{
 					auto cardInExtra = duel->players[localSide].extra[i];
-					auto procedure = Runtime::Registry::GetSummonProcedures()[cardInExtra.GetIntID()];
-					if (procedure.extra)
+					if (Runtime::Registry::GetSynchroMonsters()[cardInExtra.GetIntID()])
 					{
-						if (Runtime::Registry::GetSummonConditions()[cardInExtra.GetIntID()].special(localSide))
+						if (Runtime::Registry::GetSummonConditions()[cardInExtra.GetIntID()].special)
 						{
-							return true;
+							if (Runtime::Registry::GetSummonConditions()[cardInExtra.GetIntID()].special(localSide))
+							{
+								return true;
+							}
+						}
+						else
+						{
+							if (Runtime::Patch::Summon::GetSynchroCondition(cardInExtra.GetIntID(), localSide)(localSide))
+							{
+								return true;
+							}
+						}
+					}
+					else
+					{
+						auto procedure = Runtime::Registry::GetSummonProcedures()[cardInExtra.GetIntID()];
+						if (procedure.extra)
+						{
+							if (Runtime::Registry::GetSummonConditions()[cardInExtra.GetIntID()].special(localSide))
+							{
+								return true;
+							}
 						}
 					}
 				}

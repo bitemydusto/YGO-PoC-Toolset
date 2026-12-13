@@ -18,7 +18,7 @@ namespace
 		
 		return true;
 	}
-	bool SummonCondition(uint8_t side)
+	bool LG_SummonCondition(uint8_t side)
 	{
 		auto player = Duel::getPlayer(side);
 		return
@@ -109,7 +109,7 @@ void Install_LavaGolem()
 	builder
 		.ID(LAVA_GOLEM)
 		.InherentSpecialSummon(SummonRestriction::SpecialFirst)
-		.CustomSpecialSummon(SummonCondition, Summon)
+		.CustomSpecialSummon(LG_SummonCondition, Summon)
 		.Effect({
 			.effect = Effect_LG,
 			.cost = Cost_LG

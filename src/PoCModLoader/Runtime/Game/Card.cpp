@@ -49,6 +49,10 @@ namespace YGO
 	{
 		return Engine::Functions::CardProperty::GetCardId(this->intId());
 	}
+	uint16_t Card::id(uint16_t cardIntID)
+	{
+		return Engine::Functions::CardProperty::GetCardId(cardIntID);
+	}
 	uint8_t Card::owner()
 	{
 		return (*(this->cardDWORD) >> 12) & 1;
@@ -278,6 +282,13 @@ namespace YGO
 	bool Card::HasInherentSummon()
 	{
 		return Engine::Functions::Predicate::HasInherentSummon(this->intId());
+	}
+	bool Card::WasProperlySummoned()
+	{
+		auto card = Engine::Structures::Card();
+		card.fullValue = *this->cardDWORD;
+
+		return card.WasProperlySummoned();
 	}
 
 }

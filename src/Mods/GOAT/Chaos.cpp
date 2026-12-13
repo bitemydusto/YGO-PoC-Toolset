@@ -288,7 +288,7 @@ namespace
 		return false;
 	}
 
-	bool SummonCondition(uint8_t side)
+	bool Chaos_SummonCondition(uint8_t side)
 	{
 		auto player = Duel::getPlayer(side);
 
@@ -391,7 +391,7 @@ void Install_Chaos()
 		.ID(BLS)
 		.Activatable()
 		.InherentSpecialSummon(SummonRestriction::SpecialFirst)
-		.CustomSpecialSummon(SummonCondition, Summon)
+		.CustomSpecialSummon(Chaos_SummonCondition, Summon)
 		.AttackCondition([](Zone zone)
 			{
 				if (zone.UsedEffectThisTurn()) return false;
@@ -410,7 +410,7 @@ void Install_Chaos()
 		.ID(CS)
 		.Activatable()
 		.InherentSpecialSummon(SummonRestriction::SpecialFirst)
-		.CustomSpecialSummon(SummonCondition, Summon)
+		.CustomSpecialSummon(Chaos_SummonCondition, Summon)
 		.AttackCondition([](Zone zone)
 			{
 				if (zone.UsedEffectThisTurn()) return false;
@@ -429,7 +429,7 @@ void Install_Chaos()
 		.ID(CED)
 		.Activatable()
 		.InherentSpecialSummon(SummonRestriction::SpecialOnly)
-		.CustomSpecialSummon(SummonCondition, Summon)
+		.CustomSpecialSummon(Chaos_SummonCondition, Summon)
 		.Effect({
 			.effect = Effect_CED,
 			.condition = Condition_CED,

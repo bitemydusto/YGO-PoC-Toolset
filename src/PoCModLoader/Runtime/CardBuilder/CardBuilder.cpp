@@ -32,9 +32,10 @@ namespace YGO
 		definition.isTuner = true;
 		return *this;
 	}
-	CardBuilder& CardBuilder::Synchro()
+	CardBuilder& CardBuilder::Synchro(SynchroRule rule)
 	{
 		definition.isSynchro = true;
+		definition.summonDefinition.synchroRule = rule;
 		return *this;
 	}
 	CardBuilder& CardBuilder::Spirit()
@@ -220,7 +221,14 @@ namespace YGO
 		}
 		if (definition.isFlip) Runtime::Registry::RegisterFlipMonster(definition.cardID);
 		if (definition.isTuner) Runtime::Registry::RegisterTunerMonster(definition.cardID);
-		if (definition.isSynchro) Runtime::Registry::RegisterSynchroMonster(definition.cardID);
+		if (definition.isSynchro)
+		{
+			Runtime::Registry::RegisterSynchroMonster(definition.cardID);
+			if (definition.summonDefinition.synchroRule)
+			{
+				Runtime::Registry::RegisterSynchroRule(definition.cardID, definition.summonDefinition.synchroRule);
+			}
+		}
 		if (definition.isActivatable) Runtime::Registry::RegisterActivatable(definition.cardID);
 		if (definition.isActivatableGrave) Runtime::Registry::RegisterActivatableGrave(definition.cardID);
 		if (definition.isActivatableSt) Runtime::Registry::RegisterActivatableSt(definition.cardID);

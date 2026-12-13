@@ -268,7 +268,7 @@ namespace
 
         return false;
     }
-    bool SummonCondition(uint8_t side)
+    bool God_SummonCondition(uint8_t side)
     {
 		auto player = Duel::getPlayer(side);
         auto opponent = player.opponent();
@@ -532,7 +532,7 @@ void Start()
         .ID(Cards::SLIFER_THE_SKY_DRAGON)
         .UnTargetable()
         .LimitStatus(CardLimit::Limited)
-        .CustomNormalSummon(SummonCondition, TripleNormalSummon)
+        .CustomNormalSummon(God_SummonCondition, TripleNormalSummon)
         .StatModifier(SliferBuff)
         .EffectStatModifier(SliferDebuff)
 		.CustomSpecialSummonTrigger(OnSpecialSummon)
@@ -547,7 +547,7 @@ void Start()
         .UnTargetable()
         .LimitStatus(CardLimit::Limited)
         .Activatable()
-        .CustomNormalSummon(SummonCondition, TripleNormalSummon)
+        .CustomNormalSummon(God_SummonCondition, TripleNormalSummon)
 		.StatModifier(ObeliskBuff)
 		.CustomSpecialSummonTrigger(OnSpecialSummon)
 		.Effect({
@@ -563,7 +563,7 @@ void Start()
         .UnTargetable()
         .LimitStatus(CardLimit::Limited)
         .Activatable()
-        .CustomNormalSummon(SummonCondition, TripleNormalSummon)
+        .CustomNormalSummon(God_SummonCondition, TripleNormalSummon)
 		.StatModifier(RaBuff)
 		.CustomSpecialSummonTrigger(OnSpecialSummon)
         .Effect({

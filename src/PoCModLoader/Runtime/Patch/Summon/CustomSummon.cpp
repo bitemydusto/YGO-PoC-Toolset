@@ -32,11 +32,25 @@ namespace Runtime::Patch::Summon
 					Duel::turnPlayer().OpenSelectionMenu(1, Location::EXTRA, [](std::vector<Card>& list)
 						{
 							auto turnPlayer = Duel::turnPlayer();
+							SummonCondition summonCondition;
 							for (size_t i = 0; i < turnPlayer.cardsInExtra(); i++)
 							{
-								auto summonConditions = Registry::GetSummonConditions()[turnPlayer.extra(i).intId()];
+								auto card = turnPlayer.extra(i);
+								if (card.IsSynchro())
+								{
+									if (Registry::GetSummonConditions()[turnPlayer.extra(i).intId()].special)
+									{
+										summonCondition = Registry::GetSummonConditions()[turnPlayer.extra(i).intId()].special;
 
-								if (summonConditions.special && summonConditions.special(turnPlayer.playerIndex))
+									}
+									else
+									{
+										summonCondition = Runtime::Patch::Summon::GetSynchroCondition(turnPlayer.extra(i).intId(), turnPlayer.playerIndex);
+									}
+								}
+								else summonCondition = Registry::GetSummonConditions()[turnPlayer.extra(i).intId()].special;
+
+								if (summonCondition && summonCondition(turnPlayer.playerIndex))
 								{
 									list.push_back(turnPlayer.extra(i));
 								}
@@ -51,7 +65,18 @@ namespace Runtime::Patch::Summon
 					if (selectedCards.size() == 0) return false;
 
 					Card selectedCard = selectedCards[0];
-					procedure = Registry::GetSummonProcedures()[selectedCard.intId()].special;
+					if (selectedCard.IsSynchro())
+					{
+						if (Registry::GetSummonProcedures()[selectedCard.intId()].special)
+						{
+							procedure = Registry::GetSummonProcedures()[selectedCard.intId()].special;
+						}
+						else
+						{
+							procedure = Runtime::Patch::Summon::GetSynchroProcedure(selectedCard.intId(), Duel::turnPlayer().playerIndex);
+						}
+					}
+					else procedure = Registry::GetSummonProcedures()[selectedCard.intId()].special;
 
 					innerExtraState++;
 				}break;

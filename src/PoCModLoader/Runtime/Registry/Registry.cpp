@@ -127,22 +127,6 @@ namespace Runtime::Registry
 			auto callback = Runtime::Registry::effectCallbacks[self->GetIntID()].effect;
 			if (!callback) return 0;
 
-			if (self->GetLocation() < 11)
-			{
-				auto duel = Engine::Structures::Duel::getDuel();
-
-				auto& z = duel->players[self->GetSide()].cardZones[self->GetLocation()];
-				for (int i = 0; i < z.effectCount; i++)
-				{
-					uint8_t type = z.zoneEffects[i].type & 0xf;
-					uint8_t subType = z.zoneEffects[i].type >> 4;
-					if (type == 0xf && subType != 0)
-					{
-						self->flags |= 4;
-						break;
-					}
-				}
-			}
 			if (self->GetFinishedResolving()) return 0;
 			YGO::Duel::currentEffectBlock = self;
 			return DispatchMainEffect(callback, self, target, mode);

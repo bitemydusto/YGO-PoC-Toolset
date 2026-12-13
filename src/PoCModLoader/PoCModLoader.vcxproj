@@ -209,6 +209,7 @@
     <ClCompile Include="Runtime\Patch\Event\CardLeavingField.cpp" />
     <ClCompile Include="Runtime\Patch\Event\Event.cpp" />
     <ClCompile Include="Runtime\Patch\Event\OnCardSetFaceDown.cpp" />
+    <ClCompile Include="Runtime\Patch\Event\OneffectResolve.cpp" />
     <ClCompile Include="Runtime\Patch\Event\Phase.cpp" />
     <ClCompile Include="Runtime\Patch\Event\SentToGrave.cpp" />
     <ClCompile Include="Runtime\Patch\Input\ActivatableGraveEffect.cpp" />

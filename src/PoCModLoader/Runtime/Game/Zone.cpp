@@ -239,11 +239,8 @@ namespace YGO
 		auto duel = Engine::Structures::Duel::getDuel();
 		for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
 		{
-			const auto type = static_cast<ZoneEffectType>(duel->players[this->side].cardZones[this->index].zoneEffects[i].type & 0xf);
-			if (type == ZoneEffectType::OncePerTurnFlag)
-			{
-				return true;
-			}
+			uint8_t type = duel->players[this->side].cardZones[this->index].zoneEffects[i].type;
+			if (type == 0xf) return true;
 		}
 
 		return false;

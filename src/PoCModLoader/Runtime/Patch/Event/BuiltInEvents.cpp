@@ -9,8 +9,8 @@
 
 namespace Runtime::Patch::Event
 {
-	// Removes the once per turn flags (zone effect 0xf) from the field and the hard once per turn flags
-	void ResetOncePerTurnFlags()
+	// Removes the once per turn flags and end-of-turn negation flags from the field and the hard once per turn flags
+	void ResetSpecialFlags()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
 		for (size_t i = 0; i < 2; i++)
@@ -21,7 +21,9 @@ namespace Runtime::Patch::Event
 				{
 					for (size_t k = 0; k < duel->players[i].cardZones[j].effectCount;)
 					{
-						if (duel->players[i].cardZones[j].zoneEffects[k].type == 0xf)
+						uint8_t type = duel->players[i].cardZones[j].zoneEffects[k].type & 0xf;
+						uint8_t  subType = duel->players[i].cardZones[j].zoneEffects[k].type >> 4;
+						if (type == 0xf && subType < 2)
 						{
 							Engine::Functions::Action::RemoveEffectEntity(i, j, k);
 						}

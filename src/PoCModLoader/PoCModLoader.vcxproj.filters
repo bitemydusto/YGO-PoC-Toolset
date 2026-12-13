@@ -378,6 +378,9 @@
     <ClCompile Include="Runtime\Patch\Event\OnCardSetFaceDown.cpp">
       <Filter>Runtime\Patch\Event</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\OneffectResolve.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="HookManager.h">

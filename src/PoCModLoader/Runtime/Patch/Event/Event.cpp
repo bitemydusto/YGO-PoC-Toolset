@@ -13,9 +13,10 @@ namespace Runtime::Patch::Event
 		gBanishOnLeavingFieldTrampoline = InstallHook(0x00576b58, 7, BanishOnLeavingField);
 		gCardLeavingFieldTrampoline = InstallHook(0x00576a80, 5, CardLeavingField);
 		gOnCardSetTrampoline = InstallHook(0x0056af9b, 5, OnCardSet);
+		gEffectResolveTrampoline = InstallHook(0x0059de50, 5, OnEffectResolve);
 
 		// Both are end phase events, they run before the events registered by the mods
 		Runtime::Registry::RegisterPhaseEvent(Shared::Types::Phase::EndPhase, ReturnSpiritsToHand);
-		Runtime::Registry::RegisterPhaseEvent(Shared::Types::Phase::EndPhase, ResetOncePerTurnFlags);
+		Runtime::Registry::RegisterPhaseEvent(Shared::Types::Phase::EndPhase, ResetSpecialFlags);
 	}
 }

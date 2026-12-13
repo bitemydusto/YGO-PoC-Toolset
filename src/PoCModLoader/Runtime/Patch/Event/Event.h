@@ -24,7 +24,10 @@ namespace Runtime::Patch::Event
 	inline void* gOnCardSetTrampoline = nullptr;
 	void OnCardSet();
 
+	inline void* gEffectResolveTrampoline = nullptr;
+	void OnEffectResolve();
+
 	// Built in phase events
 	void ReturnSpiritsToHand();
-	void ResetOncePerTurnFlags();
+	void ResetSpecialFlags();
 }

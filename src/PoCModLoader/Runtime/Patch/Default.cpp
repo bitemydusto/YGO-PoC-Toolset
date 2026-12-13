@@ -5,7 +5,7 @@
 #include "../../Engine/Structures/EffectScript.h"
 #include "../../Shared/Cards.h"
 #include <vector>
-#include "../../SDK/YGO.h";
+#include "../../SDK/YGO.h"
 
 namespace Runtime::Patch
 {
@@ -160,7 +160,7 @@ namespace Runtime::Patch
 				}break;
 				case 1:
 				{
-					self->sourcePlayer().OpenSelectionMenu(1, Location::EXTRA, [self](std::vector<Card> list)
+					self->sourcePlayer().OpenSelectionMenu(1, Location::EXTRA, [self](std::vector<Card>& list)
 						{
 							for (int i = 0; i < self->sourcePlayer().cardsInExtra(); i++)
 							{
@@ -171,6 +171,7 @@ namespace Runtime::Patch
 								}
 							}
 						});
+					state++;
 				}break;
 				case 2:
 				{
@@ -183,7 +184,7 @@ namespace Runtime::Patch
 		}
 		bool Condition_Stein(int& state, EffectContext* self, EffectContext* target)
 		{
-			return self->sourcePlayer().LP() >= 5000 &&
+			return self->sourcePlayer().LP() > 5000 &&
 				self->sourcePlayer().CanSummon() &&
 				self->sourcePlayer().HasFreeMonsterZone() &&
 				self->sourcePlayer().NumberOfCardsInLocation(Location::EXTRA, [](Card card)

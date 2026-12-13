@@ -12,7 +12,10 @@ Projects:
 	* Usage: simply drag the packed binary into Unpacker.exe
 * PoCModLoader
 	* A mod loader for using DLL mods
- 	* Includes an easy to use SDK for creating cards with custom logic and effects
+ 	* Includes an easy to use SDK for creating cards with custom logic and effects, while including new features that aren't present in the base game, such as
+  		* OPT/hard OPT effect handling
+    	* custom counters
+     	* new monster types like Spirit, Tuner and Synchro monsters
 	* Usage: place the modloader DLL into the game's directory, then put your custom DLL mods into the "mods" folder (created by the loader)
 	* In scr/Mods you can find DLL mods, which you can use as an example
 * Editor

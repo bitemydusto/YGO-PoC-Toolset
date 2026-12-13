@@ -27,8 +27,8 @@ namespace Runtime::Patch::Battle
 		{
 		hook:
 			PUSHAD
-			PUSH EBX
 			PUSH EDI
+			PUSH EBX
 			CALL Dispatch_CanMonsterAttack
 			TEST AL, AL
 			POPAD

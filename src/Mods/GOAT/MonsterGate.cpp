@@ -35,7 +35,6 @@ namespace
 		if (player.cardsInDeck() == 0) return false;
 		if (!player.CanSummon()) return false;
 		if (player.NumberOfCardsOnField([](Zone zone) { return zone.MonsterZone(); }) == 0) return false;
-		if (!player.HasFreeMonsterZone()) return false;
 
 		return true;
 	}

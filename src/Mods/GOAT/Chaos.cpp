@@ -49,7 +49,7 @@ namespace
 				if (!Duel::FieldSelectionConfirmed()) return false;
 
 				auto zone = Duel::SelectedZone();
-				if (zone.isEmpty() || !zone.MonsterZone() || !zone.CanBeTargeted()) return false;
+				if (zone.isEmpty() || !zone.MonsterZone() || !zone.CanBeTargeted() || (!zone.faceUp() && self->sourceCard().id() == CS)) return false;
 				zone.Target();
 
 				return true;

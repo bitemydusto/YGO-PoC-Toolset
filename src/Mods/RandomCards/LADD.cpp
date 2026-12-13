@@ -43,7 +43,7 @@ namespace
     {
         if (self->sourceCard().getLocation() == Location::GRAVE)
         {
-            if (!self->sourcePlayer().CanSummon()) return false;
+            if (!self->sourcePlayer().CanSummon() || !self->sourcePlayer().HasFreeMonsterZone()) return false;
 			return self->sourcePlayer().NumberOfCardsInLocation(Location::GRAVE, [](Card card)
 				{
 					return card.IsMonster() && card.CanBeRevived() && card.CanBeSummonedByEffect();

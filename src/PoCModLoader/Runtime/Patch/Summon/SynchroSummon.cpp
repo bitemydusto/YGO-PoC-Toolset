@@ -115,7 +115,7 @@ namespace Runtime::Patch::Summon
 					case 2:
 					{
 						summonZone = YGO::Duel::getPlayer(side).GetFreeMonsterZoneIndex();
-						YGO::Duel::getPlayer(side).GetCardFromLocation(Shared::Types::Location::EXTRA, YGO::Card::id(cardIntID)).SpecialSummon(side);
+						YGO::Duel::getPlayer(side).GetCardFromLocation(Shared::Types::Location::EXTRA, YGO::Card::id(cardIntID)).SpecialSummon(side, false, true);
 
 						state++;
 					}break;

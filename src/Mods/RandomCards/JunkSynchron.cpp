@@ -26,6 +26,7 @@ namespace
 		return
 			self->responseWindow() == ResponseWindow::NORMAL_SUMMON &&
 			self->sourcePlayer().CanSummon() &&
+			self->sourcePlayer().HasFreeMonsterZone() &&
 			self->sourcePlayer().NumberOfCardsInLocation(Location::GRAVE, [](Card card)
 				{
 					return card.IsMonster() && card.CanBeRevived() && card.level() < 3;

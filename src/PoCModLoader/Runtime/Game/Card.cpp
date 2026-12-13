@@ -194,21 +194,21 @@ namespace YGO
 
 		Runtime::Operations::Actions::SummonFromHand(this->cardDWORD, this->owner(), this->side ^ (toOpponent ? 1 : 0), zone, handIdx, position == Position::Attack, false, true);
 	}
-	void Card::SpecialSummon(uint8_t side, Position pos, bool set)
+	void Card::SpecialSummon(uint8_t side, Position pos, bool set, bool properSummon)
 	{
 		if (this->isNull() || this->location == Location::MONSTERZONE) return;
 		if (!Duel::getPlayer(this->owner()).CanSetMonsters()) set = false;
 
 		Engine::Functions::Action::SpecialSummonWithSpecifiedPosition(
-			side, this->cardDWORD, set ? 0 : 1, pos == Position::Attack ? 0 : 1, 0x20, (uint8_t)this->location, this->owner());
+			side, this->cardDWORD, set ? 0 : 1, pos == Position::Attack ? 0 : 1, properSummon ? 1 : 0, (uint8_t)this->location, this->owner());
 	}
-	void Card::SpecialSummon(uint8_t side, bool set)
+	void Card::SpecialSummon(uint8_t side, bool set, bool properSummon)
 	{
 		if (this->isNull() || this->location == Location::MONSTERZONE) return;
 		if (!Duel::getPlayer(this->owner()).CanSetMonsters()) set = false;
 
 		Engine::Functions::Action::SpecialSummonWithPositionSelection(
-			(uint32_t)side, this->cardDWORD, set ? 0 : 1, 0x20, (uint32_t)this->location, (uint32_t)this->owner());
+			(uint32_t)side, this->cardDWORD, set ? 0 : 1, properSummon ? 1 : 0, (uint32_t)this->location, (uint32_t)this->owner());
 	}
 	void Card::Reveal()
 	{

@@ -144,44 +144,13 @@ namespace
         }
         else
         {
-            uint32_t atkBuff = raLifePaid / 50;
-			uint32_t remained = raLifePaid % 50;
+            uint16_t atkBuff = raLifePaid;
 			auto zone = self->sourceZone();
 
-            // Pack buffs in pairs
-            while (atkBuff >= 255)
-            {
-                if (atkBuff >= 255)
-                {
-                    atkBuff -= 255;
-                    CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, 255);
-                    zone.AddEffect(&effect);
-                }
-                else
-                {
-                    CounterEffect effectDef(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff);
-                    zone.AddEffect(&effectDef);
-                    atkBuff = 0;
-                }
-                CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, 0);
-                zone.AddEffect(&effect);
-            }
-            if (atkBuff > 0)
-            {
-                CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff);
-                zone.AddEffect(&effect);
-
-                CounterEffect effectDef(Cards::THE_WINGED_DRAGON_OF_RA, 0);
-                zone.AddEffect(&effectDef);
-            }
-			if (remained > 0)
-			{
-				CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, remained);
-				zone.AddEffect(&effect);
-				CounterEffect effectDef(Cards::THE_WINGED_DRAGON_OF_RA, 0);
-				zone.AddEffect(&effectDef);
-			}
-
+			CounterEffect a1(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff & 0xff);
+			CounterEffect a2(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff >> 8 & 0xff);
+			CounterEffect d1(Cards::THE_WINGED_DRAGON_OF_RA, 0);
+			CounterEffect d2(Cards::THE_WINGED_DRAGON_OF_RA, 0);
         }
         return true;
     }
@@ -342,61 +311,18 @@ namespace
                 {
 					auto zone = Duel::LastMonsterSummoned();
 
-					uint32_t atkBuff = (tributes[0].atk + tributes[1].atk + tributes[2].atk) / 50;
-					uint32_t defBuff = (tributes[0].def + tributes[1].def + tributes[2].def) / 50;
+					uint16_t atkBuff = (tributes[0].atk + tributes[1].atk + tributes[2].atk);
+                    uint16_t defBuff = (tributes[0].def + tributes[1].def + tributes[2].def);
 
-                    // Pack buffs in pairs
-                    while (atkBuff >= 255 || defBuff >= 255)
-                    {
-                        if (atkBuff >= 255)
-                        {
-							atkBuff -= 255;
-                            CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, 255);
-                            zone.AddEffect(&effect);
-                        }
-                        else
-                        {
-                            CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff);
-                            zone.AddEffect(&effect);
-							atkBuff = 0;
-                        }
-                        if (defBuff >= 255)
-                        {
-							defBuff -= 255;
-							CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, 255);
-							zone.AddEffect(&effect);
+                    CounterEffect a1(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff & 0xff);
+                    CounterEffect a2(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff >> 8 & 0xff);
+                    CounterEffect d1(Cards::THE_WINGED_DRAGON_OF_RA, defBuff & 0xff);
+                    CounterEffect d2(Cards::THE_WINGED_DRAGON_OF_RA, defBuff >> 8 & 0xff);
 
-						}
-                        else
-                        {
-                            CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, defBuff);
-                            zone.AddEffect(&effect);
-							defBuff = 0;
-                        }
-                    }
-					if (atkBuff > 0 || defBuff > 0)
-					{
-						if (atkBuff > 0)
-						{
-                            CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff);
-                            zone.AddEffect(&effect);
-                        }
-                        else
-                        {
-							CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, 0);
-							zone.AddEffect(&effect);
-                        }
-						if (defBuff > 0)
-						{
-							CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, defBuff);
-							zone.AddEffect(&effect);
-						}
-                        else
-                        {
-							CounterEffect effect(Cards::THE_WINGED_DRAGON_OF_RA, 0);
-                            zone.AddEffect(&effect);
-                        }
-					}
+					zone.AddEffect(&a1);
+					zone.AddEffect(&a2);
+					zone.AddEffect(&d1);
+					zone.AddEffect(&d2);
                 }
                 return true;
             }
@@ -495,19 +421,30 @@ namespace
     }
     void RaBuff(Zone zone, uint32_t& atk, uint32_t& def)
     {
+        std::vector<uint8_t> values;
+
         uint32_t atkTotal = 0, defTotal = 0;
-        int n = 0;
         for (int i = 0; i < zone.effectCount(); i++)
         {
             auto effect = zone.effect(i);
             if (auto e = dynamic_cast<CounterEffect*>(effect.get()); e && e->sourceID() == Cards::THE_WINGED_DRAGON_OF_RA)
             {
-                if (n++ % 2 == 0) atkTotal += e->count() * 50;
-                else              defTotal += e->count() * 50;
+                values.push_back(e->count());
             }
         }
-        atk += atkTotal;
-        def += defTotal;
+        for (int i = 0; i < values.size(); i += 2)
+        {
+            if (i % 4 < 2)
+            {
+                atkTotal += uint16_t(values[i + 1] << 8 | values[i]);
+            }
+            else
+            {
+				defTotal += uint16_t(values[i + 1] << 8 | values[i]);
+            }
+        }
+		atk += atkTotal;
+		def += defTotal;
     }
 }
 void Start()

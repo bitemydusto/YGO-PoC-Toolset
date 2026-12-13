@@ -59,9 +59,9 @@ namespace YGO
 		void NormalSummon(bool set = false);
 		void SpecialSummonFromHand(Position position, bool toOpponent = false);
 		// Special summons the card using the specified position
-		void SpecialSummon(uint8_t side, Position pos, bool set = false);
+		void SpecialSummon(uint8_t side, Position pos, bool set = false, bool properSummon = false);
 		// Special summons the card using position selection
-		void SpecialSummon(uint8_t side, bool set = false);
+		void SpecialSummon(uint8_t side, bool set = false, bool properSummon = false);
 		void ChangeID(uint16_t newID);
 		// Reveals the card in the player's hand
 		void Reveal();

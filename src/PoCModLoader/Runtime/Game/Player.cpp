@@ -307,8 +307,7 @@ namespace YGO
 
 	bool Player::CanSummon()
 	{
-		return Engine::Functions::GameState::CanPlayerSummon(this->playerIndex) != 0 &&
-			   Engine::Functions::GameState::NumberOfEmptyValidSummonZones(this->playerIndex) != 0;
+		return Engine::Functions::GameState::CanPlayerSummon(this->playerIndex) != 0;
 	}
 	uint32_t Player::IsCardFaceUpOnField(uint16_t cardID)
 	{

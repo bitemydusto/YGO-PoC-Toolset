@@ -41,8 +41,6 @@ namespace
 		else
 		{
 			target->NegateActivation(true);
-			tribtedInstances.push_back(self->sourceCard().instance());
-
 			return true;
 		}
 	}
@@ -51,6 +49,7 @@ namespace
 		if (self->sourceCard().getLocation() == Location::GRAVE)
 			return
 			self->sourcePlayer().CanSummon() &&
+			self->sourcePlayer().HasFreeMonsterZone() &&
 			self->sourcePlayer().HasFreeMonsterZone();
 
 		if (!target) return false;
@@ -64,7 +63,11 @@ namespace
 	}
 	bool Cost_StardustDragon(int& state, EffectContext* self, EffectContext* target)
 	{
-		if (self->sourceCard().getLocation() != Location::GRAVE) self->sourceZone().Tribute();		
+		if (self->sourceCard().getLocation() != Location::GRAVE)
+		{
+			tribtedInstances.push_back(self->sourceCard().instance());
+			self->sourceZone().Tribute();
+		}
 
 		return true;
 	}

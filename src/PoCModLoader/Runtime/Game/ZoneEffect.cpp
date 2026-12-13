@@ -12,6 +12,10 @@ namespace YGO
 	{
 		return this->_sourceID;
 	}
+	uint8_t PermanentEffect::param() const
+	{
+		return this->_param;
+	}
 	TemporaryEffect::TemporaryEffect(uint16_t sourceID, uint8_t duration)
 	{
 		this->_sourceID = sourceID;

@@ -26,8 +26,10 @@ namespace Runtime::Patch::Event
 		hook:
 			PUSH EAX
 			PUSH EDX
+			PUSH EDX
 			PUSH EAX
 			CALL Dispatch_TurnedFaceDown
+			POP EDX
 			POP EAX
 		hook_end :
 			JMP[gOnCardSetTrampoline]

@@ -498,6 +498,11 @@ namespace DebugMenu
 					GetCard(p, container, index).Target();
 					Done();
 					});
+				m.Add("Invoke the card's effect", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					GetCard(p, container, index).InvokeEffect();
+					Done();
+					});
 				m.Add("Change card ID", [=] {
 					long id;
 					if (!AskCardId(id)) return;
@@ -562,8 +567,8 @@ namespace DebugMenu
 
 					std::string line = "  [" + std::to_string(i) + "] ";
 					if (auto e = dynamic_cast<YGO::TemporaryEffect*>(effect.get())) line += "Temporary (" + std::to_string(e->duration()) + " turn(s))";
-					else if (auto e = dynamic_cast<YGO::CounterEffect*>(effect.get())) line += "Counter x" + std::to_string(e->count());
-					else line += "Permanent";
+					else if (auto e = dynamic_cast<YGO::PermanentEffect*>(effect.get())) line += "Permanent (param " + std::to_string(e->param()) + ")";
+					else line += "Unknown";
 
 					const char* source = YGO::Card::name(effect->sourceID());
 					line += " from " + std::string(source ? source : "?") + " (" + std::to_string(effect->sourceID()) + ")";
@@ -651,15 +656,14 @@ namespace DebugMenu
 					});
 				m.Add("Add a zone effect", [=] {
 					long kind, id, value = 0;
-					if (!AskInt("Type (0 Permanent, 1 Temporary, 2 Counter)", 0, 2, kind)) return;
+					if (!AskInt("Type (0 Permanent, 1 Temporary)", 0, 1, kind)) return;
 					if (!AskCardId(id)) return;
+					if (kind == 0 && !AskInt("Param", 0, 255, value)) return;
 					if (kind == 1 && !AskInt("Duration (turns)", 1, 16, value)) return;
-					if (kind == 2 && !AskInt("Count", 0, 255, value)) return;
 
 					YGO::Zone z = YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx);
-					if (kind == 0) { YGO::PermanentEffect e((uint16_t)id); z.AddEffect(&e); }
-					else if (kind == 1) { YGO::TemporaryEffect e((uint16_t)id, (uint8_t)value); z.AddEffect(&e); }
-					else { YGO::CounterEffect e((uint16_t)id, (uint8_t)value); z.AddEffect(&e); }
+					if (kind == 0) { YGO::PermanentEffect e((uint16_t)id, (uint8_t)value); z.AddEffect(&e); }
+					else { YGO::TemporaryEffect e((uint16_t)id, (uint8_t)value); z.AddEffect(&e); }
 					Done();
 					});
 				m.Add("Remove a zone effect", [=] {

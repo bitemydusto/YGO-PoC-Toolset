@@ -28,7 +28,7 @@ namespace YGO
 	public:
 		PermanentEffect(uint16_t sourceID, uint8_t param = 0);
 		uint16_t sourceID() const override; 
-		uint16_t param() const;
+		uint8_t param() const;
 
 	private:
 		uint16_t _sourceID;

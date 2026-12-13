@@ -75,7 +75,7 @@ namespace YGO
 		for (size_t i = 0; i < zone.effectCount; i++)
 		{
 			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
-			if (type == ZoneEffectType::Permanent || type == ZoneEffectType::Temporary || type == ZoneEffectType::WithCounter)
+			if (type == ZoneEffectType::Permanent || type == ZoneEffectType::Temporary)
 			{
 				n++;
 			}
@@ -89,7 +89,7 @@ namespace YGO
 		for (size_t i = 0; i < zone.effectCount; i++)
 		{
 			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
-			if (type != ZoneEffectType::Permanent && type != ZoneEffectType::Temporary && type != ZoneEffectType::WithCounter) continue;
+			if (type != ZoneEffectType::Permanent && type != ZoneEffectType::Temporary) continue;
 			if (n++ != index) continue;
 
 			uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
@@ -123,7 +123,7 @@ namespace YGO
 	{
 		if (auto e = dynamic_cast<PermanentEffect*>(effect))
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), (uint8_t)ZoneEffectType::Permanent);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), (e->param() << 8) | (uint8_t)ZoneEffectType::Permanent);
 			return;
 		}
 		if (auto e = dynamic_cast<TemporaryEffect*>(effect))

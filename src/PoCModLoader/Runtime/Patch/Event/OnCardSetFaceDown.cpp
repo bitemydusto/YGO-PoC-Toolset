@@ -15,12 +15,7 @@ namespace Runtime::Patch::Event
 			for (int i = z.effectCount - 1; i >= 0; i--)
 			{
 				uint8_t type = z.zoneEffects[i].type & 0xf;
-				uint8_t subType = z.zoneEffects[i].type >> 4;
-				if (type == 0xe) Engine::Functions::Action::RemoveEffectEntity(side, zone, i);
-				else if (type == 0xf)
-				{
-					if (subType == 1) Engine::Functions::Action::RemoveEffectEntity(side, zone, i);
-				}
+				if (type == 0xe || type == 0xf) Engine::Functions::Action::RemoveEffectEntity(side, zone, i);
 			}
 		}
 	}

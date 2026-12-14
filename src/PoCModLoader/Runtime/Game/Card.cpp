@@ -156,7 +156,8 @@ namespace YGO
 	}
 	void Card::Move(uint8_t side, uint8_t zone)
 	{
-		if (this->isNull() || zone > 9) return;
+		if (this->isNull() || zone > 10 || this->location == Location::MONSTERZONE || this->location == Location::SPELLTRAPZONE || this->location == Location::FIELDZONE)
+			return;
 
 		uint8_t loc = this->location < Location::HAND ? this->zoneIndex() : (uint8_t)this->location;
 		uint32_t src = ((uint32_t)this->instance() << 8) | (loc << 1) | (this->getSide() & 1);

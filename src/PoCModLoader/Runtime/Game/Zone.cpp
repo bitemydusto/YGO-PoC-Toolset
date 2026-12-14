@@ -347,7 +347,7 @@ namespace YGO
 		int destZone = equipZone.MoveToSpellTrapZone(equipZone.side != this->side);
 		if (destZone < 0) return;
 
-		Engine::Functions::Action::EquipCard(equipZone.side, destZone << 8 | this->side, this->index << 8 | this->side, 1);
+		Engine::Functions::Action::EquipCard(this->side, destZone << 8 | this->side, this->index << 8 | this->side, 1);
 	}
 	void Zone::Equip(Card equipCard, bool toZoneSide)
 	{

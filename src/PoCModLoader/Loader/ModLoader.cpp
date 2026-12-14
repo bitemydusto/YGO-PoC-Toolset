@@ -49,6 +49,13 @@ void ModLoader::LoadDLLs()
 			notLoaded.push_back(name + " (no SDK version)");
 			continue;
 		}
+		// Major/minor changes break the SDK's signatures, so those mods are refused
+		if ((modVersion >> 8) != (YGO_SDK_VERSION >> 8))
+		{
+			logger::Log("Refused mod (built for SDK " + VersionString(modVersion) + ", loader is " + VersionString(YGO_SDK_VERSION) + "): " + name);
+			notLoaded.push_back(name + " (incompatible SDK " + VersionString(modVersion) + ")");
+			continue;
+		}
 		if (modVersion != YGO_SDK_VERSION)
 		{
 			logger::Log("Warning: " + name + " was built for SDK " + VersionString(modVersion) + ", loader is " + VersionString(YGO_SDK_VERSION));
@@ -72,13 +79,13 @@ void ModLoader::LoadDLLs()
 	std::string message;
 	if (!notLoaded.empty())
 	{
-		message += "The following mods were not loaded:\n";
+		message += "The following mods were not loaded (loader is SDK " + VersionString(YGO_SDK_VERSION) + "):\n";
 		for (const auto& entry : notLoaded) message += "  - " + entry + "\n";
 	}
 	if (!mismatched.empty())
 	{
 		if (!message.empty()) message += "\n";
-		message += "The following mods were built for a different SDK version (loader is " + VersionString(YGO_SDK_VERSION) + ") and may not work correctly:\n";
+		message += "The following mods were built for a different SDK patch version (loader is " + VersionString(YGO_SDK_VERSION) + ") and may not work correctly:\n";
 		for (const auto& entry : mismatched) message += "  - " + entry + "\n";
 	}
 

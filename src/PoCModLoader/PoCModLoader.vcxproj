@@ -214,6 +214,7 @@
     <ClCompile Include="Runtime\Patch\Input\InputProcess.cpp" />
     <ClCompile Include="Runtime\Patch\Library\Album.cpp" />
     <ClCompile Include="Runtime\Patch\Library\CardIds.cpp" />
+    <ClCompile Include="Runtime\Patch\Library\Collection.cpp" />
     <ClCompile Include="Runtime\Patch\Library\DeckBuilder.cpp" />
     <ClCompile Include="Runtime\Patch\Library\Library.cpp" />
     <ClCompile Include="Runtime\Patch\Library\LimitStatus.cpp" />

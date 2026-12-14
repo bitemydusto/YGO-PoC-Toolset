@@ -354,6 +354,9 @@
     <ClCompile Include="Loader\DllMain.cpp">
       <Filter>Loader</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Patch\Library\Collection.cpp">
+      <Filter>Runtime\Patch\Library</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Addresses\Data\Input.h">

@@ -46,8 +46,6 @@ namespace Runtime::Patch::Library
 				if ((pack & thisPack) != 0)
 				{
 					list[n++] = i;
-					if (i > 1114) *(uint16_t*)(Engine::Addresses::Data::Misc::STOCK_COLLECTION_START + i * 2) = gCollection[i];
-
 					if (i > 1114) refOwned++;
 					else
 					{

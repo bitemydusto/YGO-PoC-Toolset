@@ -20,6 +20,8 @@ namespace Runtime::Patch::Library
 		collectionStart = (uint32_t)gCollection;
 		collectionEnd = collectionStart + (gCollectionSize * 2);
 
+		InstallCollectionPatches();
+
 		InstallHook(0x00402460, 6, GetCardIntID);
 		InstallHook(0x004022e0, 6, GetCardID);
 

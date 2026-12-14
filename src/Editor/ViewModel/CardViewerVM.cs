@@ -263,63 +263,85 @@ namespace Editor.ViewModel
         async Task ExportSelected()
         {
             if (SelectedCard == null) return;
-            var result = await FilePicker.Default.PickAsync(new PickOptions
-            {
-                PickerTitle = "Select a card file to import",
-                FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
-                {
-                    { DevicePlatform.WinUI, new[] { ".json" } },
-                })
-            });
-            if (result == null) return;
-            if (result.FullPath != null)
-            {
-                IsLoading = true;
-                try
-                {
-                    var jsonString = await File.ReadAllTextAsync(result.FullPath);
-                    List<CardJSON> imports = JsonConvert.DeserializeObject<List<CardJSON>>(jsonString)!;
 
-                    CardJSON selected = new()
+            const string newFile = "Save to a new file";
+            const string existingFile = "Add to an existing file";
+            var choice = await Shell.Current.DisplayActionSheet("Export", "Cancel", null, newFile, existingFile);
+            if (choice != newFile && choice != existingFile) return;
+
+            // Use the values stored in the card, the ATK/DEF fields can be empty while they're being edited
+            var card = SelectedCard.Card;
+            CardJSON selected = new()
+            {
+                ID = SelectedCard.ID,
+                Name = SelectedCard.Name,
+                Level = SelectedCard.Level,
+                Attribute = SelectedCard.Attribute,
+                Type = SelectedCard.Type,
+                SubType = SelectedCard.SubType,
+                SpellTrap = SelectedCard.SpellTrapType,
+                ATK = card.ATK,
+                DEF = card.DEF,
+                ImageName = SelectedCard.ImageName,
+                Yugi = SelectedCard.VersionYugi,
+                Kaiba = SelectedCard.VersionKaiba,
+                Joey = SelectedCard.VersionJoey,
+                Description = SelectedCard.Description
+            };
+
+            IsLoading = true;
+            try
+            {
+                if (choice == newFile)
+                {
+                    var json = JsonConvert.SerializeObject(new List<CardJSON> { selected }, Formatting.Indented);
+                    using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+                    string fileName = string.IsNullOrWhiteSpace(selected.Name) ? $"{selected.ID}.json" : $"{selected.Name}.json";
+                    foreach (char c in Path.GetInvalidFileNameChars()) fileName = fileName.Replace(c, '_');
+
+                    var saveResult = await FileSaver.Default.SaveAsync(fileName, stream, CancellationToken.None);
+                    if (saveResult.IsSuccessful)
+                        await Shell.Current.DisplayAlert("Export", "Card exported successfully.", "OK");
+                }
+                else
+                {
+                    var result = await FilePicker.Default.PickAsync(new PickOptions
                     {
-                        ID = SelectedCard.ID,
-                        Name = SelectedCard.Name,
-                        Level = SelectedCard.Level,
-                        Attribute = SelectedCard.Attribute,
-                        Type = SelectedCard.Type,
-                        SubType = SelectedCard.SubType,
-                        SpellTrap = SelectedCard.SpellTrapType,
-                        ATK = int.Parse(SelectedCard.ATK),
-                        DEF = int.Parse(SelectedCard.DEF),
-                        ImageName = SelectedCard.ImageName,
-                        Yugi = SelectedCard.VersionYugi,
-                        Kaiba = SelectedCard.VersionKaiba,
-                        Joey = SelectedCard.VersionJoey,
-                        Description = SelectedCard.Description
-                    };
+                        PickerTitle = "Select a card file to export to",
+                        FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
+                        {
+                            { DevicePlatform.WinUI, new[] { ".json" } },
+                        })
+                    });
+                    if (result?.FullPath != null)
+                    {
+                        var jsonString = await File.ReadAllTextAsync(result.FullPath);
+                        // An empty file starts a new list
+                        List<CardJSON> exports = string.IsNullOrWhiteSpace(jsonString)
+                            ? []
+                            : JsonConvert.DeserializeObject<List<CardJSON>>(jsonString) ?? [];
 
-                    imports.Add(selected);
+                        // Replace an earlier export of the same card instead of adding it twice
+                        int existing = exports.FindIndex(c => c.ID != null && ParseImportId(c.ID) == card.ID);
+                        if (existing >= 0) exports[existing] = selected;
+                        else exports.Add(selected);
 
-                    var updatedJsonString = JsonConvert.SerializeObject(imports, Formatting.Indented);
-                    await File.WriteAllTextAsync(result.FullPath, updatedJsonString);
+                        var updatedJsonString = JsonConvert.SerializeObject(exports, Formatting.Indented);
+                        await File.WriteAllTextAsync(result.FullPath, updatedJsonString);
 
-                    await Shell.Current.DisplayAlert("Export", $"Card exported successfully.", "OK");
+                        await Shell.Current.DisplayAlert("Export", existing >= 0 ? "Card updated in the file." : "Card exported successfully.", "OK");
+                    }
                 }
-                catch (JsonException e)
-                {
-                    await Shell.Current.DisplayAlert("Error", $"Failed to parse JSON: {e.Message}", "OK");
-                }
-                catch (LibraryIsNotLoadedException)
-                {
-                    await Shell.Current.DisplayAlert("Error", "Library is not loaded. Please load a library before importing cards.", "OK");
-                }
-                catch (Exception e)
-                {
-                    await Shell.Current.DisplayAlert("Error", $"Unexpected error occurred while importing cards: {e.Message}", "OK");
-                }
-                IsLoading = false;
-
             }
+            catch (JsonException e)
+            {
+                await Shell.Current.DisplayAlert("Error", $"Failed to parse JSON: {e.Message}", "OK");
+            }
+            catch (Exception e)
+            {
+                await Shell.Current.DisplayAlert("Error", $"Unexpected error occurred while exporting the card: {e.Message}", "OK");
+            }
+            IsLoading = false;
         }
         [RelayCommand]
         async Task ToggleFilterDisplay()
@@ -334,13 +356,13 @@ namespace Editor.ViewModel
                 await Shell.Current.DisplayAlert("Error", "Library is not loaded. Please load a library before adding cards.", "OK");
                 return;
             }
-            var result = await Shell.Current.DisplayPromptAsync("Add", "", "OK", "Cancel", "ID");
+            var result = await Shell.Current.DisplayPromptAsync("Add", "Card ID (hex)", "OK", "Cancel", "Hex ID, e.g. 0x1A2");
             if (result != null)
             {
                 if (result.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) result = result[2..];
                 if (!int.TryParse(result, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int id))
                 {
-                    await Shell.Current.DisplayAlert("Error", "Invalid ID. Please enter a valid integer ID.", "OK");
+                    await Shell.Current.DisplayAlert("Error", "Invalid ID. Please enter a hexadecimal ID (e.g. 0x1A2).", "OK");
                     return;
                 }
                 if (id < 0 || id > 4095)

@@ -114,7 +114,10 @@
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
-                    <Button Grid.Row="4" Text="Add" Command="{Binding AddCardCommand}" CornerRadius="0" Margin="0,25,0,0" WidthRequest="300"/>
+                    <Grid Grid.Row="4" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,25,0,0" WidthRequest="300">
+                        <Button Grid.Column="0" Text="Add" Command="{Binding AddCardCommand}" CornerRadius="0"/>
+                        <Button Grid.Column="1" Text="Remove" Command="{Binding RemoveCardCommand}" CornerRadius="0" IsEnabled="{Binding IsCardSelected}"/>
+                    </Grid>
                 </Grid>
                 <Image Grid.Column="1" Source="{Binding SelectedCard.ImagePath}" Margin="15"/>
                 <Grid Grid.Column="2" RowDefinitions="auto,*" Margin="10" WidthRequest="500" IsVisible="{Binding IsCardSelected}">

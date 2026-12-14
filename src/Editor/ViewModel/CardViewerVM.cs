@@ -81,6 +81,9 @@ namespace Editor.ViewModel
                 return;
             }
             libraryPath = path;
+            cards.Clear();
+            SelectedCard = null;
+            IsCardSelected = false;
             foreach (var item in _library.Cards!)
             {
                 cards.Add(new CardInfoVM(item, path));
@@ -146,48 +149,72 @@ namespace Editor.ViewModel
                     var jsonString = await File.ReadAllTextAsync(result.FullPath);
                     List<CardJSON> imports = JsonConvert.DeserializeObject<List<CardJSON>>(jsonString)!;
                     List<CardJSON> failedImports = [];
-                    List<CardJSON> notFoundImports = [];
+                    List<(CardInfoVM existing, CardJSON import)> conflicts = [];
+                    List<(int id, CardJSON import)> newImports = [];
+
                     foreach (var import in imports)
                     {
-                        if (import.Name.Length > 64 ||
-                            import.ATK > 5110 ||
-                            import.DEF > 5110 ||
-                            import.Level > 12)
+                        int? importId = ParseImportId(import.ID);
+                        if (importId == null ||
+                            import.Name.Length > 64 ||
+                            import.ATK < 0 || import.ATK > 5110 ||
+                            import.DEF < 0 || import.DEF > 5110 ||
+                            import.Level < 0 || import.Level > 12)
                         {
                             failedImports.Add(import);
                             continue;
                         }
 
-                        bool found = false;
-                        foreach (var cardInfo in Cards)
-                        {
-                            int id = cardInfo.ID.StartsWith("0x") ? Convert.ToInt32(cardInfo.ID, 16) : Convert.ToInt32(cardInfo.ID);
-                            int importId = import.ID.StartsWith("0x") ? Convert.ToInt32(import.ID, 16) : Convert.ToInt32(import.ID);
-
-                            if (id == importId)
-                            {
-                                found = true;
-
-                                cardInfo.ATK = import.ATK.ToString();
-                                cardInfo.DEF = import.DEF.ToString();
-
-                                cardInfo.Name = import.Name;
-                                cardInfo.Level = import.Level;
-                                cardInfo.Attribute = import.Attribute;
-                                cardInfo.Type = import.Type;
-                                cardInfo.SubType = import.SubType;
-                                cardInfo.SpellTrapType = import.SpellTrap;
-                                cardInfo.VersionYugi = import.Yugi;
-                                cardInfo.VersionKaiba = import.Kaiba;
-                                cardInfo.VersionJoey = import.Joey;
-                                cardInfo.ImageName = import.ImageName;
-                                cardInfo.Description = import.Description;
-                            }
-                        }
-                        if (!found) notFoundImports.Add(import);
+                        // Search the whole library, not the filtered list
+                        var existing = cards.FirstOrDefault(c => c.Card.ID == importId.Value);
+                        if (existing != null) conflicts.Add((existing, import));
+                        else newImports.Add((importId.Value, import));
                     }
 
-                    await Shell.Current.DisplayAlert("Import Result", $"Imported cards: {imports.Count - failedImports.Count - notFoundImports.Count}\nInvalid cards: {failedImports.Count}\nIDs not found: {notFoundImports.Count}", "OK");
+                    bool overwrite = false;
+                    if (conflicts.Count > 0)
+                    {
+                        string list = string.Join("\n", conflicts.Select(c => $"{c.existing.ID}   {c.existing.Name}"));
+                        overwrite = await Shell.Current.DisplayAlert("Conflicts",
+                            $"{conflicts.Count} card(s) already exist in the library:\n\n{list}\n\nOverwrite them?", "Yes", "No");
+                    }
+
+                    if (overwrite)
+                    {
+                        foreach (var (cardInfo, import) in conflicts) ApplyImport(cardInfo, import);
+                    }
+
+                    foreach (var (id, import) in newImports)
+                    {
+                        // The same new ID can appear more than once in the file, the last one wins
+                        var added = cards.FirstOrDefault(c => c.Card.ID == id);
+                        if (added != null)
+                        {
+                            ApplyImport(added, import);
+                            continue;
+                        }
+
+                        Card card = new()
+                        {
+                            ID = (ushort)id,
+                            Name = "",
+                            Description = "",
+                            ImageName = "token_sl.bmp",
+                            PropertyBinary = 0,
+                            VersionBinary = 0,
+                        };
+                        var newCard = new CardInfoVM(card, libraryPath);
+                        ApplyImport(newCard, import);
+
+                        _library.Cards!.Add(card);
+                        cards.Add(newCard);
+                        Cards.Add(newCard);
+                    }
+
+                    int overwritten = overwrite ? conflicts.Count : 0;
+                    int skipped = overwrite ? 0 : conflicts.Count;
+                    await Shell.Current.DisplayAlert("Import Result",
+                        $"Added cards: {newImports.Count}\nOverwritten cards: {overwritten}\nSkipped conflicts: {skipped}\nInvalid cards: {failedImports.Count}", "OK");
                 }
                 catch (JsonException e)
                 {
@@ -203,6 +230,34 @@ namespace Editor.ViewModel
                 }
                 IsLoading = false;
             }
+        }
+        static int? ParseImportId(string value)
+        {
+            int id;
+            if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!int.TryParse(value[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out id)) return null;
+            }
+            else if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out id)) return null;
+
+            return id is >= 0 and <= 4095 ? id : null;
+        }
+        static void ApplyImport(CardInfoVM cardInfo, CardJSON import)
+        {
+            cardInfo.ATK = import.ATK.ToString();
+            cardInfo.DEF = import.DEF.ToString();
+
+            cardInfo.Name = import.Name;
+            cardInfo.Level = import.Level;
+            cardInfo.Attribute = import.Attribute;
+            cardInfo.Type = import.Type;
+            cardInfo.SubType = import.SubType;
+            cardInfo.SpellTrapType = import.SpellTrap;
+            cardInfo.VersionYugi = import.Yugi;
+            cardInfo.VersionKaiba = import.Kaiba;
+            cardInfo.VersionJoey = import.Joey;
+            cardInfo.ImageName = import.ImageName;
+            cardInfo.Description = import.Description;
         }
         [RelayCommand]
         async Task ExportSelected()
@@ -325,6 +380,30 @@ namespace Editor.ViewModel
                 SelectedCard = Cards.Last();
             }
 
+        }
+        [RelayCommand]
+        async Task RemoveCard()
+        {
+            if (SelectedCard == null) return;
+
+            // Index 0 is the card back, the library and the save rely on it being first
+            if (_library.Cards!.IndexOf(SelectedCard.Card) == 0)
+            {
+                await Shell.Current.DisplayAlert("Error", "The first entry (card back) can't be removed.", "OK");
+                return;
+            }
+
+            bool confirm = await Shell.Current.DisplayAlert("Remove",
+                $"Remove {SelectedCard.ID}   {SelectedCard.Name} from the library?", "Yes", "No");
+            if (!confirm) return;
+
+            var removed = SelectedCard;
+            _library.Cards!.Remove(removed.Card);
+            cards.Remove(removed);
+            Cards.Remove(removed);
+
+            SelectedCard = null;
+            IsCardSelected = false;
         }
         partial void OnSearchTextChanged(string value)
         {

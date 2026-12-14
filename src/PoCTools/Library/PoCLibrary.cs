@@ -89,6 +89,10 @@ namespace PoCTools.Library
             using var miniWriter = new StreamWriter(File.Create(Path.Combine(miniPath, "list_card.txt")));
             using var sortWriter = new BinaryWriter(File.Create(Path.Combine(binPath, "card_sorteng.bin")));
 
+            // Reset the lookup tables, removed or changed IDs must not keep their old entries
+            Array.Clear(intIDs);
+            Array.Clear(sorteng);
+
             ushort i = 0;
             foreach (Card card in cards)
             {

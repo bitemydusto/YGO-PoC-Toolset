@@ -61,10 +61,11 @@ namespace
     }
     bool Condition_Obelisk(EffectContext* self, EffectContext* target)
     {
-		return self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
+		return Duel::NumberOfCardsOnField([self](Zone zone)
 			{
-                return zone.MonsterZone();
-			}) >= 3;
+                return zone.CanBeTributed(self->sourcePlayer()) &&
+                    zone.card().instance() != self->sourceCard().instance();
+			}) >= 2;
     }
     bool Cost_Obelisk(int& state, EffectContext* self, EffectContext* target)
     {
@@ -81,7 +82,7 @@ namespace
                 if (!Duel::FieldSelectionConfirmed()) return false;
                 auto zone = Duel::SelectedZone();
 
-				if (zone.isEmpty() || !zone.MonsterZone() || zone.getSide() != self->sourceZone().getSide() || zone.getIndex() == self->sourceZone().getIndex()) return false;
+				if (!zone.CanBeTributed(self->sourcePlayer()) || zone.getIndex() == self->sourceZone().getIndex()) return false;
                 zone.MarkForTribute();
 
 				obeliskTributes[0].side = zone.getSide();
@@ -93,7 +94,7 @@ namespace
                 if (!Duel::FieldSelectionConfirmed()) return false;
                 auto zone = Duel::SelectedZone();
 
-                if (zone.isEmpty() || !zone.MonsterZone() || zone.getSide() != self->sourceZone().getSide() || zone.getIndex() == self->sourceZone().getIndex()) return false;
+                if (!zone.CanBeTributed(self->sourcePlayer()) || zone.getIndex() == self->sourceZone().getIndex()) return false;
 				if (zone.getIndex() == obeliskTributes[0].zone && zone.getSide() == obeliskTributes[0].side) return false;
                 zone.MarkForTribute();
 
@@ -249,12 +250,12 @@ namespace
         
 		if (!player.CanSummon()) return false;
         int pTributes = player.NumberOfCardsOnField([](Zone zone)
-        {
-            return zone.MonsterZone() && zone.CanBeTributed(Duel::turnPlayer());
-        });
+            {
+                return zone.CanBeUsedForTributeSummon(Duel::turnPlayer());
+            });
 		int oTributes = opponent.NumberOfCardsOnField([](Zone zone)
 			{
-				return zone.MonsterZone() && zone.CanBeTributed(Duel::turnPlayer());
+				return zone.CanBeUsedForTributeSummon(Duel::turnPlayer());
 			});
 		if (pTributes + oTributes < 3) return false;
         if (pTributes == 0 && !player.HasFreeMonsterZone()) return false;
@@ -282,7 +283,7 @@ namespace
                 if (!Duel::FieldSelectionConfirmed()) return false;
                 auto zone = Duel::SelectedZone();
 
-				if (zone.isEmpty() || !zone.MonsterZone() || !zone.CanBeTributed(Duel::turnPlayer())) return false;
+				if (!zone.CanBeUsedForTributeSummon(Duel::turnPlayer())) return false;
 				if (state == 3 && zone.getIndex() == tributes[0].zone && zone.getSide() == tributes[0].side) return false;
 				if (state == 4 && ((zone.getIndex() == tributes[0].zone && zone.getSide() == tributes[0].side) || (zone.getIndex() == tributes[1].zone && zone.getSide() == tributes[1].side))) return false;
 				if (state == 4 && zone.getSide() != Duel::turnPlayer().playerIndex && !Duel::turnPlayer().HasFreeMonsterZone()) return false;

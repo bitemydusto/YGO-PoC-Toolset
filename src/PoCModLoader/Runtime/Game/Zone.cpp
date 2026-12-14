@@ -137,7 +137,7 @@ namespace YGO
 		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
 		for (size_t i = 0; i < zone.effectCount; i++)
 		{
-			if (zone.zoneEffectIDs[i] == Engine::Functions::CardProperty::GetCardIntId(effect.sourceID) && zone.zoneEffects[i].type == ((uint8_t)effect.type & 0xf))
+			if (zone.zoneEffectIDs[i] == Engine::Functions::CardProperty::GetCardIntId(effect.sourceID) && (zone.zoneEffects[i].type & 0xf) == ((uint8_t)effect.type & 0xf))
 			{
 				Engine::Functions::Action::RemoveEffectEntity(this->side, this->index, i);
 				return;
@@ -349,13 +349,13 @@ namespace YGO
 
 		Engine::Functions::Action::EquipCard(equipZone.side, destZone << 8 | this->side, this->index << 8 | this->side, 1);
 	}
-	void Zone::Equip(Card equipCard)
+	void Zone::Equip(Card equipCard, bool toZoneSide)
 	{
 		int destZone = Runtime::Operations::Actions::GetEmptySpellTrapZone(this->side);
 		if (destZone < 0) return;
 
 		equipCard.Move(this->side, destZone);
-		Engine::Functions::Action::EquipCard(this->side, destZone << 8 | this->side, this->index << 8 | this->side, 1);
+		Engine::Functions::Action::EquipCard(this->side, destZone << 8 | (toZoneSide ? this->side : equipCard.getSide()), this->index << 8 | this->side, 1);
 	}
 	int Zone::MoveToSpellTrapZone(bool toOpponent)
 	{

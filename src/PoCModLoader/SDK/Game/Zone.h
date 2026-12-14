@@ -39,7 +39,7 @@ namespace YGO
 		// Equips the given zone to this zone
 		void Equip(Zone equipZone);
 		// Equips the given card to this zone
-		void Equip(Card equipCard);
+		void Equip(Card equipCard, bool toZoneSide = true);
 		int MoveToSpellTrapZone(bool toOpponent = false);
 		void Set();
 		void Flip(bool allowFlipTrigger = true);

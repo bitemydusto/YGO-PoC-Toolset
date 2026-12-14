@@ -26,7 +26,8 @@ namespace Runtime::Patch::Library
 			0x00469571, // OR byte [EAX*2 + collection + 1], 0x40
 			0x00469a73, // OR byte [EAX*2 + collection + 1], 0x40
 			0x0046a0e3, // TEST word [ECX*2 + collection], BX
-			0x0047d9e0, // MOV ESI, &collection[1]                  (album stats loop start)
+			0x0047d9e0, // MOV ESI, &collection[1]                  (duel reward pool loop start, FUN_0047d9d0)
+			0x0047da15, // CMP ESI, collection end                  (duel reward pool loop end, stays at the stock cards, see below)
 			0x0047db09, // OR byte [collection + 1], 0x40           (album init)
 			0x0047dc5f, // MOV ESI, collection                      (FUN_0047dc50 backup of the seen flags)
 			0x0047dcef, // OR word [EAX + collection], CX           (FUN_0047dc50 restore of the seen flags)
@@ -56,7 +57,6 @@ namespace Runtime::Patch::Library
 		// Loop ends (CMP reg, 0x00a54582). These loops now run over the whole library, not just the stock cards.
 		constexpr uintptr_t END_SITES[] =
 		{
-			0x0047da15, // album stats (FUN_0047d9d0)
 			0x005bed6d, // ClearCollectionFlags
 			0x005bee76, // FUN_005bee30
 		};
@@ -66,6 +66,9 @@ namespace Runtime::Patch::Library
 		//   0x0047dbdc - 0x0047dc1d: inside FUN_LoadAlbum, replaced by LoadAlbum
 		//   0x005beaeb - 0x005becfb: inside FUN_RebuildDeck, replaced by RebuildDeck
 		//   0x0047dcf9 (CMP EAX, 0x8b6): FUN_0047dc50 copies exactly 1115 entries into a stack buffer of that size
+		//   0x0047da15 is moved to the end of the stock cards in gCollection (in ENTRY_SITES), not to the end of the library:
+		//              FUN_0047d9d0 counts the duel reward pool, and the reward picker (FUN_00445920) only searches the stock
+		//              cards (CMP ESI, 0x45b at 0x004459e3). Counting custom cards there makes it pick a card it can't find
 
 		constexpr uint32_t OLD_START = (uint32_t)STOCK_COLLECTION_START;
 		constexpr uint32_t OLD_END = (uint32_t)STOCK_COLLECTION_END;
@@ -164,6 +167,9 @@ namespace Runtime::Patch::Library
 	}
 	void InstallCollectionPatches()
 	{
+		// Custom cards are always owned (3 copies) and never "new", from the first frame on
+		for (uint32_t i = STOCK_COLLECTION_SIZE; i < gCollectionSize; i++) gCollection[i] = 0x4003;
+
 		for (uintptr_t address : ENTRY_SITES) RedirectEntry(address);
 		for (uintptr_t address : END_SITES) RedirectEnd(address);
 

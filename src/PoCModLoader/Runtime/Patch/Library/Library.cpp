@@ -15,6 +15,10 @@ namespace Runtime::Patch::Library
 	}
 	void Install()
 	{
+		// FUN_GetCardProp: AND ECX,0x7ff -> AND ECX,0xfff, so internal IDs 2048+ read their own properties
+		uint8_t cardPropMask = 0x0F;
+		PatchBytes(0x00402631, &cardPropMask, 1);
+
 		gCollectionSize = GetCollectionSize();
 
 		collectionStart = (uint32_t)gCollection;

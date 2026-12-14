@@ -85,11 +85,11 @@ void ModLoader::LoadDLLs()
 	if (!mismatched.empty())
 	{
 		if (!message.empty()) message += "\n";
-		message += "The following mods were built for a different SDK patch version (loader is " + VersionString(YGO_SDK_VERSION) + ") and may not work correctly:\n";
+		message += "The following mods were built for a different SDK patch version (loader is " + VersionString(YGO_SDK_VERSION) + ")\n";
 		for (const auto& entry : mismatched) message += "  - " + entry + "\n";
 	}
 
-	MessageBoxA(NULL, message.c_str(), "Error", MB_OK | (notLoaded.empty() ? MB_ICONWARNING : MB_ICONERROR) | MB_TOPMOST | MB_SETFOREGROUND);
+	MessageBoxA(NULL, message.c_str(), "Warning", MB_OK | (notLoaded.empty() ? MB_ICONWARNING : MB_ICONERROR) | MB_TOPMOST | MB_SETFOREGROUND);
 }
 bool ModLoader::ReadModSdkVersion(const std::string& path, uint32_t& version)
 {

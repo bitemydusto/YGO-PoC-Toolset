@@ -6,8 +6,7 @@
 #include "ZoneEffect.h"
 #include "../../Shared/Types/Types.h"
 #include "../Export.h"
-#include <memory>
-
+ 
 namespace YGO
 {
 	class MOD_API Player;
@@ -32,9 +31,9 @@ namespace YGO
 		uint8_t deathCounters();
 
 		uint16_t effectCount();
-		std::unique_ptr<ZoneEffect> effect(uint8_t index);
-		void AddEffect(ZoneEffect* effect);
-		void RemoveEffect(const ZoneEffect& effect);
+		ZoneEffect effect(uint8_t index);
+		void AddEffect(ZoneEffect effect);
+		void RemoveEffect(ZoneEffect effect);
 		std::vector<Zone> equippedCards();
 		void Target();
 		void Equip(Zone equipZone);

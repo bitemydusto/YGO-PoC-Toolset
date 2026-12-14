@@ -30,6 +30,7 @@ namespace YGO
 		void AddTarget(Card card);
 		void AddZoneTarget(Zone zone);
 		void NegateActivation(bool destroy);
+		// Chain the specified card's effect to the current effect
 		void Chain(Card chainCard);
 
 	private:

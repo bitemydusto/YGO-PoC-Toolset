@@ -80,7 +80,9 @@ namespace YGO
 		int GetFreeSpellTrapZoneIndex();
 		// Returns the number of face-up monsters on the field with the given cardID
 		uint32_t IsCardFaceUpOnField(uint16_t cardID);
+		// Iterates over all the cards on the player's field and returns the number of cards that match the filter function (no filter by default)
 		uint8_t NumberOfCardsOnField(std::function<bool(Zone)> filter = [](Zone zone) { return true; });
+		// Iterates over all the cards in the specified location, on the player's side, and returns the number of cards that match the filter function (no filter by default)
 		uint8_t NumberOfCardsInLocation(Location location, std::function<bool(Card)> filter = [](Card card) { return true; });
 		bool CanSetMonsters();
 		Card SelectedCardInHand();

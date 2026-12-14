@@ -25,8 +25,8 @@ namespace
         {
             case 0:
             {
-                PermanentEffect effect(Cards::SLIFER_THE_SKY_DRAGON);
-                tZone.AddEffect(&effect);
+                ZoneEffect effect = ZoneEffect::PermanentEffect(Cards::SLIFER_THE_SKY_DRAGON);
+                tZone.AddEffect(effect);
                 state++;
             }break;
             case 1:
@@ -53,8 +53,8 @@ namespace
         }
         else
         {
-			TemporaryEffect effect(Cards::OBELISK_THE_TORMENTOR);
-			self->sourceZone().AddEffect(&effect);
+			ZoneEffect effect = ZoneEffect::TemporaryEffect(Cards::OBELISK_THE_TORMENTOR);
+			self->sourceZone().AddEffect(effect);
         }
 
         return true;
@@ -147,15 +147,15 @@ namespace
             uint16_t atkBuff = raLifePaid;
 			auto zone = self->sourceZone();
 
-			PermanentEffect a1(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff & 0xff);
-			PermanentEffect a2(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff >> 8 & 0xff);
-			PermanentEffect d1(Cards::THE_WINGED_DRAGON_OF_RA, 0);
-			PermanentEffect d2(Cards::THE_WINGED_DRAGON_OF_RA, 0);
+			ZoneEffect a1 = ZoneEffect::PermanentEffect(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff & 0xff);
+			ZoneEffect a2 = ZoneEffect::PermanentEffect(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff >> 8 & 0xff);
+			ZoneEffect d1 = ZoneEffect::PermanentEffect(Cards::THE_WINGED_DRAGON_OF_RA, 0);
+			ZoneEffect d2 = ZoneEffect::PermanentEffect(Cards::THE_WINGED_DRAGON_OF_RA, 0);
 
-			zone.AddEffect(&a1);
-			zone.AddEffect(&a2);
-			zone.AddEffect(&d1);
-			zone.AddEffect(&d2);
+			zone.AddEffect(a1);
+			zone.AddEffect(a2);
+			zone.AddEffect(d1);
+			zone.AddEffect(d2);
         }
         return true;
     }
@@ -319,15 +319,15 @@ namespace
 					uint16_t atkBuff = (tributes[0].atk + tributes[1].atk + tributes[2].atk);
                     uint16_t defBuff = (tributes[0].def + tributes[1].def + tributes[2].def);
 
-                    PermanentEffect a1(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff & 0xff);
-                    PermanentEffect a2(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff >> 8 & 0xff);
-                    PermanentEffect d1(Cards::THE_WINGED_DRAGON_OF_RA, defBuff & 0xff);
-                    PermanentEffect d2(Cards::THE_WINGED_DRAGON_OF_RA, defBuff >> 8 & 0xff);
+                    ZoneEffect a1 = ZoneEffect::PermanentEffect(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff & 0xff);
+                    ZoneEffect a2 = ZoneEffect::PermanentEffect(Cards::THE_WINGED_DRAGON_OF_RA, atkBuff >> 8 & 0xff);
+                    ZoneEffect d1 = ZoneEffect::PermanentEffect(Cards::THE_WINGED_DRAGON_OF_RA, defBuff & 0xff);
+                    ZoneEffect d2 = ZoneEffect::PermanentEffect(Cards::THE_WINGED_DRAGON_OF_RA, defBuff >> 8 & 0xff);
 
-					zone.AddEffect(&a1);
-					zone.AddEffect(&a2);
-					zone.AddEffect(&d1);
-					zone.AddEffect(&d2);
+					zone.AddEffect(a1);
+					zone.AddEffect(a2);
+					zone.AddEffect(d1);
+					zone.AddEffect(d2);
                 }
                 return true;
             }
@@ -361,9 +361,9 @@ namespace
                     for (int k = 0; k < zone.effectCount(); k++)
                     {
 						auto effect = zone.effect(k);
-                        if (auto e = dynamic_cast<TemporaryEffect*>(effect.get()))
+                        if (effect.type == ZoneEffectType::Temporary)
                         {
-							if (e->sourceID() == Cards::GLORY_OF_THE_KINGS_HAND)
+							if (effect.sourceID == Cards::GLORY_OF_THE_KINGS_HAND)
 							{
 								zone.card().FlashPortrait();
 								zone.Destroy();
@@ -394,8 +394,8 @@ namespace
 		auto id = zone.card().id();
 		if (id == Cards::SLIFER_THE_SKY_DRAGON || id == Cards::OBELISK_THE_TORMENTOR || id == Cards::THE_WINGED_DRAGON_OF_RA)
 		{
-			TemporaryEffect effect(Cards::GLORY_OF_THE_KINGS_HAND, 2);
-			zone.AddEffect(&effect);
+			ZoneEffect effect = ZoneEffect::TemporaryEffect(Cards::GLORY_OF_THE_KINGS_HAND, 2);
+			zone.AddEffect(effect);
 		}
     }
     void SliferBuff(Zone zone, uint32_t& atk, uint32_t& def)
@@ -414,9 +414,9 @@ namespace
 		for (int i = 0; i < zone.effectCount(); i++)
 		{
 			auto effect = zone.effect(i);
-			if (auto e = dynamic_cast<TemporaryEffect*>(effect.get()))
+			if (effect.type == ZoneEffectType::Temporary)
 			{
-				if (e->sourceID() == Cards::OBELISK_THE_TORMENTOR)
+				if (effect.sourceID == Cards::OBELISK_THE_TORMENTOR)
 				{
 					atk = 9999999 - 4000;
 					return;
@@ -432,9 +432,12 @@ namespace
         for (int i = 0; i < zone.effectCount(); i++)
         {
             auto effect = zone.effect(i);
-            if (auto e = dynamic_cast<PermanentEffect*>(effect.get()); e && e->sourceID() == Cards::THE_WINGED_DRAGON_OF_RA)
+            if (effect.type == ZoneEffectType::Permanent)
             {
-                values.push_back(e->param());
+                if (effect.sourceID == Cards::THE_WINGED_DRAGON_OF_RA)
+                {
+                    values.push_back(effect.param);
+                }
             }
         }
         for (int i = 0; i < values.size(); i += 2)

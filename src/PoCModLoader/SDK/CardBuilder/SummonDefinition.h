@@ -7,8 +7,10 @@
 
 namespace YGO
 {
+	// Returns true after the procedure has finished executing, and false if the procedure is still running
 	using SummonProcedure = std::function<bool(int& state)>;
 	using SummonCondition = std::function<bool(uint8_t side)>;
+	// Returns true if the materials are valid for a synchro summon, and false otherwise
 	using SynchroRule = std::function<bool(std::vector<Card> materials)>;
 	enum class MOD_API SummonRestriction : uint8_t
 	{

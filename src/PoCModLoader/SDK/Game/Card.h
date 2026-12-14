@@ -51,6 +51,7 @@ namespace YGO
 
 		std::vector<CardTag> tags();
 
+		// Highlights and saves the card in the last used effect's EffectContext
 		void Target();
 		// Moves the card, that isn't on the field, to the specified location.
 		void Move(Location destination);
@@ -65,8 +66,12 @@ namespace YGO
 		void ChangeID(uint16_t newID);
 		// Reveals the card in the player's hand
 		void Reveal();
+		// Invokes the effect of the card, optionally using the specified event zone as the source of the effect
+		// Use (void*)Zone for the eventZone
 		void InvokeEffect(void* eventZone = nullptr);
+		// Flashes the card's portrait on the screen
 		void FlashPortrait();
+		// Flashes the portrait of the specified card on the screen
 		static void FlashPortrait(uint16_t cardID);
 
 		bool CanBeRevived();

@@ -8,6 +8,7 @@ namespace YGO
 	// Returns true if the callback has finished
 	// Modify the state variable for multiple-step callbacks (starts at 0)
 	using EffectCallback = bool(*)(int& state, EffectContext* self, EffectContext* target);
+	// Legacy callback for target/effect reuse, not necessary
 	using EffectFilter = bool(*)(EffectContext* self, Zone zone);
 
 	struct EffectCallbacks

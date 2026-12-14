@@ -16,12 +16,12 @@ namespace
 			for (size_t i = 0; i < zone.effectCount(); i++)
 			{
 				auto effect = zone.effect(i);
-				if (auto e = dynamic_cast<PermanentEffect*>(effect.get()))
+				if (effect.type == ZoneEffectType::Permanent)
 				{
-					if (e->sourceID() == MIRAGE_OF_NIGHTMARE)
+					if (effect.sourceID == MIRAGE_OF_NIGHTMARE)
 					{
-						player.DiscardRandom(e->param());
-						zone.RemoveEffect(*effect);
+						player.DiscardRandom(effect.param);
+						zone.RemoveEffect(effect);
 						break;
 					}
 				}
@@ -31,8 +31,8 @@ namespace
 		{
 			int n = 4 - player.cardsInHand();
 
-			PermanentEffect effect(self->sourceCard().id(), n);
-			self->sourceZone().AddEffect(&effect);
+			auto effect =ZoneEffect::PermanentEffect(self->sourceCard().id(), n);
+			self->sourceZone().AddEffect(effect);
 			player.Draw(n);
 		}
 		return true;

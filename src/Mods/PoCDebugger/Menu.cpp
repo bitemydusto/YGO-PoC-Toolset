@@ -563,15 +563,15 @@ namespace DebugMenu
 				for (uint8_t i = 0; i < zone.effectCount(); i++)
 				{
 					auto effect = zone.effect(i);
-					if (!effect) continue;
+					if (effect.sourceID == 0) continue;
 
 					std::string line = "  [" + std::to_string(i) + "] ";
-					if (auto e = dynamic_cast<YGO::TemporaryEffect*>(effect.get())) line += "Temporary (" + std::to_string(e->duration()) + " turn(s))";
-					else if (auto e = dynamic_cast<YGO::PermanentEffect*>(effect.get())) line += "Permanent (param " + std::to_string(e->param()) + ")";
+					if (effect.type == YGO::ZoneEffectType::Temporary) line += "Temporary (" + std::to_string(effect.duration) + " turn(s))";
+					else if (effect.type == YGO::ZoneEffectType::Permanent) line += "Permanent (param " + std::to_string(effect.param) + ")";
 					else line += "Unknown";
 
-					const char* source = YGO::Card::name(effect->sourceID());
-					line += " from " + std::string(source ? source : "?") + " (" + std::to_string(effect->sourceID()) + ")";
+					const char* source = YGO::Card::name(effect.sourceID);
+					line += " from " + std::string(source ? source : "?") + " (" + std::to_string(effect.sourceID) + ")";
 					m.Info(line);
 				}
 				if (monsterZone) m.Info("Attacked this turn: " + YesNo(zone.AttackedThisTurn()));
@@ -670,8 +670,8 @@ namespace DebugMenu
 					if (kind == 1 && !AskInt("Duration (turns)", 1, 16, value)) return;
 
 					YGO::Zone z = YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx);
-					if (kind == 0) { YGO::PermanentEffect e((uint16_t)id, (uint8_t)value); z.AddEffect(&e); }
-					else { YGO::TemporaryEffect e((uint16_t)id, (uint8_t)value); z.AddEffect(&e); }
+					if (kind == 0) { YGO::ZoneEffect e = YGO::ZoneEffect::PermanentEffect((uint16_t)id, (uint8_t)value); z.AddEffect(e); }
+					else { YGO::ZoneEffect e = YGO::ZoneEffect::TemporaryEffect((uint16_t)id, (uint8_t)value); z.AddEffect(e); }
 					Done();
 					});
 				m.Add("Remove a zone effect", [=] {
@@ -684,7 +684,7 @@ namespace DebugMenu
 					long idx;
 					if (!AskInt("Effect index", 0, z.effectCount() - 1, idx)) return;
 					auto effect = z.effect((uint8_t)idx);
-					if (effect) z.RemoveEffect(*effect);
+					if (effect.sourceID != 0) z.RemoveEffect(effect);
 					Done();
 					});
 				m.Add("Add a custom counter", [=] {

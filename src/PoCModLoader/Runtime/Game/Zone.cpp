@@ -82,7 +82,7 @@ namespace YGO
 		}
 		return n;
 	}
-	std::unique_ptr<ZoneEffect> Zone::effect(uint8_t index)
+	ZoneEffect Zone::effect(uint8_t index)
 	{
 		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
 		uint8_t n = 0;
@@ -95,11 +95,11 @@ namespace YGO
 			uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
 			switch (type)
 			{
-			case ZoneEffectType::Permanent:   return std::make_unique<PermanentEffect>(id, zone.zoneEffects[i].value);
-			case ZoneEffectType::Temporary:   return std::make_unique<TemporaryEffect>(id, (zone.zoneEffects[i].type >> 4) + 1);
+				case ZoneEffectType::Permanent:   return ZoneEffect::PermanentEffect(id, zone.zoneEffects[i].value);
+				case ZoneEffectType::Temporary:   return ZoneEffect::TemporaryEffect(id, (zone.zoneEffects[i].type >> 4) + 1);
 			}
 		}
-		return nullptr;
+		return ZoneEffect{};
 	}
 	std::vector<Zone> Zone::equippedCards()
 	{
@@ -119,25 +119,25 @@ namespace YGO
 		}
 		return equipped;
 	}
-	void Zone::AddEffect(ZoneEffect* effect)
+	void Zone::AddEffect(ZoneEffect effect)
 	{
-		if (auto e = dynamic_cast<PermanentEffect*>(effect))
+		if (effect.type == ZoneEffectType::Permanent)
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), (e->param() << 8) | (uint8_t)ZoneEffectType::Permanent);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, effect.sourceID, (effect.param << 8) | (uint8_t)ZoneEffectType::Permanent);
 			return;
 		}
-		if (auto e = dynamic_cast<TemporaryEffect*>(effect))
+		if (effect.type == ZoneEffectType::Temporary)
 		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, e->sourceID(), ((e->duration() - 1) << 4) | (uint8_t)ZoneEffectType::Temporary);
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, effect.sourceID, ((effect.duration - 1) << 4) | (uint8_t)ZoneEffectType::Temporary);
 			return;
 		}
 	}
-	void Zone::RemoveEffect(const ZoneEffect& effect)
+	void Zone::RemoveEffect(ZoneEffect effect)
 	{
 		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
 		for (size_t i = 0; i < zone.effectCount; i++)
 		{
-			if (zone.zoneEffectIDs[i] == Engine::Functions::CardProperty::GetCardIntId(effect.sourceID()))
+			if (zone.zoneEffectIDs[i] == Engine::Functions::CardProperty::GetCardIntId(effect.sourceID) && zone.zoneEffects[i].type == (uint8_t)effect.type)
 			{
 				Engine::Functions::Action::RemoveEffectEntity(this->side, this->index, i);
 				return;

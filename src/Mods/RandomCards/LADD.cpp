@@ -33,8 +33,8 @@ namespace
         else
         {
             target->NegateActivation(false);
-            PermanentEffect effect(LADD);
-			self->sourceZone().AddEffect(&effect);
+            ZoneEffect effect = ZoneEffect::PermanentEffect(LADD);
+			self->sourceZone().AddEffect(effect);
             return true;
         }
         return false;
@@ -104,9 +104,9 @@ namespace
 		for (int i = 0; i < zone.effectCount(); i++)
 		{
 			auto effect = zone.effect(i);
-			if (auto e = dynamic_cast<PermanentEffect*>(effect.get()))
+			if (effect.type == ZoneEffectType::Permanent)
 			{
-				if (e->sourceID() == LADD)
+				if (effect.sourceID == LADD)
 				{
 					n++;
 				}

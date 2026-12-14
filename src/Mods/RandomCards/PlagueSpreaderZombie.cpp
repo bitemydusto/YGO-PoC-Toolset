@@ -30,8 +30,8 @@ namespace
 			}break;
 			case 1:
 			{
-				PermanentEffect effect(PLAGUESPREADER_ZOMBIE);
-				player.zone(summonZone).AddEffect(&effect);
+				ZoneEffect effect = ZoneEffect::PermanentEffect(PLAGUESPREADER_ZOMBIE);
+				player.zone(summonZone).AddEffect(effect);
 
 				return true;
 			}
@@ -75,9 +75,9 @@ namespace
 			for (int i = 0; i < zone.effectCount(); i++)
 			{
 				auto effect = zone.effect(i);
-				if (auto e = dynamic_cast<PermanentEffect*>(effect.get()))
+				if (effect.type == ZoneEffectType::Permanent)
 				{
-					if (e->sourceID() == PLAGUESPREADER_ZOMBIE)
+					if (effect.sourceID == PLAGUESPREADER_ZOMBIE)
 					{
 						banish = true;
 					}
@@ -97,9 +97,9 @@ namespace
 				for (int i = 0; i < zone.effectCount(); i++)
 				{
 					auto effect = zone.effect(i);
-					if (auto e = dynamic_cast<PermanentEffect*>(effect.get()))
+					if (effect.type == ZoneEffectType::Permanent)
 					{
-						if (e->sourceID() == PLAGUESPREADER_ZOMBIE)
+						if (effect.sourceID == PLAGUESPREADER_ZOMBIE)
 						{
 							zone.Banish();
 							return;

@@ -260,8 +260,8 @@ namespace Runtime::Patch
 				{
 					if (summonZone >= 0 && !player.zone(summonZone).isEmpty())
 					{
-						TemporaryEffect effect(Shared::Cards::SUMMONER_OF_ILLUSIONS);
-						player.zone(summonZone).AddEffect(&effect);
+						ZoneEffect effect = ZoneEffect::TemporaryEffect(Shared::Cards::SUMMONER_OF_ILLUSIONS, 1);
+						player.zone(summonZone).AddEffect(effect);
 					}
 					summonZone = -1;
 
@@ -319,9 +319,9 @@ namespace Runtime::Patch
 					for (int j = 0; j < zone.effectCount(); j++)
 					{
 						auto effect = zone.effect(j);
-						if (auto e = dynamic_cast<TemporaryEffect*>(effect.get()))
+						if (effect.type == ZoneEffectType::Temporary)
 						{
-							if (e->sourceID() == Shared::Cards::SUMMONER_OF_ILLUSIONS)
+							if (effect.sourceID == Shared::Cards::SUMMONER_OF_ILLUSIONS)
 							{
 								zone.Destroy();
 								break;

@@ -25,7 +25,7 @@ namespace
 		if (self->sourcePlayer().opponent().IsCardFaceUpOnField(Cards::KYCOO_THE_GHOST_DESTROYER)) return false;
 		if (zone.UsedEffectThisTurn()) return false;
 		if (zone.AttackedThisTurn()) return false;
-		for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).get()->sourceID() == BLS) return false; }
+		for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).sourceID == BLS) return false; }
 
 		return true;
 	}
@@ -69,11 +69,11 @@ namespace
 			if (zone.isEmpty() || !zone.MonsterZone() || zone.card().id() != BLS) return;
 			if (!result.side(side ^ 1).isDestroyed()) return;
 			if (zone.UsedEffectThisTurn()) return;
-			for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).get()->sourceID() == BLS) return; }
+			for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).sourceID == BLS) return; }
 
 			zone.ResetAttackedThisTurn();
-			TemporaryEffect temp(BLS);
-			zone.AddEffect(&temp);
+			ZoneEffect temp = ZoneEffect::TemporaryEffect(BLS);
+			zone.AddEffect(temp);
 			return;
 		}
 	}

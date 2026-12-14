@@ -20,7 +20,7 @@ namespace
         return true;
     }
 
-    bool Condition_Breaker(int& state, EffectContext* self, EffectContext* target)
+    bool Condition_Breaker(EffectContext* self, EffectContext* target)
     {
         if (self->responseWindow() != ResponseWindow::NORMAL_SUMMON)
         {

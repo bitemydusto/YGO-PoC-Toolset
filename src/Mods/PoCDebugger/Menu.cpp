@@ -493,6 +493,23 @@ namespace DebugMenu
 				}
 				AddSummonFunctions(m, side, container, index);
 				AddMoveFunctions(m, side, container, index);
+				m.Add("Equip to a monster on the field", [=] {
+					long targetSide, targetZone;
+					if (!AskInt("Monster's side (player)", 0, 1, targetSide)) return;
+					if (!AskInt("Monster zone", 0, 4, targetZone)) return;
+
+					YGO::Zone target = YGO::Duel::getPlayer((uint8_t)targetSide).zone((uint8_t)targetZone);
+					if (target.isEmpty())
+					{
+						std::cout << "That zone is empty.\n";
+						return;
+					}
+					bool toZoneSide = AskFlag("Place the card on the monster's side?", true);
+
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					target.Equip(GetCard(p, container, index), toZoneSide);
+					DoneAndBack();
+					});
 				m.Add("Target (stores into the current effect block)", [=] {
 					YGO::Player p = YGO::Duel::getPlayer(side);
 					GetCard(p, container, index).Target();

@@ -12,7 +12,7 @@ namespace
 		}
 		return true;
 	}
-	bool Condition_ASH(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_ASH(EffectContext* self, EffectContext* target)
 	{
 		if (!target) return false;
 		if (Duel::UsedCardEffectThisTurn(self->sourcePlayer().playerIndex, ASH)) return false;

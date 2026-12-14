@@ -14,7 +14,7 @@ namespace
 
 		return true;
 	}
-	bool Condition_DarkPaladin(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_DarkPaladin(EffectContext* self, EffectContext* target)
 	{
 		return
 			target &&

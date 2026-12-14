@@ -18,7 +18,7 @@ namespace
 		}
 		return true;
 	}
-	bool Condition_BLS(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_BLS(EffectContext* self, EffectContext* target)
 	{
 		auto zone = self->sourceZone();
 
@@ -129,7 +129,7 @@ namespace
 		}
 		return false;
 	}
-	bool Condition_CED(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_CED(EffectContext* self, EffectContext* target)
 	{
 		return self->sourcePlayer().LP() > 1000;
 	}
@@ -150,7 +150,7 @@ namespace
 		}
 		return true;
 	}
-	bool Condition_DMOC(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_DMOC(EffectContext* self, EffectContext* target)
 	{
 		auto window = self->responseWindow();
 		if (window != ResponseWindow::NORMAL_SUMMON && window != ResponseWindow::SPECIAL_SUMMON) return false;
@@ -245,7 +245,7 @@ namespace
 		}
 		return false;
 	}
-	bool Condition_PS(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_PS(EffectContext* self, EffectContext* target)
 	{
 		if (self->sourcePlayer().cardsInBanish() < 2) return false;
 		if (!Duel::IsCardFaceUpOnTheField(BLS) && !Duel::IsCardFaceUpOnTheField(CED)) return false;

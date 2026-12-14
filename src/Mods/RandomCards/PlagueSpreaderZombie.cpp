@@ -38,7 +38,7 @@ namespace
 		}
 		return false;
 	}
-	bool Condition_PZ(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_PZ(EffectContext* self, EffectContext* target)
 	{
 		auto player = self->sourcePlayer();
 

@@ -13,7 +13,7 @@ namespace
 
 		return true;
 	}
-	bool Condition_DDCrow(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_DDCrow(EffectContext* self, EffectContext* target)
 	{
 		return self->sourcePlayer().opponent().NumberOfCardsInLocation(Location::GRAVE) > 0;
 	}

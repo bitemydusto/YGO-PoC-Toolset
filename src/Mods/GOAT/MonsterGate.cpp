@@ -29,7 +29,7 @@ namespace
 		}
 		return false;
 	}
-	bool Condition_MG(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_MG(EffectContext* self, EffectContext* target)
 	{
 		auto player = self->sourcePlayer();
 		if (player.cardsInDeck() == 0) return false;

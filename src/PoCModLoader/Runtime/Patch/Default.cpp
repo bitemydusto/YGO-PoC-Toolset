@@ -183,7 +183,7 @@ namespace Runtime::Patch
 			}
 			return false;
 		}
-		bool Condition_Stein(int& state, EffectContext* self, EffectContext* target)
+		bool Condition_Stein(EffectContext* self, EffectContext* target)
 		{
 			return self->sourcePlayer().LP() > 5000 &&
 				self->sourcePlayer().CanSummon() &&
@@ -271,7 +271,7 @@ namespace Runtime::Patch
 
 			return false;
 		}
-		bool Condition_SOI(int& state, EffectContext* self, EffectContext* target)
+		bool Condition_SOI(EffectContext* self, EffectContext* target)
 		{
 			auto player = self->sourcePlayer();
 

@@ -20,7 +20,7 @@ namespace
 
 		return true;
 	}
-	bool Condition_Tribe(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_Tribe(EffectContext* self, EffectContext* target)
 	{
 		return self->sourcePlayer().cardsInHand() > 0;
 	}

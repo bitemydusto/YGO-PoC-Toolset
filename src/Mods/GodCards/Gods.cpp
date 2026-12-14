@@ -59,7 +59,7 @@ namespace
 
         return true;
     }
-    bool Condition_Obelisk(int& state, EffectContext* self, EffectContext* target)
+    bool Condition_Obelisk(EffectContext* self, EffectContext* target)
     {
 		return self->sourcePlayer().NumberOfCardsOnField([](Zone zone)
 			{
@@ -159,7 +159,7 @@ namespace
         }
         return true;
     }
-    bool Condition_Ra(int& state, EffectContext* self, EffectContext* target)
+    bool Condition_Ra(EffectContext* self, EffectContext* target)
     {
 		return 
             self->sourcePlayer().LP() > 1 || 

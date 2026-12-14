@@ -44,7 +44,7 @@ namespace
 			return true;
 		}
 	}
-	bool Condition_StardustDragon(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_StardustDragon(EffectContext* self, EffectContext* target)
 	{
 		if (self->sourceCard().getLocation() == Location::GRAVE)
 			return

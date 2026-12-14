@@ -34,7 +34,7 @@ namespace
 		}
 		return false;
 	}
-	bool Condition_JunkSynchron(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_JunkSynchron(EffectContext* self, EffectContext* target)
 	{
 		return
 			self->responseWindow() == ResponseWindow::NORMAL_SUMMON &&

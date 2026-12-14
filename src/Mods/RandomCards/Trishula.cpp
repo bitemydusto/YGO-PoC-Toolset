@@ -80,7 +80,7 @@ namespace
 
 		return false;
 	}
-	bool Condition_Trishula(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_Trishula(EffectContext* self, EffectContext* target)
 	{
 		auto opp = self->sourcePlayer().opponent();
 		return 

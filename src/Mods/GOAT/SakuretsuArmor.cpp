@@ -13,7 +13,7 @@ namespace
 
 		return true;
 	}
-	bool Condition_Sakuretsu(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_Sakuretsu(EffectContext* self, EffectContext* target)
 	{
 		return self->responseWindow() == ResponseWindow::ATTACK_DECLARATION &&
 			self->sourcePlayer().playerIndex != self->eventZone().getSide() &&

@@ -148,8 +148,7 @@ namespace Runtime::Registry
 			YGO::Duel::currentEffectBlock = self;
 			auto selfCtx = EffectContext(self);
 			auto targetCtx = EffectContext(target);
-			int state = 0;
-			return callback(state, &selfCtx, target ? &targetCtx : nullptr) ? 1 : 0;
+			return callback(&selfCtx, target ? &targetCtx : nullptr) ? 1 : 0;
 		}
 		uint32_t __cdecl DispatchCost(EffectBlock* self, EffectBlock* target, int mode)
 		{

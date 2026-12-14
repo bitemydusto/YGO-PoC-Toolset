@@ -156,12 +156,13 @@ namespace YGO
 	}
 	void Card::Move(uint8_t side, uint8_t zone)
 	{
-		if (zone > 10) return;
-		if (this->isNull() || this->location == Location::MONSTERZONE || this->location == Location::SPELLTRAPZONE || this->location == Location::FIELDZONE) return;
+		if (this->isNull() || zone > 9) return;
 
-		uint32_t srcPack = ((uint32_t)this->instance() << 8) | ((uint8_t)this->location << 1) | (this->owner());
-		uint32_t destPack = (zone << 1) | side;
-		Engine::Functions::Action::QueueCommand(0x8E, srcPack, destPack, 0);
+		uint8_t loc = this->location < Location::HAND ? this->zoneIndex() : (uint8_t)this->location;
+		uint32_t src = ((uint32_t)this->instance() << 8) | (loc << 1) | (this->getSide() & 1);
+		uint32_t dest = ((uint32_t)zone << 1) | (side & 1);
+
+		Engine::Functions::Action::QueueCommand(0x90, src, dest, 1);
 	}
 	void Card::MoveToDeck(bool top)
 	{

@@ -39,7 +39,7 @@ namespace
         }
         return false;
     }
-    bool Condition_LADD(int& state, EffectContext* self, EffectContext* target)
+    bool Condition_LADD(EffectContext* self, EffectContext* target)
     {
         if (self->sourceCard().getLocation() == Location::GRAVE)
         {

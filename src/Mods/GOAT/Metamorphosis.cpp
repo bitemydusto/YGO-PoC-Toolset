@@ -45,7 +45,7 @@ namespace
 
         return false;
     }
-    bool Condition_Meta(int& state, EffectContext* self, EffectContext* target)
+    bool Condition_Meta(EffectContext* self, EffectContext* target)
     {
 		auto player = self->sourcePlayer();
 

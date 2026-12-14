@@ -26,7 +26,7 @@ namespace
 
 		return true;
 	}
-	bool Condition_XYZ(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_XYZ(EffectContext* self, EffectContext* target)
 	{
 		return self->sourcePlayer().cardsInHand() > 0 && self->sourcePlayer().opponent().NumberOfCardsOnField() > 0;
 	}
@@ -89,19 +89,20 @@ namespace
 		}
 		return false;
 	}
-	bool Condition_YZ(int& state, EffectContext* self, EffectContext* target)
+	bool Condition_YZ(EffectContext* self, EffectContext* target)
 	{
+		if (self->sourceZone().UsedEffectThisTurn()) return false;
 		if (self->sourceZone().MonsterZone())
 		{
 			if (!self->sourcePlayer().HasFreeSpellTrapZone()) return false;
 		}
 		else
 		{
-			if (!self->sourcePlayer().CanSummon()) return false;
-			if (!self->sourcePlayer().HasFreeMonsterZone()) return false;
+			return
+				self->sourcePlayer().CanSummon() &&
+				self->sourcePlayer().HasFreeMonsterZone();
 		}
 
-		if (self->sourceZone().UsedEffectThisTurn()) return false;
 		for (size_t i = 0; i < 5; i++)
 		{
 			auto zone = self->sourcePlayer().zone(i);

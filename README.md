@@ -25,4 +25,12 @@ Projects:
  	* Allows you to import/export existing modifications to the library
    	
 	![Editor](assets/card_editor.PNG)
+# Installing mods
+  1. Unpack your data.dat
+  2. If your game is in a protected folder, move your "data" folder somewhere else (e.g. the desktop)
+  3. Open your "data" folder with the editor and import the .json file that came with the mod
+  4. Place your own card arts and thumbnails into the "data/card" and "data/mini" folders respectively
+  5. Make sure the filenames of your card arts and thumbnails match what's in the editor, then save it
+  6. Move the folder back to the game's folder if you've moved it
+  7. Place the DLL mod into the "mods" folder
 	

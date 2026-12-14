@@ -60,6 +60,7 @@ namespace YGO
 
 		bool MonsterZone();
 		bool CanBeTributed(const Player& tributeBy);
+		bool CanBeUsedForTributeSummon(const Player& tributeBy);
 		bool CanBeTargeted();
 		bool UsedEffectThisTurn();
 		bool IsNegated();

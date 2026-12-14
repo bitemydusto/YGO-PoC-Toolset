@@ -39,6 +39,10 @@ namespace Engine::Functions::GameState
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(uint8_t, uint8_t, uint8_t)>(Addresses::Functions::GameState::CAN_BE_TRIBUTED)(playerIdx, side, zone);
 	}
+	uint32_t CanBeUsedForTributeSummon(uint8_t playerIdx, uint8_t side, uint8_t zone)
+	{
+		return reinterpret_cast<uint32_t(__cdecl*)(uint8_t, uint8_t, uint8_t)>(Addresses::Functions::GameState::CAN_BE_USED_FOR_TRIBUTE_SUMMON)(playerIdx, side, zone);
+	}
 	uint32_t GetSummonZone(uint8_t playerIdx)
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(uint8_t)>(Addresses::Functions::GameState::GET_SUMMON_ZONE)(playerIdx);

@@ -234,6 +234,10 @@ namespace YGO
 	{
 		return Engine::Functions::GameState::CanBeTributed(tributeBy.playerIndex, this->side, this->index) != 0;
 	}
+	bool Zone::CanBeUsedForTributeSummon(const Player& tributeBy)
+	{
+		return Engine::Functions::GameState::CanBeUsedForTributeSummon(tributeBy.playerIndex, this->side, this->index) != 0;
+	}
 	bool Zone::CanBeTargeted()
 	{
 		return Engine::Functions::Predicate::CanBeTargeted(this->side, this->index);

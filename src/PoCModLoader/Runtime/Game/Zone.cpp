@@ -351,11 +351,13 @@ namespace YGO
 	}
 	void Zone::Equip(Card equipCard, bool toZoneSide)
 	{
-		int destZone = Runtime::Operations::Actions::GetEmptySpellTrapZone(this->side);
+		uint8_t equipSide = toZoneSide ? this->side : equipCard.getSide();
+
+		int destZone = Runtime::Operations::Actions::GetEmptySpellTrapZone(equipSide);
 		if (destZone < 0) return;
 
-		equipCard.Move(this->side, destZone);
-		Engine::Functions::Action::EquipCard(this->side, destZone << 8 | (toZoneSide ? this->side : equipCard.getSide()), this->index << 8 | this->side, 1);
+		equipCard.Move(equipSide, destZone);
+		Engine::Functions::Action::EquipCard(equipSide, destZone << 8 | equipSide, this->index << 8 | this->side, 1);
 	}
 	int Zone::MoveToSpellTrapZone(bool toOpponent)
 	{

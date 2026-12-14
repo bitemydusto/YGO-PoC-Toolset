@@ -154,15 +154,24 @@ namespace YGO
 
 		Engine::Functions::Action::QueueCommand(0x8E, srcPack, destPack, 0);
 	}
+	void Card::Move(uint8_t side, uint8_t zone)
+	{
+		if (this->isNull() || this->location == Location::MONSTERZONE || this->location == Location::SPELLTRAPZONE || this->location == Location::FIELDZONE) return;
+
+		uint32_t srcPack = ((uint32_t)this->instance() << 8) | ((uint8_t)this->location << 1) | (this->owner());
+		uint32_t destPack = (zone << 1) | side;
+		Engine::Functions::Action::QueueCommand(0x8E, srcPack, destPack, 0);
+	}
 	void Card::MoveToDeck(bool top)
 	{
 		if (this->isNull() || this->location == Location::DECK) return;
 
 		uint8_t x = (uint8_t)(*(this->cardDWORD) >> 0xc);
+		uint8_t src = this->location < Location::HAND ? this->zoneIndex() : (uint8_t)this->location;
 
 		Engine::Functions::Action::QueueCommand(
 			0x8e,
-			((((uint16_t)(char)(*(this->cardDWORD) >> 0x18) * 2 + (x & 1)) << 8) | this->side) & 0xff01 | ((uint8_t)this->location) << 1,
+			((((uint16_t)(char)(*(this->cardDWORD) >> 0x18) * 2 + (x & 1)) << 8) | this->side) & 0xff01 | (src << 1),
 			((((uint16_t)(top == 0)) << 8) | (uint8_t)x) & 0xff01 | 0x1a,
 			0
 		);

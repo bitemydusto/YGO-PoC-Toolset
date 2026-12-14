@@ -55,6 +55,7 @@ namespace YGO
 		void Target();
 		// Moves the card, that isn't on the field, to the specified location.
 		void Move(Location destination);
+		void Move(uint8_t side, uint8_t zone);
 		// Moves the card from anywhere to either the top or bottom of the deck.
 		void MoveToDeck(bool top);
 		void NormalSummon(bool set = false);

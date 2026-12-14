@@ -18,10 +18,10 @@ namespace YGO
 
 	struct MOD_API ZoneEffect
 	{
-		ZoneEffectType type;
-		uint16_t sourceID;
-		uint8_t param;
-		uint8_t duration;
+		ZoneEffectType type = (ZoneEffectType)0;
+		uint16_t sourceID = 0;
+		uint8_t param = 0;
+		uint8_t duration = 0;
 
 		static ZoneEffect PermanentEffect(uint16_t sourceID, uint8_t param = 0);
 		static ZoneEffect TemporaryEffect(uint16_t sourceID, uint8_t duration = 1);

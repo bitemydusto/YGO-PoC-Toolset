@@ -36,7 +36,9 @@ namespace YGO
 		void RemoveEffect(ZoneEffect effect);
 		std::vector<Zone> equippedCards();
 		void Target();
+		// Equips the given zone to this zone
 		void Equip(Zone equipZone);
+		// Equips the given card to this zone
 		void Equip(Card equipCard);
 		int MoveToSpellTrapZone(bool toOpponent = false);
 		void Set();

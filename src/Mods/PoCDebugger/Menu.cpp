@@ -563,7 +563,7 @@ namespace DebugMenu
 				for (uint8_t i = 0; i < zone.effectCount(); i++)
 				{
 					auto effect = zone.effect(i);
-					if (effect.sourceID == 0) continue;
+					if (effect.type != YGO::ZoneEffectType::Permanent && effect.type != YGO::ZoneEffectType::Temporary) continue;
 
 					std::string line = "  [" + std::to_string(i) + "] ";
 					if (effect.type == YGO::ZoneEffectType::Temporary) line += "Temporary (" + std::to_string(effect.duration) + " turn(s))";
@@ -684,7 +684,7 @@ namespace DebugMenu
 					long idx;
 					if (!AskInt("Effect index", 0, z.effectCount() - 1, idx)) return;
 					auto effect = z.effect((uint8_t)idx);
-					if (effect.sourceID != 0) z.RemoveEffect(effect);
+					if (effect.type == YGO::ZoneEffectType::Permanent || effect.type == YGO::ZoneEffectType::Temporary) z.RemoveEffect(effect);
 					Done();
 					});
 				m.Add("Add a custom counter", [=] {

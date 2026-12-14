@@ -30,9 +30,9 @@ namespace YGO
 		// Tags the monster as a synchro monster, with an optional synchro rule for custom synchro summoning conditions
 		// Does't require additional summon condition or procedure, it can be summoned by using the given synchro rule or the default one (1 tuner + 1+ non-tuner)
 		CardBuilder& Synchro(SynchroRule rule = nullptr);
-		// Tags the monster as a ritual monster
-		CardBuilder& Spirit();
 		// Tags the monster as a spirit monster
+		CardBuilder& Spirit();
+		// Tags the monster as a flip monster
 		CardBuilder& Flip();
 		// Makes the monster trigger its effect on normal summon
 		CardBuilder& NormalSummonTrigger();

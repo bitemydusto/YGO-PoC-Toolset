@@ -82,7 +82,7 @@ namespace
                 if (!Duel::FieldSelectionConfirmed()) return false;
                 auto zone = Duel::SelectedZone();
 
-				if (!zone.CanBeTributed(self->sourcePlayer()) || zone.getIndex() == self->sourceZone().getIndex()) return false;
+				if (!zone.CanBeTributed(self->sourcePlayer()) || zone.card().instance() == self->sourceCard().instance()) return false;
                 zone.MarkForTribute();
 
 				obeliskTributes[0].side = zone.getSide();
@@ -94,7 +94,7 @@ namespace
                 if (!Duel::FieldSelectionConfirmed()) return false;
                 auto zone = Duel::SelectedZone();
 
-                if (!zone.CanBeTributed(self->sourcePlayer()) || zone.getIndex() == self->sourceZone().getIndex()) return false;
+                if (!zone.CanBeTributed(self->sourcePlayer()) || zone.card().instance() == self->sourceCard().instance()) return false;
 				if (zone.getIndex() == obeliskTributes[0].zone && zone.getSide() == obeliskTributes[0].side) return false;
                 zone.MarkForTribute();
 

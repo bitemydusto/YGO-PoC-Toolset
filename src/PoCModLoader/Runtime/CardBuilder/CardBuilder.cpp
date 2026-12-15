@@ -1,3 +1,4 @@
+#include <string>
 #include "../../SDK/CardBuilder/CardBuilder.h"
 #include "../../SDK/Effects/EffectContext.h"
 #include "../../Engine/Addresses/Data/GameState.h"
@@ -9,7 +10,7 @@
 #include "../../Engine/Structures/EffectScript.h"
 #include "../../Shared/Structures/EffectBlock.h"
 #include "../../Engine/Functions/CardProperty.h"
-#include <string>
+#include "../Patch/Library/Library.h"
 
 namespace YGO
 {
@@ -22,23 +23,17 @@ namespace YGO
 	}
 	CardBuilder::CardBuilder(const char* name)
 	{
-		bool found = false;
-		char** nameList = (char**)Engine::Addresses::Data::Misc::NAME_LIST_PTR;
-		for (int i = 0; i < 4096; i++)
+		for (uint16_t i = 0; i < Runtime::Patch::Library::gCollectionSize; i++)
 		{
-			if (std::strncmp(nameList[i], name, 64) == 0)
+			const char* cardName = Engine::Functions::CardProperty::GetCardName(i);
+			if (std::strncmp(cardName, name, 64) == 0)
 			{
-				uint16_t cardID = Engine::Functions::CardProperty::GetCardId(i);
-				definition.cardID = cardID;
-				found = true;
-				break;
+				definition.cardID = (uint16_t)Engine::Functions::CardProperty::GetCardId(i);
+				return;
 			}
 		}
-		if (!found)
-		{
-			logger::Log("CardBuilder: Card name not found: " + std::string(name));
-			hasErrors = true;
-		}
+		logger::Log("CardBuilder: Card name not found: " + std::string(name));
+		hasErrors = true;
 	}
 	CardBuilder& CardBuilder::ID(uint16_t cardID)
 	{

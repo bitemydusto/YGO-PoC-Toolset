@@ -11,6 +11,8 @@ namespace Engine::Addresses::Data::Misc
 	inline constexpr uintptr_t INT_ID_LIST_PTR = 0x005f2418;
 	inline constexpr uintptr_t CARD_ID_LIST_PTR = 0x005f2450;
 
+	inline constexpr uintptr_t NAME_LIST_PTR = 0x005f25b0;
+
 	// Stock limit table (dword per entry: low 12 bits = card ID, high 16 bits = limit)
 	inline constexpr uintptr_t STOCK_LIMIT_TABLE = 0x005efbcc;
 	inline constexpr uint32_t STOCK_LIMIT_COUNT = 38;
@@ -25,6 +27,4 @@ namespace Engine::Addresses::Data::Misc
 	inline constexpr uintptr_t MAIN_DECK_SIZE = 0x00a54f3c;
 	inline constexpr uintptr_t SIDE_DECK_SIZE = 0x00a54f3e;
 	inline constexpr uintptr_t EXTRA_DECK_SIZE = 0x00a54f40;
-
-	inline constexpr uintptr_t NAME_LIST_PTR = 0x005f25b0;
 }

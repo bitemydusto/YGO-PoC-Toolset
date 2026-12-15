@@ -12,8 +12,4 @@ namespace YGO
 	{
 		return ZoneEffect{ ZoneEffectType::Temporary, sourceID, 0, duration };
 	}
-	ZoneEffect ZoneEffect::ControlChangeEffect(uint16_t sourceID, uint8_t newOwner)
-	{
-		return ZoneEffect{ ZoneEffectType::ControlChange, sourceID, newOwner, 0 };
-	}
 }

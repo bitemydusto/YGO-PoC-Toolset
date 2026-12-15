@@ -479,9 +479,6 @@ namespace
 				ZoneEffect effect = ZoneEffect::PermanentEffect(Cards::GLORY_OF_THE_KINGS_HAND);
 				zone.AddEffect(effect);
 
-				ZoneEffect control = ZoneEffect::ControlChangeEffect(Cards::CHANGE_OF_HEART, Duel::turnPlayer().opponent().playerIndex);
-				zone.AddEffect(control);
-
                 return true;
             }
 
@@ -520,20 +517,12 @@ namespace
                         zone.ToGrave();
                         continue;
                     }
-					if (zone.card().id() == RA_SPHERE)
+					if (zone.card().id() == RA_SPHERE && 
+                        zone.card().owner() != Duel::turnPlayer().playerIndex && // not the owner's turn
+						zone.card().owner() != zone.getSide()                    // not the owner's side
+                        )
 					{
-                        if (zone.card().owner() != Duel::turnPlayer().playerIndex)
-                        {
-                            for (int k = 0; k < zone.effectCount(); k++)
-                            {
-								auto effect = zone.effect(k);
-								if (effect.type == ZoneEffectType::ControlChange && effect.sourceID == Cards::CHANGE_OF_HEART)
-								{
-									zone.RemoveEffect(effect);
-									break;
-								}
-                            }
-                        }
+                        zone.ChangeControl();
                         continue;
 					}
                     bool wasNormalSummoned = false;

@@ -75,7 +75,7 @@ namespace YGO
 		for (size_t i = 0; i < zone.effectCount; i++)
 		{
 			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
-			if (type == ZoneEffectType::Permanent || type == ZoneEffectType::Temporary || type == ZoneEffectType::ControlChange)
+			if (type == ZoneEffectType::Permanent || type == ZoneEffectType::Temporary)
 			{
 				n++;
 			}
@@ -89,7 +89,7 @@ namespace YGO
 		for (size_t i = 0; i < zone.effectCount; i++)
 		{
 			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
-			if (type != ZoneEffectType::Permanent && type != ZoneEffectType::Temporary && type != ZoneEffectType::ControlChange) continue;
+			if (type != ZoneEffectType::Permanent && type != ZoneEffectType::Temporary) continue;
 			if (n++ != index) continue;
 
 			uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
@@ -97,7 +97,6 @@ namespace YGO
 			{
 				case ZoneEffectType::Permanent:   return ZoneEffect::PermanentEffect(id, zone.zoneEffects[i].value);
 				case ZoneEffectType::Temporary:   return ZoneEffect::TemporaryEffect(id, (zone.zoneEffects[i].type >> 4) + 1);
-				case ZoneEffectType::ControlChange: return ZoneEffect::ControlChangeEffect(id, zone.zoneEffects[i].value);
 			}
 		}
 		return ZoneEffect{};
@@ -130,11 +129,6 @@ namespace YGO
 		if (effect.type == ZoneEffectType::Temporary)
 		{
 			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, effect.sourceID, ((effect.duration - 1) << 4) | (uint8_t)ZoneEffectType::Temporary);
-			return;
-		}
-		if (effect.type == ZoneEffectType::ControlChange)
-		{
-			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, effect.sourceID, (effect.param << 8) | (uint8_t)ZoneEffectType::ControlChange);
 			return;
 		}
 	}
@@ -217,6 +211,15 @@ namespace YGO
 	void Zone::ToDeck(bool top)
 	{
 		this->card().MoveToDeck(top);
+	}
+	void Zone::ChangeControl()
+	{
+		if (this->isEmpty()) return;
+		auto duel = Engine::Structures::Duel::getDuel();
+		auto& zone = duel->players[this->side].cardZones[this->index];
+		bool inOwnersControl = this->card().owner() == this->side;
+
+		zone.stateFlags = (zone.stateFlags & ~1u) | (inOwnersControl ? 1u : 0u);
 	}
 	void Zone::ShuffleIntoDeck()
 	{

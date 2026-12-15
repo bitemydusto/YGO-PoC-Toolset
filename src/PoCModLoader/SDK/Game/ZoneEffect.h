@@ -25,6 +25,5 @@ namespace YGO
 
 		static ZoneEffect PermanentEffect(uint16_t sourceID, uint8_t param = 0);
 		static ZoneEffect TemporaryEffect(uint16_t sourceID, uint8_t duration = 1);
-		static ZoneEffect ControlChangeEffect(uint16_t sourceID, uint8_t newOwner);
 	};
 }

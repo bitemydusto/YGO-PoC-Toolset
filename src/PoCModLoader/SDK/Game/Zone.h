@@ -51,6 +51,7 @@ namespace YGO
 		void ToHand();
 		void Tribute();
 		void ToDeck(bool top);
+		void ChangeControl();
 		void ShuffleIntoDeck();
 		void AddOncePerTurnFlag();
 		void Negate(bool untilEndOfTurn = false);

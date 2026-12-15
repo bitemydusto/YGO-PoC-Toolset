@@ -18,7 +18,7 @@ namespace
 			self->sourcePlayer().playerIndex != Duel::turnPlayer().playerIndex &&
 			Duel::turnPlayer().NumberOfCardsOnField([](Zone zone)
 				{
-					return zone.MonsterZone() && zone.CanBeTargeted() && zone.card().subType() != CardSubType::NORMAL;
+					return zone.MonsterZone() && zone.faceUp() && zone.CanBeTargeted() && zone.card().subType() != CardSubType::NORMAL;
 				}) > 0;
 	}
 	bool Cost_EffectVeiler(int& state, EffectContext* self, EffectContext* target)
@@ -51,7 +51,7 @@ namespace
 				if (!Duel::FieldSelectionConfirmed()) return false;
 
 				auto zone = Duel::SelectedZone();
-				if (zone.isEmpty() || !zone.MonsterZone() || !zone.CanBeTargeted()) return false;
+				if (zone.isEmpty() || !zone.MonsterZone() || !zone.faceUp() || !zone.CanBeTargeted() || zone.card().subType() == CardSubType::NORMAL) return false;
 				zone.Target();
 
 				return true;

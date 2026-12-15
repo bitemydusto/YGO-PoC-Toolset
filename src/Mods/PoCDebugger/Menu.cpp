@@ -601,6 +601,10 @@ namespace DebugMenu
 						YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Set();
 						Done();
 						});
+					m.Add("Change position (ATK <-> DEF, keeps face-up/face-down)", [=] {
+						YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).TogglePosition();
+						Done();
+						});
 				}
 				m.Add("Flip face-up (with flip trigger)", [=] {
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Flip(true);

@@ -97,6 +97,7 @@ namespace YGO
 			{
 				case ZoneEffectType::Permanent:   return ZoneEffect::PermanentEffect(id, zone.zoneEffects[i].value);
 				case ZoneEffectType::Temporary:   return ZoneEffect::TemporaryEffect(id, (zone.zoneEffects[i].type >> 4) + 1);
+				case ZoneEffectType::ControlChange: return ZoneEffect::ControlChangeEffect(id, zone.zoneEffects[i].value);
 			}
 		}
 		return ZoneEffect{};
@@ -129,6 +130,11 @@ namespace YGO
 		if (effect.type == ZoneEffectType::Temporary)
 		{
 			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, effect.sourceID, ((effect.duration - 1) << 4) | (uint8_t)ZoneEffectType::Temporary);
+			return;
+		}
+		if (effect.type == ZoneEffectType::ControlChange)
+		{
+			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, effect.sourceID, (effect.param << 8) | (uint8_t)ZoneEffectType::ControlChange);
 			return;
 		}
 	}

@@ -255,6 +255,8 @@ namespace
                     zone.AddEffect(savedBuffs[i]);
                 }
                 savedBuffs.clear();
+				ZoneEffect effect = ZoneEffect::PermanentEffect(Cards::GLORY_OF_THE_KINGS_HAND);
+				zone.AddEffect(effect);
                 
                 return true;
             }
@@ -394,7 +396,7 @@ namespace
 					zone.AddEffect(d1);
 					zone.AddEffect(d2);
                 }
-				ZoneEffect effect = ZoneEffect::TemporaryEffect(Cards::GLORY_OF_THE_KINGS_HAND);
+				ZoneEffect effect = ZoneEffect::PermanentEffect(Cards::GLORY_OF_THE_KINGS_HAND);
 				zone.AddEffect(effect);
                 return true;
             }
@@ -469,10 +471,11 @@ namespace
                 zone.AddEffect(d1);
                 zone.AddEffect(d2);
 
-				ZoneEffect effect = ZoneEffect::TemporaryEffect(Cards::GLORY_OF_THE_KINGS_HAND);
+				ZoneEffect effect = ZoneEffect::PermanentEffect(Cards::GLORY_OF_THE_KINGS_HAND);
 				zone.AddEffect(effect);
 
 				ZoneEffect control = ZoneEffect::ControlChangeEffect(Cards::CHANGE_OF_HEART, Duel::turnPlayer().opponent().playerIndex);
+				zone.AddEffect(control);
 
                 return true;
             }
@@ -503,7 +506,8 @@ namespace
                     zone.card().id() == Cards::SLIFER_THE_SKY_DRAGON ||
 					zone.card().id() == Cards::OBELISK_THE_TORMENTOR ||
 					zone.card().id() == Cards::THE_WINGED_DRAGON_OF_RA ||
-                    zone.card().id() == RA_PHOENIX))
+                    zone.card().id() == RA_PHOENIX ||
+                    zone.card().id() == RA_SPHERE))
 				{
 					if (zone.card().id() == RA_PHOENIX)
 					{
@@ -511,11 +515,27 @@ namespace
                         zone.ToGrave();
                         continue;
                     }
+					if (zone.card().id() == RA_SPHERE)
+					{
+                        if (zone.card().owner() != Duel::turnPlayer().playerIndex)
+                        {
+                            for (int k = 0; k < zone.effectCount(); k++)
+                            {
+								auto effect = zone.effect(k);
+								if (effect.type == ZoneEffectType::ControlChange && effect.sourceID == Cards::CHANGE_OF_HEART)
+								{
+									zone.RemoveEffect(effect);
+									break;
+								}
+                            }
+                        }
+                        continue;
+					}
                     bool wasNormalSummoned = false;
                     for (int k = 0; k < zone.effectCount(); k++)
                     {
 						auto effect = zone.effect(k);
-                        if (effect.type == ZoneEffectType::Temporary)
+                        if (effect.type == ZoneEffectType::Permanent)
                         {
 							if (effect.sourceID == Cards::GLORY_OF_THE_KINGS_HAND)
 							{
@@ -528,7 +548,7 @@ namespace
 					{
 						zone.card().FlashPortrait();
 						zone.ToGrave();
-                        break;
+                        continue;
 					}
 				}
             }

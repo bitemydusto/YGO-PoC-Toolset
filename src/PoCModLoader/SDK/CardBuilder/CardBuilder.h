@@ -16,6 +16,10 @@ namespace YGO
 	class MOD_API CardBuilder
 	{
 	public:
+		CardBuilder();
+		CardBuilder(uint16_t ID);
+		CardBuilder(const char* name);
+
 		CardBuilder& ID(uint16_t cardID);
 		CardBuilder& Effect(EffectCallbacks effect);
 		// Stat modifier the card applies to itself

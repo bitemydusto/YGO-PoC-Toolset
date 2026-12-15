@@ -25,4 +25,6 @@ namespace Engine::Addresses::Data::Misc
 	inline constexpr uintptr_t MAIN_DECK_SIZE = 0x00a54f3c;
 	inline constexpr uintptr_t SIDE_DECK_SIZE = 0x00a54f3e;
 	inline constexpr uintptr_t EXTRA_DECK_SIZE = 0x00a54f40;
+
+	inline constexpr uintptr_t NAME_LIST_PTR = 0x005f25b0;
 }

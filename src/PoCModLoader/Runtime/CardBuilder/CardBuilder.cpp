@@ -1,6 +1,7 @@
 #include "../../SDK/CardBuilder/CardBuilder.h"
 #include "../../SDK/Effects/EffectContext.h"
 #include "../../Engine/Addresses/Data/GameState.h"
+#include "../../Engine/Addresses/Data/Misc.h"
 #include "../Registry/Registry.h"
 #include "../Registry/CardFlags.h"
 #include "../Registry/SummonRegistry.h"
@@ -8,10 +9,37 @@
 #include "../../Engine/Structures/EffectScript.h"
 #include "../../Shared/Structures/EffectBlock.h"
 #include "../../Engine/Functions/CardProperty.h"
+#include <string>
 
 namespace YGO
 {
-
+	CardBuilder::CardBuilder()
+	{
+	}
+	CardBuilder::CardBuilder(uint16_t ID)
+	{
+		definition.cardID = ID;
+	}
+	CardBuilder::CardBuilder(const char* name)
+	{
+		bool found = false;
+		char** nameList = (char**)Engine::Addresses::Data::Misc::NAME_LIST_PTR;
+		for (int i = 0; i < 4096; i++)
+		{
+			if (std::strncmp(nameList[i], name, 64) == 0)
+			{
+				uint16_t cardID = Engine::Functions::CardProperty::GetCardId(i);
+				definition.cardID = cardID;
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+		{
+			logger::Log("CardBuilder: Card name not found: " + std::string(name));
+			hasErrors = true;
+		}
+	}
 	CardBuilder& CardBuilder::ID(uint16_t cardID)
 	{
 		definition.cardID = cardID;

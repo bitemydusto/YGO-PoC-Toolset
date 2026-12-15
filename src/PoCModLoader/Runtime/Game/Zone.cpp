@@ -89,7 +89,7 @@ namespace YGO
 		for (size_t i = 0; i < zone.effectCount; i++)
 		{
 			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
-			if (type != ZoneEffectType::Permanent && type != ZoneEffectType::Temporary) continue;
+			if (type != ZoneEffectType::Permanent && type != ZoneEffectType::Temporary && type != ZoneEffectType::ControlChange) continue;
 			if (n++ != index) continue;
 
 			uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);

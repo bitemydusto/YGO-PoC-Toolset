@@ -290,8 +290,10 @@ namespace
                 }
                 savedBuffs.clear();
                 
+				zone.AddEffect(ZoneEffect::TemporaryEffect(Cards::CHANGE_OF_HEART, 2));
 
-            };
+                return true;
+            }
 
         }
         return false;

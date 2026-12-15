@@ -6,6 +6,7 @@ namespace
 	uint16_t RA_PHOENIX = 0;
 
 	std::vector<ZoneEffect> savedBuffs;
+    uint8_t sphereZone = 0;
 
     uint8_t raEffectChoice = 0;
     uint8_t obeliskEffectChoice = 0;
@@ -262,6 +263,7 @@ namespace
 						savedBuffs.push_back(zone.effect(i));
 					}
 				}
+                state++;
             }break;
             case 1:
             {
@@ -270,13 +272,14 @@ namespace
             }break;
             case 2:
             {
+                sphereZone = self->sourcePlayer().GetFreeMonsterZoneIndex();
                 self->sourcePlayer().deck(0).ChangeID(Cards::THE_WINGED_DRAGON_OF_RA);
                 self->sourcePlayer().deck(0).SpecialSummon(self->sourcePlayer().playerIndex);
                 state++;
             }break;
             case 3:
             {
-                auto zone = self->sourceZone();
+				auto zone = Duel::getPlayer(self->sourcePlayer().playerIndex).zone(sphereZone);
                 for (int i = 0; i < zone.effectCount(); i++)
                 {
 					if (zone.effect(i).sourceID == Cards::GLORY_OF_THE_KINGS_HAND)
@@ -284,13 +287,13 @@ namespace
                         zone.RemoveEffect(zone.effect(i));
 					}
                 }
-                for (int i = 0; i < savedBuffs.size(); i++)
+                for (int i = savedBuffs.size() - 1; i >= 0; i--)
                 {
                     zone.AddEffect(savedBuffs[i]);
                 }
                 savedBuffs.clear();
                 
-				zone.AddEffect(ZoneEffect::TemporaryEffect(Cards::CHANGE_OF_HEART, 2));
+				zone.AddEffect(ZoneEffect::PermanentEffect(Cards::CHANGE_OF_HEART));
 
                 return true;
             }
@@ -452,7 +455,7 @@ namespace
                 if (!Duel::FieldSelectionConfirmed()) return false;
                 auto zone = Duel::SelectedZone();
 
-				if (zone.getSide() == Duel::turnPlayer().playerIndex || !zone.MonsterZone() || zone.isEmpty()) return false;
+                if (zone.getSide() == Duel::turnPlayer().playerIndex || !zone.MonsterZone() || zone.isEmpty()) return false;
                 if (state == 3 && zone.getIndex() == tributes[0].zone && zone.getSide() == tributes[0].side) return false;
                 if (state == 4 && ((zone.getIndex() == tributes[0].zone && zone.getSide() == tributes[0].side) || (zone.getIndex() == tributes[1].zone && zone.getSide() == tributes[1].side))) return false;
 
@@ -464,7 +467,7 @@ namespace
                 zone.MarkForTribute();
 
                 state++;
-            }
+            }break;
             case 5:
             {
                 for (int i = 0; i < 3; i++)
@@ -476,12 +479,12 @@ namespace
             }break;
             case 6:
             {
-				Duel::turnPlayer().UsedHandCard().ChangeID(RA_SPHERE);
-				Duel::turnPlayer().UsedHandCard().SpecialSummon(Duel::turnPlayer().playerIndex, Position::Defense);
+                Duel::turnPlayer().UsedHandCard().ChangeID(RA_SPHERE);
+                Duel::turnPlayer().UsedHandCard().SpecialSummon(Duel::turnPlayer().playerIndex, Position::Defense);
                 Duel::turnPlayer().SetNormalSummonedThisTurn(true);
-                
+
                 state++;
-            }
+            }break;
             case 7:
             {
                 auto zone = Duel::LastMonsterSummoned();
@@ -528,14 +531,26 @@ namespace
                     zone.card().id() == Cards::SLIFER_THE_SKY_DRAGON ||
 					zone.card().id() == Cards::OBELISK_THE_TORMENTOR ||
 					zone.card().id() == Cards::THE_WINGED_DRAGON_OF_RA ||
-                    zone.card().id() == RA_PHOENIX))
+                    zone.card().id() == RA_PHOENIX ||
+                    zone.card().id() == RA_SPHERE))
 				{
 					if (zone.card().id() == RA_PHOENIX)
 					{
                         zone.card().FlashPortrait();
                         zone.ToGrave();
-                        break;
+                        continue;
                     }
+					if (zone.card().id() == RA_SPHERE)
+					{
+						for (int k = zone.effectCount() - 1; k >= 0; k--)
+						{
+							if (zone.effect(k).sourceID == Cards::CHANGE_OF_HEART)
+							{
+								zone.RemoveEffect(zone.effect(k));
+							}
+						}
+						continue;
+					}
                     for (int k = 0; k < zone.effectCount(); k++)
                     {
 						auto effect = zone.effect(k);
@@ -702,7 +717,7 @@ void Start()
         .Activatable()
         .SpellSpeed(SpellSpeed::Quick)
         .CustomNormalSummon(God_SummonCondition, TripleNormalSummon)
-		.CustomNormalSummon(Sphere_SummonCondition, Sphere_Summon)
+		.CustomSpecialSummon(Sphere_SummonCondition, Sphere_Summon)
 		.StatModifier(RaBuff)
 		.CustomSpecialSummonTrigger(OnSpecialSummon)
         .Effect({

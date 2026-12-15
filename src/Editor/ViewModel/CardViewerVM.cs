@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Converters;
 using PoCTools;
 using PoCTools.Library;
@@ -318,6 +319,9 @@ namespace Editor.ViewModel
             var choice = await Shell.Current.DisplayActionSheet("Export", "Cancel", null, newFile, existingFile);
             if (choice != newFile && choice != existingFile) return;
 
+            // Without the ID, importing the card gives it the lowest free ID
+            bool includeId = await Shell.Current.DisplayAlert("Export", "Include the card's ID?", "Yes", "No");
+
             // Use the values stored in the card, the ATK/DEF fields can be empty while they're being edited
             var card = SelectedCard.Card;
             CardJSON selected = new()
@@ -338,12 +342,15 @@ namespace Editor.ViewModel
                 Description = SelectedCard.Description
             };
 
+            var selectedJson = JObject.FromObject(selected);
+            if (!includeId) selectedJson.Remove(nameof(CardJSON.ID));
+
             IsLoading = true;
             try
             {
                 if (choice == newFile)
                 {
-                    var json = JsonConvert.SerializeObject(new List<CardJSON> { selected }, Formatting.Indented);
+                    var json = new JArray(selectedJson).ToString(Formatting.Indented);
                     using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
                     string fileName = string.IsNullOrWhiteSpace(selected.Name) ? $"{selected.ID}.json" : $"{selected.Name}.json";
                     foreach (char c in Path.GetInvalidFileNameChars()) fileName = fileName.Replace(c, '_');
@@ -365,17 +372,23 @@ namespace Editor.ViewModel
                     if (result?.FullPath != null)
                     {
                         var jsonString = await File.ReadAllTextAsync(result.FullPath);
-                        // An empty file starts a new list
-                        List<CardJSON> exports = string.IsNullOrWhiteSpace(jsonString)
-                            ? []
-                            : JsonConvert.DeserializeObject<List<CardJSON>>(jsonString) ?? [];
+                        // An empty file starts a new list. The other entries are kept exactly as they are, including missing IDs
+                        JArray exports = string.IsNullOrWhiteSpace(jsonString) ? [] : JArray.Parse(jsonString);
 
-                        // Replace an earlier export of the same card instead of adding it twice
-                        int existing = exports.FindIndex(c => c.ID != null && ParseImportId(c.ID) == card.ID);
-                        if (existing >= 0) exports[existing] = selected;
-                        else exports.Add(selected);
+                        // Replace an earlier export of the same card instead of adding it twice. Without an ID there's nothing to match
+                        int existing = -1;
+                        if (includeId)
+                        {
+                            for (int i = 0; i < exports.Count; i++)
+                            {
+                                var id = exports[i][nameof(CardJSON.ID)]?.ToString();
+                                if (!string.IsNullOrWhiteSpace(id) && ParseImportId(id) == card.ID) { existing = i; break; }
+                            }
+                        }
+                        if (existing >= 0) exports[existing] = selectedJson;
+                        else exports.Add(selectedJson);
 
-                        var updatedJsonString = JsonConvert.SerializeObject(exports, Formatting.Indented);
+                        var updatedJsonString = exports.ToString(Formatting.Indented);
                         await File.WriteAllTextAsync(result.FullPath, updatedJsonString);
 
                         await Shell.Current.DisplayAlert("Export", existing >= 0 ? "Card updated in the file." : "Card exported successfully.", "OK");

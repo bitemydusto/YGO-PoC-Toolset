@@ -26,4 +26,5 @@ void Start()
     Install_DDCrow();
     Install_Ash();
     Install_Trishula();
+    Install_EffectVeiler();
 }

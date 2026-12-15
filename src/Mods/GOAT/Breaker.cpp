@@ -62,7 +62,6 @@ namespace
                 if (zone.card().cardType() != CardType::Spell && zone.card().cardType() != CardType::Trap) return false;
                 zone.Target();
 
-                state = 0;
 				return true;
             }
         }

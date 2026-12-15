@@ -167,6 +167,10 @@ namespace YGO
 		if (this->faceUp()) Set();
 		else Flip(allowFlipTrigger);
 	}
+	void Zone::TogglePosition()
+	{
+		Engine::Functions::Action::ToggleMonsterPosition(this->side, this->index, 0, 0, 0);
+	}
 	void Zone::Destroy()
 	{
 		Shared::Structures::FieldMaskGenerator maskGen;

@@ -18,3 +18,4 @@ void Install_StardustDragon();
 void Install_DDCrow();
 void Install_Ash();
 void Install_Trishula();
+void Install_EffectVeiler();

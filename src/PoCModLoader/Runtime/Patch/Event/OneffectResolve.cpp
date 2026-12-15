@@ -24,6 +24,11 @@ namespace Runtime::Patch::Event
                 Engine::Functions::Action::QueueCommand(opcode, block->GetLocation(), 1, 0);
                 block->flags |= 4;
             }
+            if ((block->flags & 4) && loc < 5)
+            {
+                uint16_t opcode = (uint16_t)((block->properties << 15) | 0x94);
+                Engine::Functions::Action::QueueCommand(opcode, loc, 0, 0);
+            }
         }
     }
     __declspec(naked) void OnEffectResolve()

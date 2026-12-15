@@ -18,6 +18,7 @@ namespace YGO
 	public:
 		CardBuilder();
 		CardBuilder(uint16_t ID);
+		CardBuilder(const char* name);
 		CardBuilder(const char* name, uint16_t& ID);
 
 		CardBuilder& ID(uint16_t cardID);

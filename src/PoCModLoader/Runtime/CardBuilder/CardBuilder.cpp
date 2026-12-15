@@ -14,12 +14,21 @@
 
 namespace YGO
 {
-	CardBuilder::CardBuilder()
-	{
-	}
+	CardBuilder::CardBuilder() {}
 	CardBuilder::CardBuilder(uint16_t ID)
 	{
 		definition.cardID = ID;
+	}
+	CardBuilder::CardBuilder(const char* name)
+	{
+		int id = Runtime::Operations::Actions::GetCardIdByName(name);
+		if (id >= 0)
+		{
+			definition.cardID = (uint16_t)id;
+			return;
+		}
+		logger::Log("CardBuilder: Card name not found: " + std::string(name));
+		hasErrors = true;
 	}
 	CardBuilder::CardBuilder(const char* name, uint16_t& ID)
 	{

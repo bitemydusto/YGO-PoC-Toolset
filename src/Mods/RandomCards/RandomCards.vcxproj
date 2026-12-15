@@ -155,6 +155,7 @@
     <ClCompile Include="Ash.cpp" />
     <ClCompile Include="DDCrow.cpp" />
     <ClCompile Include="DllMain.cpp" />
+    <ClCompile Include="EffectVeiler.cpp" />
     <ClCompile Include="JunkSynchron.cpp" />
     <ClCompile Include="LADD.cpp" />
     <ClCompile Include="PlagueSpreaderZombie.cpp" />

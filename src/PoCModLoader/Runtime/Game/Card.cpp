@@ -10,6 +10,7 @@
 #include "../../Shared/Types/Types.h"
 #include "../Operations/Actions.h"
 #include "../../Runtime/Registry/Registry.h"
+#include "../../Runtime/Operations/Actions.h"
 
 namespace YGO
 {
@@ -53,6 +54,10 @@ namespace YGO
 	uint16_t Card::id(uint16_t cardIntID)
 	{
 		return Engine::Functions::CardProperty::GetCardId(cardIntID);
+	}
+	uint16_t Card::id(const char* cardName)
+	{
+		return Runtime::Operations::Actions::GetCardIdByName(cardName);
 	}
 	uint8_t Card::owner()
 	{

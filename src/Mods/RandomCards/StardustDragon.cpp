@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t STARDUST_DRAGON = 0x806;
+	uint16_t STARDUST_DRAGON = 0;
 
 	std::vector<uint32_t> tribtedInstances;
 
@@ -98,9 +98,8 @@ void Install_StardustDragon()
 {
 	Event::OnPhase(Phase::EndPhase, EndPhase);
 
-	CardBuilder builder;
+	CardBuilder builder("Stardust Dragon", STARDUST_DRAGON);
 	builder
-		.ID(STARDUST_DRAGON)
 		.Synchro()
 		.Activatable()
 		.SpellSpeed(SpellSpeed::Quick)

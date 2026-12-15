@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t PLAGUESPREADER_ZOMBIE = Cards::ALINSECTION;
+	uint16_t PLAGUESPREADER_ZOMBIE = 0;
 
 	uint8_t summonZone = 0;
 
@@ -116,9 +116,8 @@ void Install_PlagueSpreaderZombie()
 	Event::OnCardLeavingField(PZ_FieldLeave);
 	Event::AfterDamageCalculation(PZ_BanishOnDeath);
 
-	CardBuilder builder;
+	CardBuilder builder("Plaguespreader Zombie", PLAGUESPREADER_ZOMBIE);
 	builder
-		.ID(PLAGUESPREADER_ZOMBIE)
 		.ActivatableGrave()
 		.Tuner()
 		.Effect({

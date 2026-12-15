@@ -2,11 +2,11 @@
 
 namespace
 {
-	constexpr uint16_t BLS = Cards::ANCIENT_TOOL;
-	constexpr uint16_t CED = Cards::AQUA_SNAKE;
-	constexpr uint16_t DMOC = Cards::UNKNOWN_WARRIOR_OF_FIEND;
-	constexpr uint16_t CS = Cards::ACID_CRAWLER;
-	constexpr uint16_t PS = Cards::FIEND_REFLECTION_No1;
+	uint16_t BLS = 0;
+	uint16_t CED = 0;
+	uint16_t DMOC = 0;
+	uint16_t CS = 0;
+	uint16_t PS = 0;
 
 	uint16_t cedDamage = 0;
 
@@ -386,9 +386,8 @@ void Install_Chaos()
 	Event::AfterDamageCalculation(DMOC_BanishOnKill);
 	Event::OnCardLeavingField(DMOC_BanishOnLeavingField);
 
-	CardBuilder bls;
+	CardBuilder bls("Black Luster Soldier Envoy of the Beginning", BLS);
 	bls
-		.ID(BLS)
 		.Activatable()
 		.InherentSpecialSummon(SummonRestriction::SpecialFirst)
 		.CustomSpecialSummon(Chaos_SummonCondition, Summon)
@@ -405,9 +404,8 @@ void Install_Chaos()
 			})
 		.Build();
 
-	CardBuilder cs;
+	CardBuilder cs("Chaos Sorcerer", CS);
 	cs
-		.ID(CS)
 		.Activatable()
 		.InherentSpecialSummon(SummonRestriction::SpecialFirst)
 		.CustomSpecialSummon(Chaos_SummonCondition, Summon)
@@ -424,9 +422,8 @@ void Install_Chaos()
 			})
 		.Build();
 
-	CardBuilder ced;
+	CardBuilder ced("Chaos Emperor Dragon Envoy of the End", CED);
 	ced
-		.ID(CED)
 		.Activatable()
 		.InherentSpecialSummon(SummonRestriction::SpecialOnly)
 		.CustomSpecialSummon(Chaos_SummonCondition, Summon)
@@ -437,9 +434,8 @@ void Install_Chaos()
 			})
 		.Build();
 
-	CardBuilder dmoc;
+	CardBuilder dmoc("Dark Magician of Chaos", DMOC);
 	dmoc
-		.ID(DMOC)
 		.NormalSummonTrigger()
 		.SpecialSummonTrigger()
 		.Effect({
@@ -449,9 +445,8 @@ void Install_Chaos()
 			})
 		.Build();
 
-	CardBuilder ps;
+	CardBuilder ps("Primal Seed", PS);
 	ps
-		.ID(PS)
 		.Effect({
 			.effect = Effect_PS,
 			.condition = Condition_PS,

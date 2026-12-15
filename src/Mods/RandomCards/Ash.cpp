@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t ASH = 0x808;
+	uint16_t ASH = 0;
 
 	bool Effect_ASH(int& state, EffectContext* self, EffectContext* target)
 	{
@@ -51,9 +51,8 @@ namespace
 
 void Install_Ash()
 {
-	CardBuilder builder;
+	CardBuilder builder("Ash Blossom & Joyous Spring", ASH);
 	builder
-		.ID(ASH)
 		.Tuner()
 		.ActivatableHand()
 		.SpellSpeed(SpellSpeed::Quick)

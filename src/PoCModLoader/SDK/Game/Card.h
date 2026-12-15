@@ -27,6 +27,7 @@ namespace YGO
 		uint16_t intId();
 		uint16_t id();
 		static uint16_t id(uint16_t cardIntID);
+		static uint16_t id(const char* cardName);
 		uint8_t owner();
 		uint32_t instance();
 		const char* name();

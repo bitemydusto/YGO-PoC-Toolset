@@ -2,7 +2,7 @@
 
 namespace
 {
-    constexpr uint16_t TSUKUYOMI = Shared::Cards::AIR_EATER;
+    uint16_t TSUKUYOMI = 0;
 
     bool Effect_TSUKUYOMI(int& state, EffectContext* self, EffectContext* target)
     {
@@ -40,9 +40,8 @@ namespace
 }
 void Install_Tsukuyomi()
 {
-    CardBuilder builder;
+    CardBuilder builder("Tsukuyomi", TSUKUYOMI);
     builder
-        .ID(TSUKUYOMI)
         .NormalSummonTrigger()
         .Flip()
         .UnRevivable()

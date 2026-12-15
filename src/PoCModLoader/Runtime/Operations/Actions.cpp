@@ -5,6 +5,7 @@
 #include "../../Engine/Structures/SummonParam.h"
 #include "../../Engine/Structures/Duel.h"
 #include "../../Engine/Structures/Card.h"
+#include "../Patch/Library/Library.h"
 
 namespace Runtime::Operations::Actions
 {
@@ -220,6 +221,18 @@ namespace Runtime::Operations::Actions
 		for (size_t i = 5; i < 10; i++)
 		{
 			if (duel->players[side].cardZones[i].card.fullValue == 0) return i;
+		}
+		return -1;
+	}
+	int GetCardIdByName(const char* name)
+	{
+		for (uint16_t i = 0; i < Runtime::Patch::Library::gCollectionSize; i++)
+		{
+			const char* cardName = Engine::Functions::CardProperty::GetCardName(i);
+			if (std::strncmp(cardName, name, 64) == 0)
+			{
+				return (uint16_t)Engine::Functions::CardProperty::GetCardId(i);
+			}
 		}
 		return -1;
 	}

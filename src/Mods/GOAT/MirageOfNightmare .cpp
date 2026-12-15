@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t MIRAGE_OF_NIGHTMARE = Cards::THE_DRDEK;
+	uint16_t MIRAGE_OF_NIGHTMARE = 0;
 
 	bool Effect_Mirage(int& state, EffectContext* self, EffectContext* target)
 	{
@@ -60,9 +60,8 @@ void Install_Mirage()
 {
 	Event::OnPhase(Phase::StandbyPhase, StandbyPhase);
 	
-	CardBuilder builder;
+	CardBuilder builder("Mirage of Nightmare", MIRAGE_OF_NIGHTMARE);
 	builder
-		.ID(MIRAGE_OF_NIGHTMARE)
 		.Effect({
 		.effect = Effect_Mirage
 			})

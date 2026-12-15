@@ -2,7 +2,7 @@
 
 namespace
 {
-    constexpr uint16_t METAMORPHOSIS = Cards::ARLOWNAY;
+    uint16_t METAMORPHOSIS = 0;
 
     int tributedLevel = 0;
     std::vector<int> validLevels;
@@ -120,9 +120,8 @@ namespace
 
 void Install_Metamorphosis()
 {
-	CardBuilder builder;
+	CardBuilder builder("Metamorphosis", METAMORPHOSIS);
     builder
-        .ID(METAMORPHOSIS)
 		.Effect({
 			.effect = Effect_Meta,
 			.condition = Condition_Meta,

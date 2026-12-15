@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t JUNK_SYNCHRON = 0x805;
+	uint16_t JUNK_SYNCHRON = 0;
 	uint8_t summonZone = 0;
 
 	bool Effect_JunkSynchron(int& state, EffectContext* self, EffectContext* target)
@@ -91,9 +91,8 @@ namespace
 
 void Install_JunkSynchron()
 {
-	CardBuilder builder;
+	CardBuilder builder("Junk Synchron", JUNK_SYNCHRON);
 	builder
-		.ID(JUNK_SYNCHRON)
 		.Tuner()
 		.NormalSummonTrigger()
 		.Effect({

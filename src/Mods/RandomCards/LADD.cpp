@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t LADD = Cards::ARMA_KNIGHT;
+	uint16_t LADD = 0;
 
     bool Effect_LADD(int& state, EffectContext* self, EffectContext* target)
     {
@@ -133,9 +133,8 @@ void Install_LADD()
 {
 	Event::OnEffectActivated(EffectActivated);
 
-	CardBuilder builder;
+	CardBuilder builder("Light and Darkness Dragon", LADD);
     builder
-		.ID(LADD)
 		.UnRevivable()
 		.UnSummonableByEffect()
 		.StatModifier(Debuff)

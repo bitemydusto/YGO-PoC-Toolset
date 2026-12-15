@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t DARK_PALADIN = 0x804;
+	uint16_t DARK_PALADIN = 0;
 
 	bool Effect_DarkPaladin(int& state, EffectContext* self, EffectContext* target)
 	{
@@ -46,9 +46,8 @@ namespace
 
 void Install_DarkPaladin()
 {
-	CardBuilder builder;
+	CardBuilder builder("Dark Paladin", DARK_PALADIN);
 	builder
-		.ID(DARK_PALADIN)
 		.Activatable()
 		.SpellSpeed(SpellSpeed::Quick)
 		.UnRevivable()

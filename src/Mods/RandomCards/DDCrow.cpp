@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t DDCROW = 0x807;
+	uint16_t DDCROW = 0;
 
 	bool Effect_DDCrow(int& state, EffectContext* self, EffectContext* target)
 	{
@@ -67,9 +67,8 @@ namespace
 
 void Install_DDCrow()
 {
-	CardBuilder builder;
+	CardBuilder builder("D.D. Crow", DDCROW);
 	builder
-		.ID(DDCROW)
 		.SpellSpeed(SpellSpeed::Quick)
 		.ActivatableHand()
 		.Effect({

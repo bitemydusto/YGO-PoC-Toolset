@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t TRIBE = 0x800;
+	uint16_t TRIBE = 0;
 
 	CardType declaredType;
 
@@ -52,9 +52,8 @@ namespace
 
 void Install_Tribe()
 {
-	CardBuilder builder;
+	CardBuilder builder("Tribe-Infecting Virus", TRIBE);
 	builder
-		.ID(TRIBE)
 		.Activatable()
 		.Effect({
 			.effect = Effect_Tribe,

@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t LAVA_GOLEM = Cards::DARK_TITAN_OF_TERROR;
+	uint16_t LAVA_GOLEM = 0;
 
 	uint8_t tributeZones[2] = { 0, 0 };
 
@@ -105,9 +105,8 @@ void Install_LavaGolem()
 {
 	Event::OnPhase(Phase::StandbyPhase, StandbyPhase);
 
-	CardBuilder builder;
+	CardBuilder builder("Lava Golem", LAVA_GOLEM);
 	builder
-		.ID(LAVA_GOLEM)
 		.InherentSpecialSummon(SummonRestriction::SpecialFirst)
 		.CustomSpecialSummon(LG_SummonCondition, Summon)
 		.Effect({

@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t TRISHULA = 0x809;
+	uint16_t TRISHULA = 0;
 
 	bool Effect_Trishula(int& state, EffectContext* self, EffectContext* target)
 	{
@@ -92,9 +92,8 @@ namespace
 
 void Install_Trishula()
 {
-	CardBuilder builder;
+	CardBuilder builder("Trishula, Dragon of the Ice Barrier", TRISHULA);
 	builder
-		.ID(TRISHULA)
 		.Synchro([](std::vector<Card> materials)
 		{
 			int combinedLevel = 0;

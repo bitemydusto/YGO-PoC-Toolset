@@ -3,10 +3,10 @@
 
 namespace
 {
-	constexpr uint16_t XYZ_DRAGON_CANNON = Cards::KANIKABUTO;
-	constexpr uint16_t X_HEAD_CANNON = Cards::GANIGUMO;
-	constexpr uint16_t Y_DRAGON_HEAD = Cards::KAMAKIRIMAN;
-	constexpr uint16_t Z_METAL_TANK = Cards::MASKED_CLOWN;
+	uint16_t XYZ_DRAGON_CANNON = 0;
+	uint16_t X_HEAD_CANNON = Card::id("X-Head Cannon");
+	uint16_t Y_DRAGON_HEAD = 0;
+	uint16_t Z_METAL_TANK = 0;
 
 	struct Material
 	{
@@ -302,9 +302,8 @@ void Install_XYZ()
 	Event::AfterDamageCalculation(BattleProtection);
 	Event::OnCardLeavingField(EffectProtection);
 
-	CardBuilder xyz;
+	CardBuilder xyz("XYZ-Dragon Cannon", XYZ_DRAGON_CANNON);
 	xyz
-		.ID(XYZ_DRAGON_CANNON)
 		.Activatable()
 		.UnRevivable()
 		.UnSummonableByEffect()
@@ -317,9 +316,8 @@ void Install_XYZ()
 		.CustomSpecialSummon(XYZ_CanBeSummoned, XYZ_Summon)
 		.Build();
 			
-	CardBuilder y;
+	CardBuilder y("Y-Dragon Head", Y_DRAGON_HEAD);
 	y
-		.ID(Y_DRAGON_HEAD)
 		.Activatable()
 		.ActivatableSt()
 		.EquipStatModifier(StatChange_Y)
@@ -331,9 +329,8 @@ void Install_XYZ()
 			})
 		.Build();
 
-	CardBuilder z;
+	CardBuilder z("Z-Metal Tank", Z_METAL_TANK);
 	z
-		.ID(Z_METAL_TANK)
 		.Activatable()
 		.ActivatableSt()
 		.EquipStatModifier(StatChange_Z)

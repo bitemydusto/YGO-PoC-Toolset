@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t SAKURETSU_ARMOR = 0x803;
+	uint16_t SAKURETSU_ARMOR = 0;
 
 	bool Effect_Sakuretsu(int& state, EffectContext* self, EffectContext* target)
 	{
@@ -29,9 +29,8 @@ namespace
 
 void Install_SakuretsuArmor()
 {
-	CardBuilder builder;
+	CardBuilder builder("Sakuretsu Armor", SAKURETSU_ARMOR);
 	builder
-		.ID(SAKURETSU_ARMOR)
 		.Effect({
 			.effect = Effect_Sakuretsu,
 			.condition = Condition_Sakuretsu,

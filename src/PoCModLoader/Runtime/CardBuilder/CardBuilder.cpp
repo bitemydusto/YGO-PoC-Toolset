@@ -10,7 +10,7 @@
 #include "../../Engine/Structures/EffectScript.h"
 #include "../../Shared/Structures/EffectBlock.h"
 #include "../../Engine/Functions/CardProperty.h"
-#include "../Patch/Library/Library.h"
+#include "../../Runtime/Operations/Actions.h"
 
 namespace YGO
 {
@@ -21,16 +21,14 @@ namespace YGO
 	{
 		definition.cardID = ID;
 	}
-	CardBuilder::CardBuilder(const char* name)
+	CardBuilder::CardBuilder(const char* name, uint16_t& ID)
 	{
-		for (uint16_t i = 0; i < Runtime::Patch::Library::gCollectionSize; i++)
+		int id = Runtime::Operations::Actions::GetCardIdByName(name);
+		if (id > 0)
 		{
-			const char* cardName = Engine::Functions::CardProperty::GetCardName(i);
-			if (std::strncmp(cardName, name, 64) == 0)
-			{
-				definition.cardID = (uint16_t)Engine::Functions::CardProperty::GetCardId(i);
-				return;
-			}
+			definition.cardID = (uint16_t)id;
+			ID = definition.cardID;
+			return;
 		}
 		logger::Log("CardBuilder: Card name not found: " + std::string(name));
 		hasErrors = true;

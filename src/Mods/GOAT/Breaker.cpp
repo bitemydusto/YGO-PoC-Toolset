@@ -2,7 +2,7 @@
 
 namespace
 {
-    constexpr uint16_t BREAKER = Shared::Cards::RHAIMUNDOS_OF_THE_RED_SWORD;
+    uint16_t BREAKER = 0;
 
     bool Effect_Breaker(int& state, EffectContext* self, EffectContext* target)
     {
@@ -78,9 +78,8 @@ namespace
 
 void Install_Breaker()
 {
-    CardBuilder builder;
+    CardBuilder builder("Breaker the Magical Warrior", BREAKER);
     builder
-		.ID(BREAKER)
         .Activatable()
         .NormalSummonTrigger()
 		.StatModifier(AttackBuff)

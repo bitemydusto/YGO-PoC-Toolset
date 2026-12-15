@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr uint16_t MONSTER_GATE = 0x802;
+	uint16_t MONSTER_GATE = 0;
 
 	bool Effect_MG(int& state, EffectContext* self, EffectContext* target)
 	{
@@ -66,9 +66,8 @@ namespace
 
 void Install_MonsterGate()
 {
-	CardBuilder builder;
+	CardBuilder builder ("Monster Gate", MONSTER_GATE);
 	builder
-		.ID(MONSTER_GATE)
 		.Effect({
 			.effect = Effect_MG,
 			.condition = Condition_MG,

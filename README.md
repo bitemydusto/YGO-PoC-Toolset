@@ -16,6 +16,7 @@ Projects:
   		* OPT/hard OPT effect handling
     	* custom counters
      	* new monster types like Spirit, Tuner and Synchro monsters
+    * It also extends the card library, up to 4095 cards 
 	* Usage: place the modloader DLL into the game's directory, then put your custom DLL mods into the "mods" folder (created by the loader)
 	* In scr/Mods you can find DLL mods, which you can use as an example
 * Editor

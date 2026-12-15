@@ -151,10 +151,13 @@ namespace Editor.ViewModel
                     List<CardJSON> failedImports = [];
                     List<(CardInfoVM existing, CardJSON import)> conflicts = [];
                     List<(int id, CardJSON import)> newImports = [];
+                    List<CardJSON> autoImports = [];
 
                     foreach (var import in imports)
                     {
-                        int? importId = ParseImportId(import.ID);
+                        // No ID, or -1, means "any free ID"
+                        bool autoId = string.IsNullOrWhiteSpace(import.ID) || import.ID.Trim() == "-1";
+                        int? importId = autoId ? -1 : ParseImportId(import.ID);
                         if (importId == null ||
                             import.Name.Length > 64 ||
                             import.ATK < 0 || import.ATK > 5110 ||
@@ -162,6 +165,13 @@ namespace Editor.ViewModel
                             import.Level < 0 || import.Level > 12)
                         {
                             failedImports.Add(import);
+                            continue;
+                        }
+
+                        // Free IDs are assigned after the cards with a fixed ID are added
+                        if (autoId)
+                        {
+                            autoImports.Add(import);
                             continue;
                         }
 
@@ -211,10 +221,39 @@ namespace Editor.ViewModel
                         Cards.Add(newCard);
                     }
 
+                    // The lowest free ID changes with every card added, so it's looked up again for each one
+                    int autoAdded = 0;
+                    foreach (var import in autoImports)
+                    {
+                        int? freeId = LowestFreeId();
+                        if (freeId == null)
+                        {
+                            failedImports.Add(import);
+                            continue;
+                        }
+
+                        Card card = new()
+                        {
+                            ID = (ushort)freeId.Value,
+                            Name = "",
+                            Description = "",
+                            ImageName = "token_sl.bmp",
+                            PropertyBinary = 0,
+                            VersionBinary = 0,
+                        };
+                        var newCard = new CardInfoVM(card, libraryPath);
+                        ApplyImport(newCard, import);
+
+                        _library.Cards!.Add(card);
+                        cards.Add(newCard);
+                        Cards.Add(newCard);
+                        autoAdded++;
+                    }
+
                     int overwritten = overwrite ? conflicts.Count : 0;
                     int skipped = overwrite ? 0 : conflicts.Count;
                     await Shell.Current.DisplayAlert("Import Result",
-                        $"Added cards: {newImports.Count}\nOverwritten cards: {overwritten}\nSkipped conflicts: {skipped}\nInvalid cards: {failedImports.Count}", "OK");
+                        $"Added cards: {newImports.Count}\nAdded with a free ID: {autoAdded}\nOverwritten cards: {overwritten}\nSkipped conflicts: {skipped}\nInvalid cards: {failedImports.Count}", "OK");
                 }
                 catch (JsonException e)
                 {
@@ -230,6 +269,16 @@ namespace Editor.ViewModel
                 }
                 IsLoading = false;
             }
+        }
+        // The lowest card ID (0x0000 - 0x0FFF) that isn't used in the library, or null if all of them are
+        int? LowestFreeId()
+        {
+            var used = cards.Select(c => (int)c.Card.ID).ToHashSet();
+            for (int id = 0; id <= 4095; id++)
+            {
+                if (!used.Contains(id)) return id;
+            }
+            return null;
         }
         static int? ParseImportId(string value)
         {
@@ -356,7 +405,13 @@ namespace Editor.ViewModel
                 await Shell.Current.DisplayAlert("Error", "Library is not loaded. Please load a library before adding cards.", "OK");
                 return;
             }
-            var result = await Shell.Current.DisplayPromptAsync("Add", "Card ID (hex)", "OK", "Cancel", "Hex ID, e.g. 0x1A2");
+            int? freeId = LowestFreeId();
+            if (freeId == null)
+            {
+                await Shell.Current.DisplayAlert("Error", "There are no free IDs left (0x0000 to 0x0FFF).", "OK");
+                return;
+            }
+            var result = await Shell.Current.DisplayPromptAsync("Add", "Card ID (hex)", "OK", "Cancel", "Hex ID, e.g. 0x1A2", initialValue: $"0x{freeId.Value:X4}");
             if (result != null)
             {
                 if (result.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) result = result[2..];

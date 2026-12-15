@@ -12,7 +12,7 @@ namespace YGO
 		Absorb = 0x5,
 		Permanent = 0xb,
 		Temporary = 0xc,
-		WithCounter = 0xd,
+		ControlChange = 0xd,
 		OncePerTurnFlag = 0xf
 	};
 
@@ -25,5 +25,6 @@ namespace YGO
 
 		static ZoneEffect PermanentEffect(uint16_t sourceID, uint8_t param = 0);
 		static ZoneEffect TemporaryEffect(uint16_t sourceID, uint8_t duration = 1);
+		static ZoneEffect ControlChangeEffect(uint16_t sourceID, uint8_t newOwner);
 	};
 }

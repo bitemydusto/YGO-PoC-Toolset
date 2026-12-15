@@ -219,36 +219,6 @@ namespace
 
         return false;
     }
-    bool Target_Ra(int& state, EffectContext* self, EffectContext* target)
-    {
-        if (raEffectChoice == 0)
-        {
-            switch (state)
-            {
-            case 0:
-            {
-                Duel::ShowDialog("Select a monster to destroy");
-                state++;
-            }break;
-            case 1:
-            {
-                if (!Duel::FieldSelectionConfirmed()) return false;
-
-                auto zone = Duel::SelectedZone();
-                if (!zone.MonsterZone() || !zone.CanBeTargeted()) return false;
-                zone.Target();
-
-                return true;
-            }
-            }
-            return false;
-
-        }
-        else
-        {
-            return true;
-        }
-    }
     bool Effect_Ra_Sphere(int& state, EffectContext* self, EffectContext* target)
     {
         switch (state)
@@ -280,26 +250,21 @@ namespace
             case 3:
             {
 				auto zone = Duel::getPlayer(self->sourcePlayer().playerIndex).zone(sphereZone);
-                for (int i = 0; i < zone.effectCount(); i++)
-                {
-					if (zone.effect(i).sourceID == Cards::GLORY_OF_THE_KINGS_HAND)
-					{
-                        zone.RemoveEffect(zone.effect(i));
-					}
-                }
-                for (int i = savedBuffs.size() - 1; i >= 0; i--)
+                for (int i = 0; i < savedBuffs.size(); i++)
                 {
                     zone.AddEffect(savedBuffs[i]);
                 }
                 savedBuffs.clear();
                 
-				zone.AddEffect(ZoneEffect::PermanentEffect(Cards::CHANGE_OF_HEART));
-
                 return true;
             }
 
         }
         return false;
+    }
+    bool Condition_Ra_Sphere(EffectContext* self, EffectContext* target)
+    {
+        return self->sourceZone().getSide() == self->sourceCard().owner();
     }
 	bool Effect_Ra_Phoenix(int& state, EffectContext* self, EffectContext* target)
 	{
@@ -412,9 +377,9 @@ namespace
             }break;
             case 7:
             {
+                auto zone = Duel::LastMonsterSummoned();
                 if (Duel::LastMonsterSummoned().card().id() == Cards::THE_WINGED_DRAGON_OF_RA)
                 {
-					auto zone = Duel::LastMonsterSummoned();
 
 					uint16_t atkBuff = (tributes[0].atk + tributes[1].atk + tributes[2].atk);
                     uint16_t defBuff = (tributes[0].def + tributes[1].def + tributes[2].def);
@@ -429,6 +394,8 @@ namespace
 					zone.AddEffect(d1);
 					zone.AddEffect(d2);
                 }
+				ZoneEffect effect = ZoneEffect::TemporaryEffect(Cards::GLORY_OF_THE_KINGS_HAND);
+				zone.AddEffect(effect);
                 return true;
             }
         }
@@ -502,6 +469,11 @@ namespace
                 zone.AddEffect(d1);
                 zone.AddEffect(d2);
 
+				ZoneEffect effect = ZoneEffect::TemporaryEffect(Cards::GLORY_OF_THE_KINGS_HAND);
+				zone.AddEffect(effect);
+
+				ZoneEffect control = ZoneEffect::ControlChangeEffect(Cards::CHANGE_OF_HEART, Duel::turnPlayer().opponent().playerIndex);
+
                 return true;
             }
 
@@ -531,8 +503,7 @@ namespace
                     zone.card().id() == Cards::SLIFER_THE_SKY_DRAGON ||
 					zone.card().id() == Cards::OBELISK_THE_TORMENTOR ||
 					zone.card().id() == Cards::THE_WINGED_DRAGON_OF_RA ||
-                    zone.card().id() == RA_PHOENIX ||
-                    zone.card().id() == RA_SPHERE))
+                    zone.card().id() == RA_PHOENIX))
 				{
 					if (zone.card().id() == RA_PHOENIX)
 					{
@@ -540,17 +511,7 @@ namespace
                         zone.ToGrave();
                         continue;
                     }
-					if (zone.card().id() == RA_SPHERE)
-					{
-						for (int k = zone.effectCount() - 1; k >= 0; k--)
-						{
-							if (zone.effect(k).sourceID == Cards::CHANGE_OF_HEART)
-							{
-								zone.RemoveEffect(zone.effect(k));
-							}
-						}
-						continue;
-					}
+                    bool wasNormalSummoned = false;
                     for (int k = 0; k < zone.effectCount(); k++)
                     {
 						auto effect = zone.effect(k);
@@ -558,12 +519,17 @@ namespace
                         {
 							if (effect.sourceID == Cards::GLORY_OF_THE_KINGS_HAND)
 							{
-								zone.card().FlashPortrait();
-								zone.Destroy();
+								wasNormalSummoned = true;
 								break;
 							}
                         }
                     }
+					if (!wasNormalSummoned)
+					{
+						zone.card().FlashPortrait();
+						zone.ToGrave();
+                        break;
+					}
 				}
             }
         }
@@ -581,15 +547,6 @@ namespace
                 }
             }
         }
-    }
-    void OnSpecialSummon(Zone zone)
-    {
-		auto id = zone.card().id();
-		if (id == Cards::SLIFER_THE_SKY_DRAGON || id == Cards::OBELISK_THE_TORMENTOR || id == Cards::THE_WINGED_DRAGON_OF_RA)
-		{
-			ZoneEffect effect = ZoneEffect::TemporaryEffect(Cards::GLORY_OF_THE_KINGS_HAND, 2);
-			zone.AddEffect(effect);
-		}
     }
     void SliferBuff(Zone zone, uint32_t& atk, uint32_t& def)
     {
@@ -687,7 +644,6 @@ void Start()
         .CustomNormalSummon(God_SummonCondition, TripleNormalSummon)
         .StatModifier(SliferBuff)
         .EffectStatModifier(SliferDebuff)
-		.CustomSpecialSummonTrigger(OnSpecialSummon)
         .Effect({
 			.effect = Effect_Slifer
             })
@@ -701,7 +657,6 @@ void Start()
         .Activatable()
         .CustomNormalSummon(God_SummonCondition, TripleNormalSummon)
 		.StatModifier(ObeliskBuff)
-		.CustomSpecialSummonTrigger(OnSpecialSummon)
 		.Effect({
 			.effect = Effect_Obelisk,
 			.condition = Condition_Obelisk,
@@ -719,11 +674,9 @@ void Start()
         .CustomNormalSummon(God_SummonCondition, TripleNormalSummon)
 		.CustomSpecialSummon(Sphere_SummonCondition, Sphere_Summon)
 		.StatModifier(RaBuff)
-		.CustomSpecialSummonTrigger(OnSpecialSummon)
         .Effect({
 			.effect = Effect_Ra,
 			.cost = Cost_Ra,
-			.target = Target_Ra
             })
         .Build();
 
@@ -747,7 +700,8 @@ void Start()
 		.LimitStatus(CardLimit::Forbidden)
 		.Activatable()
         .Effect({
-			.effect = Effect_Ra_Sphere
+			.effect = Effect_Ra_Sphere,
+			.condition = Condition_Ra_Sphere
             })
 		.Build();
 }

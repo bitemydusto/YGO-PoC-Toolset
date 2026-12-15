@@ -448,13 +448,18 @@ namespace
             }break;
             case 6:
             {
-                Duel::turnPlayer().UsedHandCard().ChangeID(RA_SPHERE);
-                Duel::turnPlayer().UsedHandCard().SpecialSummon(Duel::turnPlayer().playerIndex, Position::Defense);
-                Duel::turnPlayer().SetNormalSummonedThisTurn(true);
+                Duel::turnPlayer().UsedHandCard().MoveToDeck(true);
 
                 state++;
             }break;
             case 7:
+            {
+                Duel::turnPlayer().deck(0).ChangeID(RA_SPHERE);
+                Duel::turnPlayer().deck(0).SpecialSummon(Duel::turnPlayer().opponent().playerIndex, Position::Defense);
+                Duel::turnPlayer().SetNormalSummonedThisTurn(true);
+                state++;
+            }break;
+            case 8:
             {
                 auto zone = Duel::LastMonsterSummoned();
 

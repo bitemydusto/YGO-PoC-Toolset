@@ -169,6 +169,7 @@ namespace YGO
 	}
 	void Zone::TogglePosition()
 	{
+		if (this->isEmpty() || this->index > 4) return;
 		Engine::Functions::Action::ToggleMonsterPosition(this->side, this->index, 0, 0, 0);
 	}
 	void Zone::Destroy()
@@ -214,7 +215,7 @@ namespace YGO
 	}
 	void Zone::ChangeControl()
 	{
-		if (this->isEmpty()) return;
+		if (this->isEmpty() || this->index > 4) return;
 		auto duel = Engine::Structures::Duel::getDuel();
 		auto& zone = duel->players[this->side].cardZones[this->index];
 		bool inOwnersControl = this->card().owner() == this->side;

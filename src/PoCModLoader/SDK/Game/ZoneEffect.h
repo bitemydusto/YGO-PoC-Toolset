@@ -12,7 +12,7 @@ namespace YGO
 		Absorb = 0x5,
 		Permanent = 0xb,
 		Temporary = 0xc,
-		ControlChange = 0xd,
+		WithCounter = 0xd,
 		OncePerTurnFlag = 0xf
 	};
 

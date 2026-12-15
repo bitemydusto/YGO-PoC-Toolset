@@ -182,6 +182,10 @@ namespace Editor.ViewModel
                         else newImports.Add((importId.Value, import));
                     }
 
+                    // The same ID can appear more than once in the file, the last one wins
+                    conflicts = conflicts.GroupBy(c => c.existing.Card.ID).Select(g => g.Last()).ToList();
+                    newImports = newImports.GroupBy(n => n.id).Select(g => g.Last()).ToList();
+
                     bool overwrite = false;
                     if (conflicts.Count > 0)
                     {
@@ -190,71 +194,87 @@ namespace Editor.ViewModel
                             $"{conflicts.Count} card(s) already exist in the library:\n\n{list}\n\nOverwrite them?", "Yes", "No");
                     }
 
+                    // Work out every change first, so it can be confirmed before anything is applied
+                    List<(int id, CardJSON import, CardInfoVM? target, bool freeId)> plan = [];
+                    var usedIds = cards.Select(c => (int)c.Card.ID).ToHashSet();
+
                     if (overwrite)
                     {
-                        foreach (var (cardInfo, import) in conflicts) ApplyImport(cardInfo, import);
+                        foreach (var (existing, import) in conflicts) plan.Add((existing.Card.ID, import, existing, false));
                     }
-
                     foreach (var (id, import) in newImports)
                     {
-                        // The same new ID can appear more than once in the file, the last one wins
-                        var added = cards.FirstOrDefault(c => c.Card.ID == id);
-                        if (added != null)
-                        {
-                            ApplyImport(added, import);
-                            continue;
-                        }
-
-                        Card card = new()
-                        {
-                            ID = (ushort)id,
-                            Name = "",
-                            Description = "",
-                            ImageName = "token_sl.bmp",
-                            PropertyBinary = 0,
-                            VersionBinary = 0,
-                        };
-                        var newCard = new CardInfoVM(card, libraryPath);
-                        ApplyImport(newCard, import);
-
-                        _library.Cards!.Add(card);
-                        cards.Add(newCard);
-                        Cards.Add(newCard);
+                        plan.Add((id, import, null, false));
+                        usedIds.Add(id);
                     }
-
-                    // The lowest free ID changes with every card added, so it's looked up again for each one
-                    int autoAdded = 0;
+                    // Free IDs are given after the fixed ones are taken, lowest first in file order
                     foreach (var import in autoImports)
                     {
-                        int? freeId = LowestFreeId();
-                        if (freeId == null)
+                        int freeId = Enumerable.Range(0, 4096).FirstOrDefault(i => !usedIds.Contains(i), -1);
+                        if (freeId < 0)
                         {
                             failedImports.Add(import);
                             continue;
                         }
-
-                        Card card = new()
-                        {
-                            ID = (ushort)freeId.Value,
-                            Name = "",
-                            Description = "",
-                            ImageName = "token_sl.bmp",
-                            PropertyBinary = 0,
-                            VersionBinary = 0,
-                        };
-                        var newCard = new CardInfoVM(card, libraryPath);
-                        ApplyImport(newCard, import);
-
-                        _library.Cards!.Add(card);
-                        cards.Add(newCard);
-                        Cards.Add(newCard);
-                        autoAdded++;
+                        plan.Add((freeId, import, null, true));
+                        usedIds.Add(freeId);
                     }
 
-                    int overwritten = overwrite ? conflicts.Count : 0;
+                    int overwritten = plan.Count(p => p.target != null);
+                    int added = plan.Count(p => p.target == null && !p.freeId);
+                    int autoAdded = plan.Count(p => p.freeId);
                     int skipped = overwrite ? 0 : conflicts.Count;
-                    await Shell.Current.DisplayAlert("Import Result",
-                        $"Added cards: {newImports.Count}\nAdded with a free ID: {autoAdded}\nOverwritten cards: {overwritten}\nSkipped conflicts: {skipped}\nInvalid cards: {failedImports.Count}", "OK");
+
+                    bool confirmed = false;
+                    if (plan.Count > 0)
+                    {
+                        string list = string.Join("\n", plan.Select(p =>
+                            p.target != null ? $"0x{p.id:X4}   {p.import.Name}   (overwrites {p.target.Name})" :
+                            p.freeId ? $"0x{p.id:X4}   {p.import.Name}   (free ID)" :
+                            $"0x{p.id:X4}   {p.import.Name}"));
+                        confirmed = await Shell.Current.DisplayAlert("Confirm Import",
+                            $"{plan.Count} card(s) will be imported:\n\n{list}\n\nApply these changes?", "Yes", "No");
+                    }
+
+                    if (confirmed)
+                    {
+                        foreach (var (id, import, target, _) in plan)
+                        {
+                            if (target != null)
+                            {
+                                ApplyImport(target, import);
+                                continue;
+                            }
+
+                            Card card = new()
+                            {
+                                ID = (ushort)id,
+                                Name = "",
+                                Description = "",
+                                ImageName = "token_sl.bmp",
+                                PropertyBinary = 0,
+                                VersionBinary = 0,
+                            };
+                            var newCard = new CardInfoVM(card, libraryPath);
+                            ApplyImport(newCard, import);
+
+                            _library.Cards!.Add(card);
+                            cards.Add(newCard);
+                            Cards.Add(newCard);
+                        }
+
+                        await Shell.Current.DisplayAlert("Import Result",
+                            $"Added cards: {added}\nAdded with a free ID: {autoAdded}\nOverwritten cards: {overwritten}\nSkipped conflicts: {skipped}\nInvalid cards: {failedImports.Count}", "OK");
+                    }
+                    else if (plan.Count == 0)
+                    {
+                        await Shell.Current.DisplayAlert("Import Result",
+                            $"Nothing to import.\nSkipped conflicts: {skipped}\nInvalid cards: {failedImports.Count}", "OK");
+                    }
+                    else
+                    {
+                        await Shell.Current.DisplayAlert("Import", "Import cancelled, nothing was changed.", "OK");
+                    }
                 }
                 catch (JsonException e)
                 {

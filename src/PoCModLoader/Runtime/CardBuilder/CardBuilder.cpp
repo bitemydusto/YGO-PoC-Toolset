@@ -24,7 +24,7 @@ namespace YGO
 	CardBuilder::CardBuilder(const char* name, uint16_t& ID)
 	{
 		int id = Runtime::Operations::Actions::GetCardIdByName(name);
-		if (id > 0)
+		if (id >= 0)
 		{
 			definition.cardID = (uint16_t)id;
 			ID = definition.cardID;

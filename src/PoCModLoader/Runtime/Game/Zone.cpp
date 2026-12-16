@@ -389,7 +389,9 @@ namespace YGO
 	bool Zone::AttackedThisTurn()
 	{
 		const auto& player = Engine::Structures::Duel::getDuel()->players[this->side];
-		return ((1 << this->index) & player.alreadyAttackedZones) != 0;
+		return
+			((1 << this->index) & player.alreadyAttackedZones) != 0 &&
+			Duel::currentPhase() >= Shared::Types::Phase::BattlePhase;
 	}
 	void Zone::ResetAttackedThisTurn()
 	{

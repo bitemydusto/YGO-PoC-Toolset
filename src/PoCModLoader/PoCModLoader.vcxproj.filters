@@ -109,6 +109,9 @@
     <Filter Include="Runtime\Effect">
       <UniqueIdentifier>{e48f03d0-a64e-4b39-b0b1-826d60727a73}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Runtime\Rule">
+      <UniqueIdentifier>{20462ba3-f5ca-488f-9ac0-af34bbb8988a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Engine\Functions\CardProperty.cpp">
@@ -361,7 +364,7 @@
       <Filter>Runtime\Effect</Filter>
     </ClCompile>
     <ClCompile Include="Runtime\Rule\Rule.cpp">
-      <Filter>Runtime</Filter>
+      <Filter>Runtime\Rule</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

@@ -15,6 +15,6 @@ namespace YGO::Event
 	MOD_API void OnSummon(void(*event)(Zone zone));
 	MOD_API void OnEffectActivated(void(*event)(EffectContext* ctx, uint8_t respondingSide));
 	MOD_API void AfterDamageCalculation(void(*event)());
-	// The given funvtions should return true if the rest of the stock checks should be skipped, false otherwise
+	// The given functions should return true if the rest of the stock checks should be skipped, false otherwise
 	MOD_API void OnCardLeavingField(bool(*event)(Zone zone, Location& destination, bool& destroy, bool& banish, uint16_t sourceCardID));
 }

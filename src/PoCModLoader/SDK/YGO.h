@@ -10,6 +10,7 @@
 #include "CardBuilder/CardBuilder.h"
 #include "Effect/EffectCallbacks.h"
 #include "Event/Events.h"
+#include "Rule/Rule.h"
 
 #include "../Shared/Cards.h"
 #include "../Shared/Logger/Logger.h"

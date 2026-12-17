@@ -3,7 +3,7 @@
 #include <vector>
 #include <cstdint>
 #include "../../Engine/Structures/EffectScript.h"
-#include "../../SDK/Effects/EffectCallbacks.h"
+#include "../../SDK/Effect/EffectCallbacks.h"
 #include "../../Shared/Types/Types.h"
 
 namespace Runtime::Registry

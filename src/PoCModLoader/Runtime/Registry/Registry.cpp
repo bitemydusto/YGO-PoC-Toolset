@@ -11,7 +11,7 @@ namespace Runtime::Registry
 	EffectScript effectScripts[4096] = {};
 	YGO::EffectCallbacks effectCallbacks[4096] = {};
 	std::vector<CardTag> cardTags[4096] = {};
-	std::vector<void(*)(Zone zone)> zoneNegatedCallbacks = {};
+	std::vector<bool(*)(Zone zone)> zoneNegatedCallbacks = {};
 
 	bool unrevivableCards[4096] = { false };
 	bool spiritMonsters[4096] = { false };
@@ -185,11 +185,11 @@ namespace Runtime::Registry
 		script->cost = callbacks.cost ? reinterpret_cast<uintptr_t>(&DispatchCost) : 0;
 		script->target = callbacks.target ? reinterpret_cast<uintptr_t>(&DispatchTarget) : 0;
 	}
-	void RegisterZoneNegated(void(*isNegates)(Zone zone))
+	void RegisterZoneNegated(bool(*isNegates)(Zone zone))
 	{
 		zoneNegatedCallbacks.push_back(isNegates);
 	}
-	std::vector<void(*)(Zone zone)>* GetZoneNegatedCallbacks()
+	std::vector<bool(*)(Zone zone)>* GetZoneNegatedCallbacks()
 	{
 		return &zoneNegatedCallbacks;
 	}

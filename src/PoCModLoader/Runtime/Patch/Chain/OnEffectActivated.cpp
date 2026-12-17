@@ -4,7 +4,7 @@
 #include "../../../Engine/Functions/EffectInfo.h"
 #include "../../../Engine/Structures/EffectBlock.h"
 #include "../../../Shared/Types/Types.h"
-#include "../../../SDK/Effects/EffectContext.h"
+#include "../../../SDK/Effect/EffectContext.h"
 
 namespace Runtime::Patch::Chain
 {

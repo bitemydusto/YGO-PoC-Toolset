@@ -1,6 +1,6 @@
 #include <string>
 #include "../../SDK/CardBuilder/CardBuilder.h"
-#include "../../SDK/Effects/EffectContext.h"
+#include "../../SDK/Effect/EffectContext.h"
 #include "../../Engine/Addresses/Data/GameState.h"
 #include "../../Engine/Addresses/Data/Misc.h"
 #include "../Registry/Registry.h"

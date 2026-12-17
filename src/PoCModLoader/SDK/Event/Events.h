@@ -3,9 +3,9 @@
 #include <cstdint>
 #include "../../Shared/Types/Types.h"
 #include "../Game/Zone.h"
-#include "../../Shared/Structures/EffectBlock.h"
+#include "../../Engine/Structures/EffectBlock.h"
 #include "../Game/BattleResult.h"
-#include "../Effects/EffectContext.h"
+#include "../Effect/EffectContext.h"
 
 namespace YGO::Event
 {

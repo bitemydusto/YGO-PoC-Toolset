@@ -8,7 +8,7 @@
 #include "Game/BattleResult.h"
 
 #include "CardBuilder/CardBuilder.h"
-#include "Effects/EffectCallbacks.h"
+#include "Effect/EffectCallbacks.h"
 #include "Event/Events.h"
 
 #include "../Shared/Cards.h"

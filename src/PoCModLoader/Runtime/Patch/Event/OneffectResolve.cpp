@@ -1,5 +1,5 @@
 #include "Event.h"
-#include "../../../Shared/Structures/EffectBlock.h"
+#include "../../../Engine/Structures/EffectBlock.h"
 #include "../../../SDK/Game/Duel.h"
 #include "../../../Engine/Functions/Action.h"
 
@@ -7,7 +7,7 @@ namespace Runtime::Patch::Event
 {
     namespace
     {
-        void __stdcall Dispatch_ApplyZoneNegation(Shared::Structures::EffectBlock* block)
+        void __stdcall Dispatch_ApplyZoneNegation(Engine::Structures::EffectBlock* block)
         {
             uint8_t loc = block->GetLocation();
             if (loc > 10) return;

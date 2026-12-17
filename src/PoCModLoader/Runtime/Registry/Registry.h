@@ -35,4 +35,7 @@ namespace Runtime::Registry
 
 	void AddCardTag(uint16_t cardID, CardTag tag);
 	std::vector<CardTag>* GetCardTags(uint16_t cardID);
+
+	void RegisterZoneNegated(bool(*isNegates)(Zone zone));
+	std::vector<bool(*)(Zone zone)>* GetZoneNegatedCallbacks();
 }

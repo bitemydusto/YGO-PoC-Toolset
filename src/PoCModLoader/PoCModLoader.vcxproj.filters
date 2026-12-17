@@ -28,9 +28,6 @@
     <Filter Include="Shared\Structures">
       <UniqueIdentifier>{fd4127cf-2045-40e9-8c76-d4faf230e673}</UniqueIdentifier>
     </Filter>
-    <Filter Include="SDK\Effects">
-      <UniqueIdentifier>{387fd60f-c957-4ec3-a9d5-c62af8fc4c1c}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine\Structures">
       <UniqueIdentifier>{d5ec2721-2198-4cef-ac7c-f6e87469f3c4}</UniqueIdentifier>
     </Filter>
@@ -73,9 +70,6 @@
     <Filter Include="SDK\CardBuilder">
       <UniqueIdentifier>{3b176840-2967-4de2-8a31-4a685274b24c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Runtime\Effects">
-      <UniqueIdentifier>{e48f03d0-a64e-4b39-b0b1-826d60727a73}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Runtime\Patch\Battle">
       <UniqueIdentifier>{d757a8ec-c928-4937-b9a8-eaab2e97c218}</UniqueIdentifier>
     </Filter>
@@ -105,6 +99,15 @@
     </Filter>
     <Filter Include="Legacy">
       <UniqueIdentifier>{d3293182-73fb-4f25-8048-6b2cb093e8de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="SDK\Rule">
+      <UniqueIdentifier>{50455259-d068-43d6-8d98-d974552150c1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="SDK\Effect">
+      <UniqueIdentifier>{387fd60f-c957-4ec3-a9d5-c62af8fc4c1c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Runtime\Effect">
+      <UniqueIdentifier>{e48f03d0-a64e-4b39-b0b1-826d60727a73}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -164,9 +167,6 @@
     </ClCompile>
     <ClCompile Include="Runtime\CardBuilder\CardBuilder.cpp">
       <Filter>Runtime\CardBuilder</Filter>
-    </ClCompile>
-    <ClCompile Include="Runtime\Effects\EffectContext.cpp">
-      <Filter>Runtime\Effects</Filter>
     </ClCompile>
     <ClCompile Include="Runtime\Patch\Predicate\IsFlipMonster.cpp">
       <Filter>Runtime\Patch\Predicate</Filter>
@@ -357,6 +357,9 @@
     <ClCompile Include="Runtime\Patch\Library\Collection.cpp">
       <Filter>Runtime\Patch\Library</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Effect\EffectContext.cpp">
+      <Filter>Runtime\Effect</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Addresses\Data\Input.h">
@@ -403,12 +406,6 @@
     </ClInclude>
     <ClInclude Include="Shared\Types\Types.h">
       <Filter>Shared\Types</Filter>
-    </ClInclude>
-    <ClInclude Include="Shared\Structures\EffectBlock.h">
-      <Filter>Shared\Structures</Filter>
-    </ClInclude>
-    <ClInclude Include="SDK\Effects\EffectCallbacks.h">
-      <Filter>SDK\Effects</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Structures\Card.h">
       <Filter>Engine\Structures</Filter>
@@ -470,9 +467,6 @@
     <ClInclude Include="Shared\Types\Phase.h">
       <Filter>Shared\Types</Filter>
     </ClInclude>
-    <ClInclude Include="Shared\Structures\FieldMaskGenerator.h">
-      <Filter>Shared\Structures</Filter>
-    </ClInclude>
     <ClInclude Include="Loader\ModLoader.h">
       <Filter>Loader</Filter>
     </ClInclude>
@@ -499,9 +493,6 @@
     </ClInclude>
     <ClInclude Include="Shared\Cards.h">
       <Filter>Shared</Filter>
-    </ClInclude>
-    <ClInclude Include="SDK\Effects\EffectContext.h">
-      <Filter>SDK\Effects</Filter>
     </ClInclude>
     <ClInclude Include="SDK\CardBuilder\CardBuilder.h">
       <Filter>SDK\CardBuilder</Filter>
@@ -610,6 +601,21 @@
     </ClInclude>
     <ClInclude Include="Legacy\GameData.h">
       <Filter>Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Rule\Rule.h">
+      <Filter>SDK\Rule</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Effect\EffectCallbacks.h">
+      <Filter>SDK\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Effect\EffectContext.h">
+      <Filter>SDK\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="Runtime\Operations\FieldMaskGenerator.h">
+      <Filter>Runtime\Operations</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Structures\EffectBlock.h">
+      <Filter>Engine\Structures</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -5,7 +5,6 @@
 #include "../../Engine/Functions/Selection.h"
 #include "../../Engine/Addresses/Data/Input.h"
 #include "../Operations/Actions.h"
-#include "../../Shared/Structures/FieldMaskGenerator.h"
 #include "../../Engine/Structures/BattleResult.h"
 
 namespace YGO
@@ -251,14 +250,10 @@ namespace YGO
 	{
 		if (markedZones.empty()) return;
 
-		Shared::Structures::FieldMaskGenerator maskGen;
 		for (Zone zone : markedZones)
 		{
-			maskGen.zones[zone.getSide()][zone.getIndex()] = true;
+			zone.ToDestination(destination, destroy);
 		}
-
-		auto block = Duel::currentEffectBlock;
-		Engine::Functions::Action::SendCardFromField((Shared::Structures::EffectBlock*)block, maskGen.GenerateMask(), destination, destroy ? 2 : 0);
 
 		markedZones.clear();
 	}

@@ -1,7 +1,7 @@
 #include "Predicate.h"
 #include "../../Registry/CardFlags.h"
 #include "../../../Engine/Structures/Duel.h"
-#include "../../../Shared/Structures/EffectBlock.h"
+#include "../../../Engine/Structures/EffectBlock.h"
 #include "../../../Engine/Addresses/Data/Input.h"
 
 namespace Runtime::Patch::Predicate
@@ -23,7 +23,7 @@ namespace Runtime::Patch::Predicate
 			uint16_t cardIntID = _cardIntID & 0xfff;
 			if (!Runtime::Registry::GetActivatableStCards()[cardIntID]) return false;
 
-			Shared::Structures::EffectBlock block;
+			Engine::Structures::EffectBlock block;
 			block.BuildId(cardIntID);
 			block.BuildProperties(selectedSide, selectedZone, 0, 0, 0);
 			block.BuildFlags(0, 0, Engine::Structures::Duel::getDuel()->players[selectedSide].cardZones[selectedZone].card.GetInstance(), 0);

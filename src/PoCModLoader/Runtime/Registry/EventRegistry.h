@@ -4,8 +4,8 @@
 #include <vector>
 #include <functional>
 #include "../../SDK/Game/Zone.h"
-#include "../../SDK/Effects/EffectContext.h"
-#include "../../Shared/Structures/EffectBlock.h"
+#include "../../SDK/Effect/EffectContext.h"
+#include "../../Engine/Structures/EffectBlock.h"
 #include "../../Shared/Types/Types.h"
 
 // Event subscriptions that the patches dispatch.

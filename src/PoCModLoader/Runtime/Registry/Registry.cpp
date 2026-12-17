@@ -1,7 +1,7 @@
 #include "Registry.h"
 #include <vector>
 #include "../../Engine/Functions/CardProperty.h"
-#include "../../Shared/Structures/EffectBlock.h"
+#include "../../Engine/Structures/EffectBlock.h"
 #include "../../Engine/Structures/Duel.h"
 #include "../../Engine/Addresses/Data/GameState.h"
 #include "../../SDK/Game/Duel.h"
@@ -11,6 +11,7 @@ namespace Runtime::Registry
 	EffectScript effectScripts[4096] = {};
 	YGO::EffectCallbacks effectCallbacks[4096] = {};
 	std::vector<CardTag> cardTags[4096] = {};
+	std::vector<void(*)(Zone zone)> zoneNegatedCallbacks = {};
 
 	bool unrevivableCards[4096] = { false };
 	bool spiritMonsters[4096] = { false };
@@ -94,7 +95,7 @@ namespace Runtime::Registry
 	}
 	namespace
 	{
-		using EffectBlock = Shared::Structures::EffectBlock;
+		using EffectBlock = Engine::Structures::EffectBlock;
 
 		uint32_t DispatchMainEffect(EffectCallback callback, EffectBlock* self, EffectBlock* target, int mode)
 		{
@@ -184,5 +185,12 @@ namespace Runtime::Registry
 		script->cost = callbacks.cost ? reinterpret_cast<uintptr_t>(&DispatchCost) : 0;
 		script->target = callbacks.target ? reinterpret_cast<uintptr_t>(&DispatchTarget) : 0;
 	}
-
+	void RegisterZoneNegated(void(*isNegates)(Zone zone))
+	{
+		zoneNegatedCallbacks.push_back(isNegates);
+	}
+	std::vector<void(*)(Zone zone)>* GetZoneNegatedCallbacks()
+	{
+		return &zoneNegatedCallbacks;
+	}
 }

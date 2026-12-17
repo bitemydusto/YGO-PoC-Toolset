@@ -247,6 +247,7 @@
     <ClCompile Include="Runtime\Registry\EventRegistry.cpp" />
     <ClCompile Include="Runtime\Registry\Registry.cpp" />
     <ClCompile Include="Runtime\Registry\SummonRegistry.cpp" />
+    <ClCompile Include="Runtime\Rule\Rule.cpp" />
     <ClCompile Include="Shared\Logger\Logger.cpp" />
   </ItemGroup>
   <ItemGroup>

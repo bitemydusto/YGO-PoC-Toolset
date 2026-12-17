@@ -255,7 +255,6 @@ namespace YGO
 		for (Zone zone : markedZones)
 		{
 			maskGen.zones[zone.getSide()][zone.getIndex()] = true;
-			zone.ToDestination(destination, destroy);
 		}
 
 		auto block = Duel::currentEffectBlock;

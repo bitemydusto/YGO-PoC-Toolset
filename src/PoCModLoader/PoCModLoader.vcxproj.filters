@@ -360,6 +360,9 @@
     <ClCompile Include="Runtime\Effect\EffectContext.cpp">
       <Filter>Runtime\Effect</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Rule\Rule.cpp">
+      <Filter>Runtime</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Addresses\Data\Input.h">

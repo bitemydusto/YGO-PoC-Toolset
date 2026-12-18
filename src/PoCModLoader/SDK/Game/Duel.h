@@ -6,7 +6,6 @@
 #include "Card.h"
 #include "BattleResult.h"
 #include "../../Shared/Types/Types.h"
-#include "../../Shared/Structures/EffectBlock.h"
 #include "../../Shared/Structures/DialogResult.h"
 #include "../Export.h"
 

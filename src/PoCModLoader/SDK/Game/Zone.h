@@ -51,6 +51,7 @@ namespace YGO
 		void ToHand();
 		void Tribute();
 		void ToDeck(bool top);
+		void ToDestination(Location destination, bool destroy = false);
 		void ChangeControl();
 		void ShuffleIntoDeck();
 		void AddOncePerTurnFlag();
@@ -67,6 +68,7 @@ namespace YGO
 		bool UsedEffectThisTurn();
 		bool IsNegated();
 		bool AttackedThisTurn();
+		bool WasSummonedThisTurn();
 
 		void MarkForTribute();
 		void MarkForFusion();

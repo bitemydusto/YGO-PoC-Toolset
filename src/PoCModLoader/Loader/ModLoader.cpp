@@ -49,11 +49,18 @@ void ModLoader::LoadDLLs()
 			notLoaded.push_back(name + " (no SDK version)");
 			continue;
 		}
-		// Major/minor changes break the SDK's signatures, so those mods are refused
+		// Major/minor changes may break the SDK's signatures, so those mods are refused
 		if ((modVersion >> 8) != (YGO_SDK_VERSION >> 8))
 		{
 			logger::Log("Refused mod (built for SDK " + VersionString(modVersion) + ", loader is " + VersionString(YGO_SDK_VERSION) + "): " + name);
 			notLoaded.push_back(name + " (incompatible SDK " + VersionString(modVersion) + ")");
+			continue;
+		}
+		// A newer patch may use SDK additions this loader doesn't have
+		if (modVersion > YGO_SDK_VERSION)
+		{
+			logger::Log("Refused mod (built for newer SDK " + VersionString(modVersion) + ", loader is " + VersionString(YGO_SDK_VERSION) + "): " + name);
+			notLoaded.push_back(name + " (needs SDK " + VersionString(modVersion) + " or newer, update the mod loader)");
 			continue;
 		}
 		if (modVersion != YGO_SDK_VERSION)

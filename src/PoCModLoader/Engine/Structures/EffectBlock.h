@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <cstring>
 
-namespace Shared::Structures
+namespace Engine::Structures
 {
 	struct EffectBlock
 	{

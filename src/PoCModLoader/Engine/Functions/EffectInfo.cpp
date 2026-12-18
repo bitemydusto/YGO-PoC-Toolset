@@ -7,9 +7,9 @@ namespace Engine::Functions::Effect
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(uint16_t)>(Addresses::Functions::Effect::GET_SPELL_SPEED)(intID);
 	}
-	uint32_t CanCardRespond(Shared::Structures::EffectBlock* self, Shared::Structures::EffectBlock* source)
+	uint32_t CanCardRespond(Engine::Structures::EffectBlock* self, Engine::Structures::EffectBlock* source)
 	{
-		return reinterpret_cast<uint32_t(__cdecl*)(Shared::Structures::EffectBlock*, Shared::Structures::EffectBlock*)>(Addresses::Functions::Effect::CAN_CARD_RESPOND)(self, source);
+		return reinterpret_cast<uint32_t(__cdecl*)(Engine::Structures::EffectBlock*, Engine::Structures::EffectBlock*)>(Addresses::Functions::Effect::CAN_CARD_RESPOND)(self, source);
 	}
 	uint32_t IsCardProhibited(uint32_t cardIntID, uint32_t param2)
 	{

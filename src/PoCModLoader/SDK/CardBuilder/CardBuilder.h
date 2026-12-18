@@ -4,7 +4,7 @@
 #include <vector>	
 #include "CardDefinition.h"
 #include "SummonDefinition.h"
-#include "../Effects/EffectCallbacks.h"
+#include "../Effect/EffectCallbacks.h"
 #include "../../Shared/Types/Types.h"
 #include "../Export.h"
 #include "../../Shared/Logger/Logger.h"

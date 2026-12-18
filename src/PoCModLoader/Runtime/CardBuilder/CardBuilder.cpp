@@ -1,6 +1,6 @@
 #include <string>
 #include "../../SDK/CardBuilder/CardBuilder.h"
-#include "../../SDK/Effects/EffectContext.h"
+#include "../../SDK/Effect/EffectContext.h"
 #include "../../Engine/Addresses/Data/GameState.h"
 #include "../../Engine/Addresses/Data/Misc.h"
 #include "../Registry/Registry.h"
@@ -8,7 +8,7 @@
 #include "../Registry/SummonRegistry.h"
 #include "../Registry/EventRegistry.h"
 #include "../../Engine/Structures/EffectScript.h"
-#include "../../Shared/Structures/EffectBlock.h"
+#include "../../Engine/Structures/EffectBlock.h"
 #include "../../Engine/Functions/CardProperty.h"
 #include "../../Runtime/Operations/Actions.h"
 

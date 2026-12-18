@@ -2,8 +2,8 @@
 #include "../../Registry/Registry.h"
 #include "../../../Engine/Structures/Duel.h"
 #include "../../../Engine/Functions/Action.h"
-#include "../../../Shared/Structures/EffectBlock.h"
-#include "../../../Shared/Structures/FieldMaskGenerator.h"
+#include "../../../Engine/Structures/EffectBlock.h"
+#include "../../../Shared/Cards.h"
 #include "../../../Shared/Types/Types.h"
 #include "../../../SDK/Game/Duel.h"
 
@@ -37,26 +37,28 @@ namespace Runtime::Patch::Event
 	// Returns the face-up spirit monsters to the hand
 	void ReturnSpiritsToHand()
 	{
-		auto duel = Engine::Structures::Duel::getDuel();
-
-		Shared::Structures::FieldMaskGenerator maskGen;
 		for (size_t i = 0; i < 2; i++)
 		{
 			for (size_t j = 0; j < 5; j++)
 			{
-				uint16_t cardIntID = duel->players[i].cardZones[j].card.GetIntID();
-				if (cardIntID != 0 && duel->players[i].cardZones[j].IsFaceUp())
+				auto zone = YGO::Duel::getPlayer(i).zone(j);
+				if (zone.faceUp() && zone.WasSummonedThisTurn())
 				{
-					if (Runtime::Registry::GetSpiritMonsters()[cardIntID])
+					if (Runtime::Registry::GetSpiritMonsters()[zone.card().intId()])
 					{
-						maskGen.zones[i][j] = true;
-						Engine::Functions::Action::FlashCardPortrait(i, cardIntID, j);
+						Engine::Functions::Action::FlashCardPortrait(i, zone.card().intId(), j);
+						zone.ToHand();
 					}
 				}
 			}
 		}
-
-		uint8_t block[32] = {};
-		Engine::Functions::Action::SendCardFromField(reinterpret_cast<Shared::Structures::EffectBlock*>(block), maskGen.GenerateMask(), Shared::Types::Location::HAND, 0);
+	}
+	void OnSummon(YGO::Zone zone)
+	{
+		if (zone.card().IsSpirit())
+		{
+			YGO::ZoneEffect summonedThisTurn = YGO::ZoneEffect::TemporaryEffect(Shared::Cards::EARTHBOUND_SPIRIT, 1);
+			zone.AddEffect(summonedThisTurn);
+		}
 	}
 }

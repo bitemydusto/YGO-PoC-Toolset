@@ -3,17 +3,19 @@
 #include "../../Engine/Structures/Duel.h"
 #include "../../Engine/Functions/GameState.h"
 #include "../Operations/Actions.h"
-#include "../../Shared/Structures/FieldMaskGenerator.h"
+#include "../Operations/FieldMaskGenerator.h"
 #include "../../Shared/Types/Types.h"
 #include "../../Engine/Functions/CardProperty.h"
 #include "../../Engine/Functions/Predicate.h"
 #include "../../Shared/Logger/Logger.h"
+#include "../../Shared/Cards.h"
+#include "../Registry/Registry.h"
 #include <fstream>
 
 
 namespace YGO
 {
-	using EffectBlock = Shared::Structures::EffectBlock;
+	using EffectBlock = Engine::Structures::EffectBlock;
 
 	Zone::Zone(uint8_t side, uint8_t index)
 	{
@@ -174,7 +176,7 @@ namespace YGO
 	}
 	void Zone::Destroy()
 	{
-		Shared::Structures::FieldMaskGenerator maskGen;
+		Runtime::Operations::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
 		auto block = Duel::currentEffectBlock;
@@ -182,7 +184,7 @@ namespace YGO
 	}
 	void Zone::ToGrave()
 	{
-		Shared::Structures::FieldMaskGenerator maskGen;
+		Runtime::Operations::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
 		auto block = Duel::currentEffectBlock;
@@ -190,7 +192,7 @@ namespace YGO
 	}
 	void Zone::Banish()
 	{
-		Shared::Structures::FieldMaskGenerator maskGen;
+		Runtime::Operations::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 
 		auto block = Duel::currentEffectBlock;
@@ -198,7 +200,7 @@ namespace YGO
 	}
 	void Zone::ToHand()
 	{
-		Shared::Structures::FieldMaskGenerator maskGen;
+		Runtime::Operations::FieldMaskGenerator maskGen;
 		maskGen.zones[this->side][this->index] = true;
 		bool extra = this->card().subType() == Shared::Types::CardSubType::FUSION;
 
@@ -212,6 +214,13 @@ namespace YGO
 	void Zone::ToDeck(bool top)
 	{
 		this->card().MoveToDeck(top);
+	}
+	void Zone::ToDestination(Location destination, bool destroy)
+	{
+		Runtime::Operations::FieldMaskGenerator maskGen;
+		maskGen.zones[this->side][this->index] = true;
+		auto block = Duel::currentEffectBlock;
+		Engine::Functions::Action::SendCardFromField((EffectBlock*)block, maskGen.GenerateMask(), destination, destroy ? 2 : 0);
 	}
 	void Zone::ChangeControl()
 	{
@@ -276,6 +285,13 @@ namespace YGO
 			uint8_t type = z.zoneEffects[i].type & 0xf;
 			uint8_t subType = z.zoneEffects[i].type >> 4;
 			if (type == 0xf && subType != 0)
+			{
+				return true;
+			}
+		}
+		for (auto& callback : *Runtime::Registry::GetZoneNegatedCallbacks())
+		{
+			if (callback(*this))
 			{
 				return true;
 			}
@@ -392,6 +408,19 @@ namespace YGO
 		return
 			((1 << this->index) & player.alreadyAttackedZones) != 0 &&
 			Duel::currentPhase() >= Shared::Types::Phase::BattlePhase;
+	}
+	bool Zone::WasSummonedThisTurn()
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		const auto& zone = duel->players[this->side].cardZones[this->index];
+		for (size_t i = 0; i < zone.effectCount; i++)
+		{
+			if (zone.zoneEffectIDs[i] == Shared::Cards::EARTHBOUND_SPIRIT)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 	void Zone::ResetAttackedThisTurn()
 	{

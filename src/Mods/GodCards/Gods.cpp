@@ -56,6 +56,8 @@ namespace
                     return true;
 				});
 			Duel::SendMarkedZones(Shared::Types::Location::GRAVE, true);
+            self->sourceZone().AddOncePerTurnFlag();
+			self->sourcePlayer().opponent().DealDamage(4000);
         }
         else
         {
@@ -575,6 +577,7 @@ namespace
     }
     void ObeliskBuff(Zone zone, uint32_t& atk, uint32_t& def)
     {
+		if (Duel::currentPhase() != Phase::BattlePhase) return;
 		for (int i = 0; i < zone.effectCount(); i++)
 		{
 			auto effect = zone.effect(i);
@@ -671,6 +674,10 @@ void Start()
         .Activatable()
         .CustomNormalSummon(God_SummonCondition, TripleNormalSummon)
 		.StatModifier(ObeliskBuff)
+        .AttackCondition([](Zone zone)
+            {
+                return !zone.UsedEffectThisTurn();
+            })
 		.Effect({
 			.effect = Effect_Obelisk,
 			.condition = Condition_Obelisk,

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include "../../../SDK/Game/Zone.h"
 
 namespace Runtime::Patch::Event
 {
@@ -30,4 +31,5 @@ namespace Runtime::Patch::Event
 	// Built in phase events
 	void ReturnSpiritsToHand();
 	void ResetSpecialFlags();
+	void OnSummon(YGO::Zone zone);
 }

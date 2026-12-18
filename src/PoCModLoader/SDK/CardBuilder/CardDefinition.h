@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <vector>
 #include "../../Shared/Types/Types.h"
-#include "../Effects/EffectCallbacks.h"
+#include "../Effect/EffectCallbacks.h"
 #include "../Game/Duel.h"
 #include "../Export.h"
 #include "SummonDefinition.h"

@@ -1,5 +1,5 @@
-#include "../../SDK/Effects/EffectContext.h"
-#include "../../Shared/Structures/EffectBlock.h"
+#include "../../SDK/Effect/EffectContext.h"
+#include "../../Engine/Structures/EffectBlock.h"
 #include "../../SDK/Game/Duel.h"
 #include "../../Shared/Types/Types.h"
 #include "../Operations/Actions.h"
@@ -15,12 +15,12 @@ namespace YGO
 	
 	Player EffectContext::sourcePlayer()
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		return Duel::getPlayer(effectBlock->GetSide());
 	}
 	Card EffectContext::sourceCard()
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		Shared::Types::Location location = (Shared::Types::Location)effectBlock->GetLocation();
 		if (location < Shared::Types::Location::HAND)
 		{
@@ -60,12 +60,12 @@ namespace YGO
 	}
 	Zone EffectContext::sourceZone()
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		return sourcePlayer().zone(effectBlock->GetLocation());
 	}
 	bool EffectContext::leavesAfterResolving()
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		return effectBlock->GetLeavesAfter();
 	}
 	bool EffectContext::inOriginalLocation()
@@ -87,28 +87,28 @@ namespace YGO
 	}
 	Shared::Types::ResponseWindow EffectContext::responseWindow()
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		return (Shared::Types::ResponseWindow)effectBlock->GetResponseWindow();
 	}
 	uint8_t EffectContext::activationType()
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		return effectBlock->GetActivationType();
 	}
 	uint8_t EffectContext::zoneTargetCount()
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		return effectBlock->GetTargetCount();
 	}
 	uint8_t EffectContext::cardTargetCount()
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		return effectBlock->GetTargetCount() / 2;
 	}
 	std::vector<Card> EffectContext::targets()
 	{
 		std::vector<Card> targetCards;
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 
 		for (uint8_t i = 0; i < this->cardTargetCount(); i++)
 		{
@@ -142,7 +142,7 @@ namespace YGO
 	std::vector<Zone> EffectContext::targetZones()
 	{
 		std::vector<Zone> targetZones;
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		for (uint8_t i = 0; i < this->zoneTargetCount(); i++)
 		{
 			uint16_t raw = effectBlock->GetInstanceTarget(i);
@@ -159,7 +159,7 @@ namespace YGO
 	}
 	Zone EffectContext::eventZone()
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		uint8_t side = effectBlock->GetEventSide();
 		uint8_t loc = effectBlock->GetEventLocation();
 
@@ -176,19 +176,19 @@ namespace YGO
 	}
 	void EffectContext::AddTarget(Card card)
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 		effectBlock->AddFullTarget(*card.dword());
 	}
 	void EffectContext::AddZoneTarget(Zone zone)
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 
 		uint16_t inst = (zone.card().instance() & 0xff) << 8 | (uint8_t)zone.card().zoneIndex() << 4 | zone.getSide();
 		effectBlock->AddInstanceTarget(inst);
 	}
 	void EffectContext::NegateActivation(bool destroy)
 	{
-		auto effectBlock = (Shared::Structures::EffectBlock*)(this->_block);
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
 
 		uint16_t locWord = effectBlock->properties;
 		uint16_t opcode = (uint16_t)((locWord << 15) | 0xB1);

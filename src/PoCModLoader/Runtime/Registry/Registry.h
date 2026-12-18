@@ -3,7 +3,7 @@
 #include <vector>
 #include <cstdint>
 #include "../../Engine/Structures/EffectScript.h"
-#include "../../SDK/Effects/EffectCallbacks.h"
+#include "../../SDK/Effect/EffectCallbacks.h"
 #include "../../Shared/Types/Types.h"
 
 namespace Runtime::Registry
@@ -35,4 +35,7 @@ namespace Runtime::Registry
 
 	void AddCardTag(uint16_t cardID, CardTag tag);
 	std::vector<CardTag>* GetCardTags(uint16_t cardID);
+
+	void RegisterZoneNegated(bool(*isNegates)(Zone zone));
+	std::vector<bool(*)(Zone zone)>* GetZoneNegatedCallbacks();
 }

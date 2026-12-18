@@ -62,7 +62,6 @@ void ModLoader::LoadDLLs()
 			mismatched.push_back(name + " (SDK " + VersionString(modVersion) + ")");
 		}
 
-		logger::Log("Loading mod: " + name);
 		if (LoadLibraryA(path.c_str()))
 		{
 			logger::Log("Successfully loaded mod: " + name);

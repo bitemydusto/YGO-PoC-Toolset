@@ -30,5 +30,8 @@ namespace YGO
 		SummonProcedure specialProcedure = nullptr;
 
 		SynchroRule synchroRule = nullptr;
+
+		bool canBeNormalSummoned = true;
+		bool canBeNormalSet = true;
 	};
 }

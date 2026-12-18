@@ -82,6 +82,7 @@ void Install_Breaker()
         .Activatable()
         .NormalSummonTrigger()
 		.StatModifier(AttackBuff)
+        .AddTag(CardTag::DESTROY)
         .Effect({
             .effect = Effect_Breaker,
             .condition = Condition_Breaker,

@@ -1,7 +1,10 @@
 #include "Menu.h"
 
+#include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <iomanip>
+#include <memory>
 #include <iostream>
 #include <sstream>
 
@@ -365,13 +368,14 @@ namespace DebugMenu
 			return player.hand(0);
 		}
 
-		void AddCardInfo(Menu& m, YGO::Card& card)
+		// inGame = false for a card that only exists as an ID (no instance or owner)
+		void AddCardInfo(Menu& m, YGO::Card& card, bool inGame = true)
 		{
 			CardType type = card.cardType();
 
 			m.Info("Name: " + SafeName(card));
 			m.Info("Card ID: " + std::to_string(card.id()) + " (" + Hex(card.id()) + ")  Internal ID: " + std::to_string(card.intId()));
-			m.Info("Instance: " + std::to_string(card.instance()) + "  Owner: Player " + std::to_string(card.owner()));
+			if (inGame) m.Info("Instance: " + std::to_string(card.instance()) + "  Owner: Player " + std::to_string(card.owner()));
 			if (IsMonster(type))
 			{
 				m.Info(std::string("Type: ") + TypeName(type) + " / " + SubTypeName(card.subType()) + "  Attribute: " + AttributeName(card.attribute()));
@@ -391,6 +395,8 @@ namespace DebugMenu
 
 		void CardMenu(uint8_t side, Container container, int index);
 		void ContainerMenu(uint8_t side, Container container);
+		void AllCardsMenu(uint8_t side);
+		void CardByIdMenu(uint8_t side, uint16_t intId);
 		void ZoneMenu(uint8_t side, int zoneIdx);
 		void PlayerMenu(uint8_t side);
 
@@ -554,6 +560,261 @@ namespace DebugMenu
 						}
 						});
 				}
+				});
+		}
+
+		// ---- all cards (by ID)
+
+		struct CardEntry
+		{
+			uint16_t intId;
+			uint16_t id;
+			std::string name;
+		};
+		std::string Lower(std::string s)
+		{
+			for (char& c : s) c = (char)std::tolower((unsigned char)c);
+			return s;
+		}
+		// A card that only exists as an internal ID, for reading its properties
+		YGO::Card ProbeCard(uint32_t& dword, uint8_t side)
+		{
+			return YGO::Card(&dword, side, Location::DECK);
+		}
+		// Every card in the library, sorted by name. Built once.
+		const std::vector<CardEntry>& AllCards()
+		{
+			static std::vector<CardEntry> cards;
+			if (!cards.empty()) return cards;
+
+			// Unused card IDs map to internal ID 0 (card ID 0), so they return the same name pointer
+			const char* idZeroName = YGO::Card::name((uint16_t)0);
+			size_t valid = 1; // card ID 0 itself
+			for (uint32_t id = 1; id < 4096; id++)
+			{
+				const char* name = YGO::Card::name((uint16_t)id);
+				if (name && *name && name != idZeroName) valid++;
+			}
+
+			// Walk the internal IDs until every card is found, so nothing past the library is read
+			for (uint32_t intId = 0; intId < 4096 && cards.size() < valid; intId++)
+			{
+				uint16_t id = YGO::Card::id((uint16_t)intId);
+				if (id >= 4096) continue;
+
+				uint32_t dword = intId;
+				YGO::Card card = ProbeCard(dword, 0);
+				const char* name = card.name();
+				// Only keep it when the card ID maps back to this internal ID
+				if (!name || !*name || name != YGO::Card::name(id)) continue;
+				cards.push_back({ (uint16_t)intId, id, name });
+			}
+
+			std::sort(cards.begin(), cards.end(), [](const CardEntry& a, const CardEntry& b) {
+				std::string la = Lower(a.name), lb = Lower(b.name);
+				if (la != lb) return la < lb;
+				return a.id < b.id;
+				});
+			return cards;
+		}
+
+		// Turns the top card of the deck into the card. False if the deck is empty.
+		bool TopCardAs(YGO::Player& p, uint16_t id)
+		{
+			if (p.cardsInDeck() == 0)
+			{
+				std::cout << "The deck is empty.\n";
+				return false;
+			}
+			p.deck(0).ChangeID(id);
+			return true;
+		}
+		// Turns the top card of the deck into the card and draws it.
+		// Returns the hand index of the drawn card, or -1.
+		int DrawCardById(uint8_t side, uint16_t id)
+		{
+			YGO::Player p = YGO::Duel::getPlayer(side);
+			int before = p.cardsInHand();
+			if (!TopCardAs(p, id)) return -1;
+			p.Draw();
+
+			// The draw is queued in the game; wait until it lands (up to 1 s)
+			for (int t = 0; t < 20 && p.cardsInHand() == before; t++) Sleep(50);
+			if (p.cardsInHand() == before)
+			{
+				std::cout << "The card hasn't reached the hand yet.\n";
+				return -1;
+			}
+			for (int i = p.cardsInHand() - 1; i >= 0; i--)
+			{
+				if (p.hand((uint8_t)i).id() == id) return i;
+			}
+			std::cout << "The drawn card wasn't found in the hand.\n";
+			return -1;
+		}
+
+		void CardByIdMenu(uint8_t side, uint16_t intId)
+		{
+			uint16_t id = YGO::Card::id(intId);
+			Run(std::string(YGO::Card::name(id)) + " (" + std::to_string(id) + ") for Player " + std::to_string(side), [=](Menu& m) {
+				uint32_t dword = intId;
+				YGO::Card card = ProbeCard(dword, side);
+				AddCardInfo(m, card, false);
+				m.Info("Every function turns the top card of the deck into this card first.");
+
+				m.Header("Hand");
+				m.Add("Add to hand", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					p.Draw();
+					DoneAndBack();
+					});
+				m.Add("Normal summon (adds it to the hand first)", [=] {
+					int idx = DrawCardById(side, id);
+					if (idx < 0) return;
+					YGO::Duel::getPlayer(side).hand((uint8_t)idx).NormalSummon(false);
+					DoneAndBack();
+					});
+				m.Add("Normal set (adds it to the hand first)", [=] {
+					int idx = DrawCardById(side, id);
+					if (idx < 0) return;
+					YGO::Duel::getPlayer(side).hand((uint8_t)idx).NormalSummon(true);
+					DoneAndBack();
+					});
+				m.Add("Special summon from hand (inherent summon, adds it to the hand first)", [=] {
+					bool attack = AskFlag("Attack Position? (no = Defense)", true);
+					bool toOpponent = AskFlag("Summon to the opponent's field?", false);
+					int idx = DrawCardById(side, id);
+					if (idx < 0) return;
+					YGO::Duel::getPlayer(side).hand((uint8_t)idx).SpecialSummonFromHand(attack ? Position::Attack : Position::Defense, toOpponent);
+					DoneAndBack();
+					});
+				m.Add("Reveal to the opponent (adds it to the hand first)", [=] {
+					int idx = DrawCardById(side, id);
+					if (idx < 0) return;
+					YGO::Duel::getPlayer(side).hand((uint8_t)idx).Reveal();
+					DoneAndBack();
+					});
+
+				m.Header("Functions");
+				m.Add("Special summon (choose position)", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					p.deck(0).SpecialSummon(side, false);
+					DoneAndBack();
+					});
+				m.Add("Special summon in Attack Position", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					p.deck(0).SpecialSummon(side, Position::Attack, false);
+					DoneAndBack();
+					});
+				m.Add("Special summon in Defense Position", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					p.deck(0).SpecialSummon(side, Position::Defense, false);
+					DoneAndBack();
+					});
+				m.Add("Special summon face-down (Set)", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					p.deck(0).SpecialSummon(side, Position::Defense, true);
+					DoneAndBack();
+					});
+				m.Add("Move to graveyard", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					p.deck(0).Move(Location::GRAVE);
+					DoneAndBack();
+					});
+				m.Add("Move to banished", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					p.deck(0).Move(Location::BANISHED);
+					DoneAndBack();
+					});
+				m.Add("Put on top of the deck", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					DoneAndBack();
+					});
+				m.Add("Put on the bottom of the deck", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (p.cardsInDeck() == 0)
+					{
+						std::cout << "The deck is empty.\n";
+						return;
+					}
+					p.deck((uint8_t)(p.cardsInDeck() - 1)).ChangeID(id);
+					DoneAndBack();
+					});
+				m.Add("Equip to a monster on the field", [=] {
+					long targetSide, targetZone;
+					if (!AskInt("Monster's side (player)", 0, 1, targetSide)) return;
+					if (!AskInt("Monster zone", 0, 4, targetZone)) return;
+
+					YGO::Zone target = YGO::Duel::getPlayer((uint8_t)targetSide).zone((uint8_t)targetZone);
+					if (target.isEmpty())
+					{
+						std::cout << "That zone is empty.\n";
+						return;
+					}
+					bool toZoneSide = AskFlag("Place the card on the monster's side?", true);
+
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					target.Equip(p.deck(0), toZoneSide);
+					DoneAndBack();
+					});
+				m.Add("Target (stores into the current effect block)", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					p.deck(0).Target();
+					Done();
+					});
+				m.Add("Invoke the card's effect", [=] {
+					YGO::Player p = YGO::Duel::getPlayer(side);
+					if (!TopCardAs(p, id)) return;
+					p.deck(0).InvokeEffect();
+					Done();
+					});
+				});
+		}
+
+		void AllCardsMenu(uint8_t side)
+		{
+			auto filter = std::make_shared<std::string>();
+
+			// Ask straight away, so a long list isn't printed for nothing
+			std::cout << "Part of the name to filter by [empty = show all]: ";
+			std::string first;
+			if (ReadAnswer(first)) *filter = Lower(Trim(first));
+
+			Run("All cards for Player " + std::to_string(side), [=](Menu& m) {
+				const auto& cards = AllCards();
+
+				m.Add("Filter by name" + (filter->empty() ? std::string(" (none)") : " (current: \"" + *filter + "\")"), [=] {
+					std::cout << "Part of the name [empty = show all]: ";
+					std::string line;
+					if (!ReadAnswer(line)) return;
+					*filter = Lower(Trim(line));
+					});
+
+				size_t shown = 0;
+				for (const auto& entry : cards)
+				{
+					if (!filter->empty() && Lower(entry.name).find(*filter) == std::string::npos) continue;
+					shown++;
+
+					uint32_t dword = entry.intId;
+					YGO::Card card = ProbeCard(dword, side);
+					uint16_t intId = entry.intId;
+					m.Add(ColoredName(card) + " (" + std::to_string(entry.id) + ")", [=] {
+						CardByIdMenu(side, intId);
+						});
+				}
+				m.Info(std::to_string(shown) + " of " + std::to_string(cards.size()) + " card(s)" +
+					(filter->empty() ? "" : "  |  filter: \"" + *filter + "\"") + "  |  1 = change the filter");
 				});
 		}
 
@@ -938,6 +1199,9 @@ namespace DebugMenu
 						ContainerMenu(side, c);
 						});
 				}
+				m.Add("All cards (by name)", [=] {
+					AllCardsMenu(side);
+					});
 
 				m.Header("Functions");
 				AddPlayerFunctions(m, side);

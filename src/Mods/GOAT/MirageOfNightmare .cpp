@@ -62,6 +62,7 @@ void Install_Mirage()
 	
 	CardBuilder builder("Mirage of Nightmare", MIRAGE_OF_NIGHTMARE);
 	builder
+		.AddTag(CardTag::DRAW)
 		.Effect({
 		.effect = Effect_Mirage
 			})

@@ -5,6 +5,7 @@ namespace Runtime::Registry
 {
 	namespace
 	{
+		NormalPromptRules normalPromptRules[4096] = {};
 		SummonConditions summonConditions[4096] = {};
 		SummonProcedures summonProcedures[4096] = {};
 		YGO::SynchroRule synchroRules[4096] = {};
@@ -16,7 +17,14 @@ namespace Runtime::Registry
 			return static_cast<uint16_t>(Engine::Functions::CardProperty::GetCardIntId(cardID));
 		}
 	}
-
+	void RegisterNormalPromptRules(uint16_t cardID, bool summon, bool set)
+	{
+		normalPromptRules[IntID(cardID)] = { summon, set };
+	}
+	NormalPromptRules* GetNormalPromptRules(uint16_t cardIntID)
+	{
+		return &normalPromptRules[cardIntID & 0xFFF];
+	}
 	void RegisterNormalSummonCustomTrigger(uint16_t cardID, SummonTriggerEvent event)
 	{
 		normalSummonCustomTriggers[IntID(cardID)].push_back(event);

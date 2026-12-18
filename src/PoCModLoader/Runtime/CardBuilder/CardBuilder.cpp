@@ -212,6 +212,16 @@ namespace YGO
 		definition.summonDefinition.specialProcedure = procedure;
 		return *this;
 	}
+	CardBuilder& CardBuilder::CanBeNormalSummoned(bool summonable)
+	{
+		definition.summonDefinition.canBeNormalSummoned = summonable;
+		return *this;
+	}
+	CardBuilder& CardBuilder::CanBeNormalSet(bool settable)
+	{
+		definition.summonDefinition.canBeNormalSet = settable;
+		return *this;
+	}
 	CardBuilder& CardBuilder::StatModifier(void(*modifier)(Zone zone, uint32_t& atk, uint32_t& def))
 	{
 		definition.statModifier = modifier;

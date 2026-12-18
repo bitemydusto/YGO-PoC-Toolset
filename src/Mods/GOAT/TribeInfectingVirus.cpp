@@ -54,6 +54,7 @@ void Install_Tribe()
 {
 	CardBuilder builder("Tribe-Infecting Virus", TRIBE);
 	builder
+		.AddTag(CardTag::DESTROY)
 		.Activatable()
 		.Effect({
 			.effect = Effect_Tribe,

@@ -304,6 +304,7 @@ void Install_XYZ()
 
 	CardBuilder xyz("XYZ-Dragon Cannon", XYZ_DRAGON_CANNON);
 	xyz
+		.AddTag(CardTag::DESTROY)
 		.Activatable()
 		.UnRevivable()
 		.UnSummonableByEffect()

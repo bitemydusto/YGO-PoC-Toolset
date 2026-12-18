@@ -75,12 +75,16 @@ namespace YGO
 		// Ties the monster's attack condition to a custom function, which returns true if the monster can attack
 		CardBuilder& AttackCondition(bool(*condition)(Zone zone));
 
+
 		// Gives the monster an inherent summon from the hand, use SpecialOnly for Nomi and SpecialFirst for semi-Nomi monsters
 		CardBuilder& InherentSpecialSummon(SummonRestriction restriction);
 		// Gives the monster a custom normal summon procedure
 		CardBuilder& CustomNormalSummon(SummonCondition condition, SummonProcedure procedure);
 		// Gives the monster a custom special summon procedure
 		CardBuilder& CustomSpecialSummon(SummonCondition condition, SummonProcedure procedure);
+		CardBuilder& CanBeNormalSummoned(bool summonable);
+		CardBuilder& CanBeNormalSet(bool settable);
+
 
 		bool Build();
 

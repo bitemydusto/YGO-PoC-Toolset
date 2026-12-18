@@ -8,6 +8,13 @@
 // Summon related data that the patches read. Tables are indexed by the card's int ID.
 namespace Runtime::Registry
 {
+	struct NormalPromptRules
+	{
+		bool summon = true;
+		bool set = true;
+	};
+	void RegisterNormalPromptRules(uint16_t cardID, bool summon, bool set);
+	NormalPromptRules* GetNormalPromptRules(uint16_t cardIntID);
 	struct SummonConditions
 	{
 		YGO::SummonCondition normal = nullptr;

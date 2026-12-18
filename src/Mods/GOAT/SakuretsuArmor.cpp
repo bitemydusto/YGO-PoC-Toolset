@@ -31,6 +31,7 @@ void Install_SakuretsuArmor()
 {
 	CardBuilder builder("Sakuretsu Armor", SAKURETSU_ARMOR);
 	builder
+		.AddTag(CardTag::DESTROY)
 		.Effect({
 			.effect = Effect_Sakuretsu,
 			.condition = Condition_Sakuretsu,

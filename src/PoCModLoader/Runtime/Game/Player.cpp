@@ -438,32 +438,30 @@ namespace YGO
 
 		return this->hand(idx);
 	}
-	Player::Coin Player::Toss()
+	Player::Coin Player::Toss(int zoneIdx)
 	{
 		uint8_t toss = Engine::Functions::Action::GetRandomNumber(2);
 
-		Engine::Structures::EffectBlock* effectBlock = (Engine::Structures::EffectBlock*)Duel::currentEffectBlock;
-		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xE0, 0, toss, effectBlock->GetLocation());
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xE0, 0, toss, zoneIdx > -1 ? zoneIdx : 0xb);
 
 		return (Player::Coin)toss;
 	}
-	bool Player::Toss(Player::Coin call)
+	bool Player::Toss(Player::Coin call, int zoneIdx)
 	{
-		return call == this->Toss();
+		return call == this->Toss(zoneIdx);
 	}
-	Player::Coin* Player::TripleToss()
+	std::vector<Player::Coin> Player::TripleToss(int zoneIdx)
 	{
-		static Player::Coin tossResults[3];
+		std::vector<Player::Coin> tossResults = {};
 		uint8_t tosses = 0;
 		for (int i = 0; i < 3; i++)
 		{
 			uint8_t toss = Engine::Functions::Action::GetRandomNumber(2);
-			tossResults[i] = (Player::Coin)toss;
+			tossResults.push_back((Player::Coin)toss);
 			tosses |= (toss << i);
 		}
 
-		Engine::Structures::EffectBlock* effectBlock = (Engine::Structures::EffectBlock*)Duel::currentEffectBlock;
-		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xE1, 0, tosses, effectBlock->GetLocation());
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xE1, 0, tosses, zoneIdx > -1 ? zoneIdx : 0xb);
 
 		return tossResults;
 	}

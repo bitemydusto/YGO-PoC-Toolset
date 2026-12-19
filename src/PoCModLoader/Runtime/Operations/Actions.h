@@ -21,4 +21,5 @@ namespace Runtime::Operations::Actions
 	int GetCardIndexFromContainer(uint8_t side, uint32_t cardDWORD, Shared::Types::Location& outLoc);
 	int GetEmptySpellTrapZone(uint8_t side);
 	int GetCardIdByName(const char* name);
+	uint16_t DeclareCard();
 }

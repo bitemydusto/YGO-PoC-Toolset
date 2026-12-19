@@ -461,4 +461,10 @@ namespace YGO
 
 		return tossResults;
 	}
+	uint16_t Player::DeclareCard()
+	{
+		uint16_t cardID = Runtime::Operations::Actions::DeclareCard();
+		Engine::Functions::Action::FlashCardPortrait(this->playerIndex, cardID, 0);
+		return cardID;
+	}	
 }

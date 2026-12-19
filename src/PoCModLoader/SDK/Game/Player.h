@@ -74,6 +74,7 @@ namespace YGO
 		bool SelectCardInHand(bool(*filter)(Card card) = [](Card card) { return true; });
 		bool Toss(Coin call, int zoneId = -1);
 		std::vector<Coin> TripleToss(int zoneIdx = -1);
+		uint16_t DeclareCard();
 
 		
 		bool CanSummon();

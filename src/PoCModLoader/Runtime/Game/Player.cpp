@@ -464,7 +464,7 @@ namespace YGO
 	uint16_t Player::DeclareCard()
 	{
 		uint16_t cardID = Runtime::Operations::Actions::DeclareCard();
-		Engine::Functions::Action::FlashCardPortrait(this->playerIndex, cardID, 0);
+		Engine::Functions::Action::FlashCardPortrait(this->playerIndex, Engine::Functions::CardProperty::GetCardIntId(cardID), 0);
 		return cardID;
 	}	
 }

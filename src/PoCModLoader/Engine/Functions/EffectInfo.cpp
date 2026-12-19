@@ -23,8 +23,8 @@ namespace Engine::Functions::Effect
 	{
 		return reinterpret_cast<int(__cdecl*)(uint32_t, uint32_t, uint32_t)>(Addresses::Functions::Effect::INDEX_OF_ZONE_EFFECT)(side, zone, effectID);
 	}
-	bool ZoneTargetValid(Engine::Structures::EffectBlock* self, uint8_t index, uint32_t* targets)
+	bool ZoneTargetValid(Engine::Structures::EffectBlock* self, int index, uint32_t* targets)
 	{
-		return reinterpret_cast<bool(__cdecl*)(Engine::Structures::EffectBlock*, uint8_t, uint32_t*)>(Addresses::Functions::Effect::ZONE_TARGET_VALID)(self, index, targets);
+		return reinterpret_cast<bool(__cdecl*)(Engine::Structures::EffectBlock*, int, uint32_t*)>(Addresses::Functions::Effect::ZONE_TARGET_VALID)(self, index, targets);
 	}	
 }

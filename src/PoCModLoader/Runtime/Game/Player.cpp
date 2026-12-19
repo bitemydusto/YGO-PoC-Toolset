@@ -438,17 +438,13 @@ namespace YGO
 
 		return this->hand(idx);
 	}
-	Player::Coin Player::Toss(int zoneIdx)
+	bool Player::Toss(Player::Coin call, int zoneIdx)
 	{
 		uint8_t toss = Engine::Functions::Action::GetRandomNumber(2);
 
-		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xE0, 0, toss, zoneIdx > -1 ? zoneIdx : 0xb);
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xE0, (uint8_t)call, toss, zoneIdx > -1 ? zoneIdx : 0xb);
 
-		return (Player::Coin)toss;
-	}
-	bool Player::Toss(Player::Coin call, int zoneIdx)
-	{
-		return call == this->Toss(zoneIdx);
+		return (uint8_t)call == toss;
 	}
 	std::vector<Player::Coin> Player::TripleToss(int zoneIdx)
 	{

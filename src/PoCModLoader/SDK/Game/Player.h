@@ -72,7 +72,6 @@ namespace YGO
 		// Makes the player select a card from their hand that satisfies the given filter function (optional)
 		// Returns true only if there were valid cards to select
 		bool SelectCardInHand(bool(*filter)(Card card) = [](Card card) { return true; });
-		Coin Toss(int zoneId = -1);
 		bool Toss(Coin call, int zoneId = -1);
 		std::vector<Coin> TripleToss(int zoneIdx = -1);
 

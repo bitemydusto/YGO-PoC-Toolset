@@ -15,6 +15,7 @@ DWORD WINAPI MainThread(LPVOID)
 	Browser::LoadConfig();
 	Browser::Session::Start();
 	Browser::Lobby::Start();
+	if (Browser::GetConfig().showWindow) Browser::Window::Start();
 	return 0;
 }
 

@@ -341,7 +341,6 @@ namespace PoCEndpoint.Lobby
             if (room.Started) return;
             client.Ready = ready;
             BroadcastRoomState(room);
-            BroadcastRooms();
         }
 
         private void Chat(LobbyClient client, string? text)

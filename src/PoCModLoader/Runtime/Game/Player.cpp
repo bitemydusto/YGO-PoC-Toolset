@@ -245,11 +245,9 @@ namespace YGO
 	{
 		int zone = Duel::getPlayer(side).GetFreeMonsterZoneIndex();
 		if (zone == -1) return;
-		uint16_t prop = this->playerIndex | zone << 1;
 
 		uint16_t intID = Engine::Functions::CardProperty::GetCardIntId(cardID);
-
-		uint32_t dword = (uint32_t)intID | ((uint32_t)prop << 16);
+		uint32_t dword = ((uint32_t)this->playerIndex << 12) | (intID & 0xFFF);
 
 		Engine::Functions::Action::SpecialSummonWithPositionSelection(side, &dword, set ? 0 : 1, 1, 0, 0);
 	}
@@ -257,11 +255,9 @@ namespace YGO
 	{
 		int zone = Duel::getPlayer(side).GetFreeMonsterZoneIndex();
 		if (zone == -1) return;
-		uint16_t prop = this->playerIndex | zone << 1;
 
 		uint16_t intID = Engine::Functions::CardProperty::GetCardIntId(cardID);
-
-		uint32_t dword = (uint32_t)intID | ((uint32_t)prop << 16);
+		uint32_t dword = ((uint32_t)this->playerIndex << 12) | (intID & 0xFFF);
 
 		Engine::Functions::Action::SpecialSummonWithSpecifiedPosition(side, &dword, set ? 0 : 1, (uint8_t)position, 0, 0, 0);	
 	}

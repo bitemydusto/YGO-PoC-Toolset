@@ -149,7 +149,28 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Config.cpp" />
     <ClCompile Include="DllMain.cpp" />
+    <ClCompile Include="FakeAddress.cpp" />
+    <ClCompile Include="FakePeer.cpp" />
+    <ClCompile Include="Hooks.cpp" />
+    <ClCompile Include="Json.cpp" />
+    <ClCompile Include="Lobby.cpp" />
+    <ClCompile Include="Session.cpp" />
+    <ClCompile Include="Util.cpp" />
+    <ClCompile Include="WebSocket.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Config.h" />
+    <ClInclude Include="DPlay8.h" />
+    <ClInclude Include="FakeAddress.h" />
+    <ClInclude Include="FakePeer.h" />
+    <ClInclude Include="Hooks.h" />
+    <ClInclude Include="Json.h" />
+    <ClInclude Include="Lobby.h" />
+    <ClInclude Include="Session.h" />
+    <ClInclude Include="Util.h" />
+    <ClInclude Include="WebSocket.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\PoCModLoader\PoCModLoader.vcxproj">

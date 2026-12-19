@@ -14,4 +14,5 @@ namespace Engine::Functions::Effect
 	int HasEffectEntry(uint32_t side, uint32_t zone, uint32_t effectID);
 	// Returns the index of the effect entity of the given type on the zone
 	int IndexOfZoneEffect(uint32_t side, uint32_t zone, uint32_t effectID);
+	bool ZoneTargetValid(Engine::Structures::EffectBlock* self, uint8_t index, uint16_t* targets);
 }

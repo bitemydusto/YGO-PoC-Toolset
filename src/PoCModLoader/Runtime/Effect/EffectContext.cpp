@@ -5,6 +5,7 @@
 #include "../Operations/Actions.h"
 #include "../../Engine/Structures/Card.h"
 #include "../../Engine/Structures/Duel.h"
+#include "../../Engine/Functions/EffectInfo.h"
 
 namespace YGO
 {
@@ -207,5 +208,10 @@ namespace YGO
 
 		uint32_t pack = ((uint32_t)(chainCard.zoneIndex() & 0x1F) | ((uint32_t)chainCard.getSide() << 0xf) | 0x0A20u) << 16 | chainCard.intId();
 		Engine::Functions::Action::ChainEffect(pack, chainCard.instance(), (uint32_t*)this->_block, 1);
+	}
+	bool EffectContext::zoneTargetStillValid(uint8_t index)
+	{
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
+		return Engine::Functions::Effect::ZoneTargetValid(effectBlock, index, nullptr);	
 	}
 }

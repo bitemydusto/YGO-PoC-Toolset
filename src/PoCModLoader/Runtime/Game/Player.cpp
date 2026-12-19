@@ -438,4 +438,33 @@ namespace YGO
 
 		return this->hand(idx);
 	}
+	Player::Coin Player::Toss()
+	{
+		uint8_t toss = Engine::Functions::Action::GetRandomNumber(2);
+
+		Engine::Structures::EffectBlock* effectBlock = (Engine::Structures::EffectBlock*)Duel::currentEffectBlock;
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xE0, 0, toss, effectBlock->GetLocation());
+
+		return (Player::Coin)toss;
+	}
+	bool Player::Toss(Player::Coin call)
+	{
+		return call == this->Toss();
+	}
+	Player::Coin* Player::TripleToss()
+	{
+		static Player::Coin tossResults[3];
+		uint8_t tosses = 0;
+		for (int i = 0; i < 3; i++)
+		{
+			uint8_t toss = Engine::Functions::Action::GetRandomNumber(2);
+			tossResults[i] = (Player::Coin)toss;
+			tosses |= (toss << i);
+		}
+
+		Engine::Structures::EffectBlock* effectBlock = (Engine::Structures::EffectBlock*)Duel::currentEffectBlock;
+		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0xE1, 0, tosses, effectBlock->GetLocation());
+
+		return tossResults;
+	}
 }

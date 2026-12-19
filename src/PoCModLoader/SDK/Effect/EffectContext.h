@@ -25,6 +25,7 @@ namespace YGO
 		uint8_t activationType();
 		std::vector<Card> targets();
 		std::vector<Zone> targetZones();
+		bool zoneTargetStillValid(uint8_t index);	
 		Zone eventZone();
 
 		void AddTarget(Card card);

@@ -471,6 +471,9 @@ namespace YGO
 		case Shared::Types::DeclarationCategory::Trap:
 			type = 0x2e;
 			break;
+		default:
+			type = 0x2a;
+			break;
 		}
 
 		Engine::Functions::Action::InitiateSelectionList(this->playerIndex,type, 0x48a, 0);

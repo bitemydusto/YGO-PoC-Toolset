@@ -4,11 +4,15 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/Backend/">
+    <Project Path="src/Backend/PoCEndpoint/PoCEndpoint.csproj" Id="230915ab-4ed0-4a01-b631-cf940fdf104b" />
+  </Folder>
   <Folder Name="/Mods/">
     <Project Path="src/Mods/GOAT/GOAT.vcxproj" Id="4a47c59c-4324-4502-9374-08b255f6af01" />
     <Project Path="src/Mods/GodCards/GodCards.vcxproj" Id="8e7a5a7d-2740-4130-b875-2de787417ee6">
       <Platform Solution="Release|Any CPU" Project="Win32" />
     </Project>
+    <Project Path="src/Mods/PoCBrowser/PoCBrowser.vcxproj" Id="f2b418c1-68a1-4dca-b06f-941afe794aa4" />
     <Project Path="src/Mods/PoCDebugger/PoCDebugger.vcxproj" Id="02bbb32a-4b03-428a-823a-5961469ebf4f" />
     <Project Path="src/Mods/RandomCards/RandomCards.vcxproj" Id="fd664de3-0c28-4dab-a97d-64f54cfc4369" />
   </Folder>

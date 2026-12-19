@@ -241,17 +241,7 @@ namespace YGO
 	{
 		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0x60, 0, 0, 0);
 	}
-	void Player::SpecialSummon(uint16_t cardID, uint8_t side, bool set)
-	{
-		int zone = Duel::getPlayer(side).GetFreeMonsterZoneIndex();
-		if (zone == -1) return;
-
-		uint16_t intID = Engine::Functions::CardProperty::GetCardIntId(cardID);
-		uint32_t dword = ((uint32_t)this->playerIndex << 12) | (intID & 0xFFF);
-
-		Engine::Functions::Action::SpecialSummonWithPositionSelection(side, &dword, set ? 0 : 1, 1, 0, 0);
-	}
-	void Player::SpecialSummon(uint16_t cardID, uint8_t side, Shared::Types::Position position, bool set)
+	void Player::SummonToken(uint16_t cardID, uint8_t side, Shared::Types::Position position, bool set)
 	{
 		int zone = Duel::getPlayer(side).GetFreeMonsterZoneIndex();
 		if (zone == -1) return;

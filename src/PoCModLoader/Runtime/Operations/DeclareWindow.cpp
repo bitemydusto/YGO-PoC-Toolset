@@ -82,7 +82,7 @@ namespace Runtime::Operations::Actions
 	uint16_t DeclareCard()
 	{
 		std::wstring name = L"";
-		if (InputBox(GetActiveWindow(), L"Prohibition", L"Declare a card name:", name))
+		if (InputBox(GetActiveWindow(), L"Joey", L"Declare a card name:", name))
 		{
 			int id = Runtime::Operations::Actions::GetCardIdByName(std::string(name.begin(), name.end()).c_str());
 			if (id < 0) return 0xffff;

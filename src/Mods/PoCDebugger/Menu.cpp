@@ -852,7 +852,8 @@ namespace DebugMenu
 					line += " from " + std::string(source ? source : "?") + " (" + std::to_string(effect.sourceID) + ")";
 					m.Info(line);
 				}
-				if (monsterZone) m.Info("Attacked this turn: " + YesNo(zone.AttackedThisTurn()));
+				if (monsterZone) m.Info("Attacked this turn: " + YesNo(zone.AttackedThisTurn()) +
+					"  Summoned this turn (Spirits only): " + YesNo(zone.WasSummonedThisTurn()));
 				m.Info("Can be targeted: " + YesNo(zone.CanBeTargeted()));
 
 				m.Header("Functions");
@@ -899,6 +900,16 @@ namespace DebugMenu
 						DoneAndBack();
 						});
 				}
+				m.Add("Send to a chosen location (choose destroy or not)", [=] {
+					long dest;
+					std::cout << "1) Graveyard  2) Banished  3) Hand  4) Deck\n";
+					if (!AskInt("Destination", 1, 4, dest)) return;
+					bool destroy = AskFlag("Count it as destroyed?", false);
+
+					static const Location destinations[] = { Location::GRAVE, Location::BANISHED, Location::HAND, Location::DECK };
+					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).ToDestination(destinations[dest - 1], destroy);
+					DoneAndBack();
+					});
 				m.Add("Mark (see Duel functions)", [=] {
 					YGO::Duel::getPlayer(side).zone((uint8_t)zoneIdx).Mark();
 					Done();
@@ -1165,6 +1176,39 @@ namespace DebugMenu
 				p.deck(0).ChangeID((uint16_t)id);
 				p.deck(0).SpecialSummon(side, set);
 				Done();
+				});
+
+			m.Header("Coins and declarations");
+			m.Add("Toss a coin (call it)", [=] {
+				bool heads = AskFlag("Call heads? (no = tails)", true);
+				long zone;
+				if (!AskInt("Zone to show it at (-1 = default)", -1, 10, zone)) return;
+				bool won = YGO::Duel::getPlayer(side).Toss(heads ? Shared::Types::Coin::Heads : Shared::Types::Coin::Tails, (int)zone);
+				std::cout << "Called " << (heads ? "heads" : "tails") << ": " << (won ? "right" : "wrong") << "\n";
+				});
+			m.Add("Toss three coins", [=] {
+				long zone;
+				if (!AskInt("Zone to show it at (-1 = default)", -1, 10, zone)) return;
+				auto coins = YGO::Duel::getPlayer(side).TripleToss((int)zone);
+				int heads = 0;
+				std::cout << "Results:";
+				for (auto coin : coins)
+				{
+					bool isHeads = coin == Shared::Types::Coin::Heads;
+					heads += isHeads;
+					std::cout << " " << (isHeads ? "heads" : "tails");
+				}
+				std::cout << "  (" << heads << " heads)\n";
+				});
+			m.Add("Declare a card name (opens a window)", [=] {
+				uint16_t id = YGO::Duel::getPlayer(side).DeclareCard();
+				if (id == 0xFFFF)
+				{
+					std::cout << "Cancelled or no card with that name.\n";
+					return;
+				}
+				const char* name = YGO::Card::name(id);
+				std::cout << "Declared: " << (name ? name : "?") << " (" << id << ", " << Hex(id) << ")\n";
 				});
 		}
 

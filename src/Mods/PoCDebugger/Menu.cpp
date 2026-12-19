@@ -1177,8 +1177,6 @@ namespace DebugMenu
 				p.deck(0).SpecialSummon(side, set);
 				Done();
 				});
-
-			m.Header("Coins and declarations");
 			m.Add("Toss a coin (call it)", [=] {
 				bool heads = AskFlag("Call heads? (no = tails)", true);
 				long zone;
@@ -1199,16 +1197,6 @@ namespace DebugMenu
 					std::cout << " " << (isHeads ? "heads" : "tails");
 				}
 				std::cout << "  (" << heads << " heads)\n";
-				});
-			m.Add("Declare a card name (opens a window)", [=] {
-				uint16_t id = YGO::Duel::getPlayer(side).DeclareCard();
-				if (id == 0xFFFF)
-				{
-					std::cout << "Cancelled or no card with that name.\n";
-					return;
-				}
-				const char* name = YGO::Card::name(id);
-				std::cout << "Declared: " << (name ? name : "?") << " (" << id << ", " << Hex(id) << ")\n";
 				});
 		}
 

@@ -84,6 +84,7 @@ void Start()
     commands.push_back({"help", "", 0, (uintptr_t)HelpCommand});
     commands.push_back({ "menu", "menu", 0, (uintptr_t)MenuCommand });
 	commands.push_back({"call", "call <address> [arg0] [arg1] ... [arg5]", 2, (uintptr_t)CallCommand});
+	commands.push_back({ "exit", "exit", 0, (uintptr_t)ExitCommand });
 
     std::string line;
 
@@ -161,4 +162,12 @@ void CallCommand(uintptr_t address, uint32_t argsAddress)
         << std::hex << result
         << std::dec
         << " (" << result << ")\n";
+}
+void ExitCommand()
+{
+	std::cout << "Exiting...\n";
+    fclose(stdin);
+    fclose(stdout);
+    fclose(stderr);
+    FreeConsole();
 }

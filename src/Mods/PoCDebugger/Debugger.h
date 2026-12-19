@@ -27,6 +27,7 @@ uint32_t CallFunction(uintptr_t address, const std::vector<uint32_t>& args);
 void HelpCommand();
 void MenuCommand();
 void CallCommand(uintptr_t address, uint32_t argsAddress);
+void ExitCommand();
 
 inline constexpr const char* kBanner = R"BANNER(
 =========================================================================

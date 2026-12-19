@@ -478,7 +478,6 @@ namespace YGO
 	uint16_t Player::DeclaredCard()
 	{
 		uint16_t cardIntID = *(uint16_t*)Engine::Addresses::Data::Input::DLG_RESULT & 0xfff;
-		Engine::Functions::Action::FlashCardPortrait(this->playerIndex, cardIntID, 0);
 
 		return Engine::Functions::CardProperty::GetCardId(cardIntID);
 	}

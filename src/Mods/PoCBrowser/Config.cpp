@@ -38,8 +38,6 @@ namespace Browser
 			WritePrivateProfileStringA("Lobby", "Server", gConfig.server.c_str(), ConfigPath);
 			WritePrivateProfileStringA("Lobby", "Name", gConfig.playerName.c_str(), ConfigPath);
 			WriteBool("Lobby", "AutoConnect", gConfig.autoConnect);
-			WritePrivateProfileStringA("Lobby", "Room", gConfig.room.c_str(), ConfigPath);
-			WriteBool("Lobby", "AutoJoin", gConfig.autoJoin);
 			WriteBool("Window", "Show", gConfig.showWindow);
 			Log("Created mods\\PoCBrowser.ini with the default settings");
 		}
@@ -47,8 +45,6 @@ namespace Browser
 		gConfig.server = ReadString("Lobby", "Server", gConfig.server);
 		gConfig.playerName = ReadString("Lobby", "Name", gConfig.playerName);
 		gConfig.autoConnect = ReadBool("Lobby", "AutoConnect", gConfig.autoConnect);
-		gConfig.room = ReadString("Lobby", "Room", gConfig.room);
-		gConfig.autoJoin = ReadBool("Lobby", "AutoJoin", gConfig.autoJoin);
 		gConfig.showWindow = ReadBool("Window", "Show", gConfig.showWindow);
 	}
 

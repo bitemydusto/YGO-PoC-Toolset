@@ -12,9 +12,6 @@ namespace Browser
 		std::string playerName = "Player";
 		// Connect to the server when the game starts, without pressing Connect
 		bool autoConnect = false;
-		// Join (or create) this room as soon as the connection is up
-		std::string room = "";
-		bool autoJoin = false;
 		// Open the browser window when the game starts
 		bool showWindow = true;
 	};

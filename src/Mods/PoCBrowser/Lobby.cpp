@@ -246,8 +246,6 @@ namespace Browser::Lobby
 				AddSystemLine(std::format("Connected to {}.", message["serverName"].AsString()));
 
 				RefreshRooms();
-				const Config& config = GetConfig();
-				if (config.autoJoin && !config.room.empty()) JoinOrCreate(config.room);
 			}
 			else if (type == "rooms")
 			{

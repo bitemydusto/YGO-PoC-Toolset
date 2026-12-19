@@ -8,7 +8,7 @@ namespace PoCEndpoint.Lobby
     internal static class Protocol
     {
         /// <summary>Bump when the messages change in a way older clients can't handle.</summary>
-        public const int Version = 1;
+        public const int Version = 2;
 
         public static JsonObject Message(string type) => new() { ["type"] = type };
 

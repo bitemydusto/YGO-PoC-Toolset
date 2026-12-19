@@ -4,10 +4,10 @@
 #include "Util.h"
 #include "WebSocket.h"
 
-#include <Windows.h>
-#include <algorithm>
 #include <atomic>
 #include <cstdio>
+#include <cstring>
+#include <deque>
 #include <mutex>
 #include <thread>
 
@@ -15,16 +15,64 @@ namespace Browser::Lobby
 {
 	namespace
 	{
+		constexpr size_t MaxChatLines = 500;
+		constexpr int RetryDelayMs = 5000;
+
 		WebSocket gSocket;
 		std::thread gThread;
+		// Guards starting and stopping the connection thread
+		std::mutex gControlMutex;
 		std::atomic<bool> gRunning = false;
 		std::atomic<bool> gConnected = false;
 		std::atomic<uint32_t> gSelfId = 0;
 
-		std::mutex gRoomMutex;
+		// Everything below is guarded by gStateMutex
+		std::mutex gStateMutex;
+		Status gStatus = Status::Disconnected;
+		std::string gUrl;
+		std::string gPlayerName;
+		std::string gLastError;
+		std::string gServerName;
 		RoomInfo gRoom;
+		std::vector<RoomSummary> gRooms;
+		std::deque<ChatLine> gChat;
+		uint64_t gChatSequence = 0;
 
-		// FNV-1a over the card data files, so only players with the same card library can play together
+		std::atomic<HWND> gListener = nullptr;
+		std::atomic<UINT> gListenerMessage = 0;
+
+		void Notify(WPARAM changes)
+		{
+			HWND window = gListener;
+			if (window) PostMessageW(window, gListenerMessage, changes, 0);
+		}
+
+		void SetStatus(Status status, const std::string& error = {})
+		{
+			{
+				std::lock_guard lock(gStateMutex);
+				gStatus = status;
+				if (!error.empty() || status == Status::Connected) gLastError = error;
+			}
+			Notify(ChangedStatus);
+		}
+
+		void AddChat(const std::string& name, const std::string& text)
+		{
+			{
+				std::lock_guard lock(gStateMutex);
+				gChat.push_back({ ++gChatSequence, name, text });
+				while (gChat.size() > MaxChatLines) gChat.pop_front();
+			}
+			Notify(ChangedChat);
+		}
+		void AddSystemLine(const std::string& text)
+		{
+			AddChat({}, text);
+		}
+
+		// FNV-1a over the card data the duel depends on, so only players with the same card library can play together.
+		// Names and descriptions are left out: they differ by language.
 		std::string ComputeFingerprint()
 		{
 			uint64_t hash = 14695981039346656037ull;
@@ -34,31 +82,31 @@ namespace Browser::Lobby
 					for (size_t i = 0; i < size; i++) { hash ^= bytes[i]; hash *= 1099511628211ull; }
 				};
 
-			std::vector<std::string> files;
-			WIN32_FIND_DATAA find;
-			HANDLE handle = FindFirstFileA("data\\bin\\CARD_*.bin", &find);
-			if (handle != INVALID_HANDLE_VALUE)
-			{
-				do
-				{
-					if (!(find.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) files.push_back(find.cFileName);
-				} while (FindNextFileA(handle, &find));
-				FindClose(handle);
-			}
-			std::sort(files.begin(), files.end(), [](const std::string& a, const std::string& b) { return _stricmp(a.c_str(), b.c_str()) < 0; });
+			static const char* const Files[] = { "CARD_ID.bin", "CARD_IntID.bin", "CARD_Prop.bin" };
 
 			std::vector<char> buffer(64 * 1024);
-			for (const auto& name : files)
+			size_t found = 0;
+			for (const char* name : Files)
 			{
-				mix(name.data(), name.size());
+				mix(name, strlen(name));
 				FILE* file = nullptr;
-				if (fopen_s(&file, ("data\\bin\\" + name).c_str(), "rb") != 0 || !file) continue;
+				if (fopen_s(&file, (std::string("data\\bin#\\") + name).c_str(), "rb") != 0 || !file) continue;
+				found++;
 				size_t read;
 				while ((read = fread(buffer.data(), 1, buffer.size(), file)) > 0) mix(buffer.data(), read);
 				fclose(file);
 			}
-			if (files.empty()) Log("Warning: no data\\bin\\CARD_*.bin files found for the library fingerprint");
+			if (found == 0) Log("Warning: no card data files found in data\\bin#\\ for the library fingerprint");
 			return std::format("{:016x}", hash);
+		}
+
+		std::string MemberName(const RoomInfo& room, uint32_t id)
+		{
+			for (const auto& member : room.members)
+			{
+				if (member.id == id) return member.name;
+			}
+			return std::format("Player {}", id);
 		}
 
 		void ReadRoom(const Json::Value& room)
@@ -79,8 +127,70 @@ namespace Browser::Lobby
 					info.members.push_back(member);
 				}
 			}
-			std::lock_guard lock(gRoomMutex);
-			gRoom = std::move(info);
+
+			RoomInfo previous;
+			{
+				std::lock_guard lock(gStateMutex);
+				previous = gRoom;
+				gRoom = info;
+			}
+
+			// Room changes worth a line in the chat
+			if (info.id != previous.id)
+			{
+				if (info.id) AddSystemLine(std::format("You joined the room '{}'.", info.name));
+				else if (previous.id) AddSystemLine("You left the room.");
+			}
+			else if (info.id)
+			{
+				for (const auto& member : info.members)
+				{
+					bool wasThere = false;
+					for (const auto& old : previous.members) wasThere |= old.id == member.id;
+					if (!wasThere) AddSystemLine(std::format("{} joined the room.", member.name));
+				}
+				if (info.hostId != previous.hostId && info.hostId == gSelfId) AddSystemLine("You're the host now.");
+			}
+
+			if (info.id) Logf("Lobby: room '{}' ({} player(s), host {})", info.name, info.members.size(), info.hostId);
+			else Log("Lobby: not in a room");
+			Notify(ChangedRoom);
+		}
+
+		void ReadRooms(const Json::Value& rooms)
+		{
+			std::vector<RoomSummary> list;
+			for (const auto& room : rooms.Items())
+			{
+				RoomSummary summary;
+				summary.id = (uint32_t)room["id"].AsInt();
+				summary.name = room["name"].AsString();
+				summary.players = (int)room["players"].AsInt();
+				summary.maxPlayers = (int)room["maxPlayers"].AsInt(2);
+				summary.started = room["started"].AsBool();
+				summary.compatible = room["compatible"].AsBool(true);
+				list.push_back(summary);
+			}
+			{
+				std::lock_guard lock(gStateMutex);
+				gRooms = std::move(list);
+			}
+			Notify(ChangedRooms);
+		}
+
+		// Brings the game's own window to the front, so the players see the duel starting
+		void ActivateGameWindow()
+		{
+			EnumWindows([](HWND window, LPARAM) -> BOOL
+				{
+					DWORD process = 0;
+					GetWindowThreadProcessId(window, &process);
+					if (process != GetCurrentProcessId() || !IsWindowVisible(window) || window == gListener.load()) return TRUE;
+					if (GetWindow(window, GW_OWNER)) return TRUE;
+					if (IsIconic(window)) ShowWindow(window, SW_RESTORE);
+					SetForegroundWindow(window);
+					return FALSE;
+				}, 0);
 		}
 
 		void HandleText(const std::string& text)
@@ -96,16 +206,26 @@ namespace Browser::Lobby
 			if (type == "welcome")
 			{
 				gSelfId = (uint32_t)message["id"].AsInt();
+				{
+					std::lock_guard lock(gStateMutex);
+					gServerName = message["serverName"].AsString();
+				}
 				Logf("Lobby: connected as client {} to '{}'", gSelfId.load(), message["serverName"].AsString());
+				gConnected = true;
+				SetStatus(Status::Connected);
+				AddSystemLine(std::format("Connected to {}.", message["serverName"].AsString()));
+
+				RefreshRooms();
 				const Config& config = GetConfig();
 				if (config.autoJoin && !config.room.empty()) JoinOrCreate(config.room);
+			}
+			else if (type == "rooms")
+			{
+				ReadRooms(message["rooms"]);
 			}
 			else if (type == "roomState")
 			{
 				ReadRoom(message["room"]);
-				RoomInfo room = GetRoom();
-				if (room.id) Logf("Lobby: room '{}' ({} player(s), host {})", room.name, room.members.size(), room.hostId);
-				else Log("Lobby: not in a room");
 			}
 			else if (type == "relay")
 			{
@@ -113,43 +233,59 @@ namespace Browser::Lobby
 			}
 			else if (type == "peerLeft")
 			{
-				Session::OnPeerLeft((uint32_t)message["id"].AsInt());
+				uint32_t id = (uint32_t)message["id"].AsInt();
+				AddSystemLine(std::format("{} left the room.", MemberName(GetRoom(), id)));
+				Session::OnPeerLeft(id);
 			}
 			else if (type == "chat")
 			{
-				Logf("Chat: {}: {}", message["name"].AsString(), message["text"].AsString());
+				AddChat(message["name"].AsString(), message["text"].AsString());
 			}
 			else if (type == "start")
 			{
 				Log("Lobby: the host started the match");
-				// TODO: move the game into the network duel automatically
+				bool isHost = (uint32_t)message["hostId"].AsInt() == gSelfId;
+				AddSystemLine(isHost
+					? "The duel is starting. You're the host: in the game, open the network duel menu and choose Host."
+					: "The duel is starting. In the game, open the network duel menu, choose Join and pick the host's game.");
+				ActivateGameWindow();
 			}
 			else if (type == "error")
 			{
 				Logf("Lobby error ({}): {}", message["code"].AsString(), message["message"].AsString());
+				AddSystemLine("Error: " + message["message"].AsString());
 			}
 		}
 
 		void Run()
 		{
-			const Config& config = GetConfig();
+			std::string url, name;
+			{
+				std::lock_guard lock(gStateMutex);
+				url = gUrl;
+				name = gPlayerName;
+			}
+			std::string fingerprint = ComputeFingerprint();
+
 			while (gRunning)
 			{
+				SetStatus(Status::Connecting);
 				std::string error;
-				Logf("Lobby: connecting to {}", config.server);
-				if (!gSocket.Connect(config.server, error))
+				Logf("Lobby: connecting to {}", url);
+				if (!gSocket.Connect(url, error))
 				{
+					if (!gRunning) break;
 					Logf("Lobby: {}", error);
-					for (int i = 0; i < 50 && gRunning; i++) Sleep(100);
+					SetStatus(Status::Reconnecting, error);
+					for (int i = 0; i < RetryDelayMs / 100 && gRunning; i++) Sleep(100);
 					continue;
 				}
-				gConnected = true;
 
 				Json::Value hello = Json::Value::MakeObject();
 				hello.Set("type", "hello");
 				hello.Set("protocol", ProtocolVersion);
-				hello.Set("name", config.playerName);
-				hello.Set("fingerprint", ComputeFingerprint());
+				hello.Set("name", name);
+				hello.Set("fingerprint", fingerprint);
 				gSocket.SendText(hello.Dump());
 
 				std::vector<uint8_t> data;
@@ -161,16 +297,23 @@ namespace Browser::Lobby
 				}
 
 				gSocket.Close();
-				gConnected = false;
+				bool wasConnected = gConnected.exchange(false);
 				gSelfId = 0;
 				{
-					std::lock_guard lock(gRoomMutex);
+					std::lock_guard lock(gStateMutex);
 					gRoom = {};
+					gRooms.clear();
 				}
+				Notify(ChangedRoom | ChangedRooms);
 				Session::OnLobbyLost();
 				Log("Lobby: disconnected");
-				for (int i = 0; i < 30 && gRunning; i++) Sleep(100);
+				if (!gRunning) break;
+
+				if (wasConnected) AddSystemLine("Lost the connection to the server, reconnecting...");
+				SetStatus(Status::Reconnecting, "the connection was closed");
+				for (int i = 0; i < RetryDelayMs / 100 && gRunning; i++) Sleep(100);
 			}
+			SetStatus(Status::Disconnected);
 		}
 
 		Json::Value Make(const char* type)
@@ -179,26 +322,75 @@ namespace Browser::Lobby
 			message.Set("type", type);
 			return message;
 		}
+
+		void StopThread()
+		{
+			gRunning = false;
+			gSocket.Close();
+			if (gThread.joinable()) gThread.join();
+			// Connect may have opened a socket after the Close above
+			gSocket.Close();
+		}
 	}
 
 	void Start()
 	{
-		if (gRunning) return;
-		gRunning = true;
-		gThread = std::thread(Run);
+		const Config& config = GetConfig();
+		if (config.autoConnect) Connect(config.server, config.playerName);
 	}
 	void Stop()
 	{
-		gRunning = false;
-		gSocket.Close();
-		if (gThread.joinable()) gThread.join();
+		std::lock_guard control(gControlMutex);
+		StopThread();
 	}
 
+	void Connect(const std::string& url, const std::string& playerName)
+	{
+		std::lock_guard control(gControlMutex);
+		StopThread();
+		{
+			std::lock_guard lock(gStateMutex);
+			gUrl = url;
+			gPlayerName = playerName;
+			gLastError.clear();
+		}
+		gRunning = true;
+		gThread = std::thread(Run);
+	}
+	void Disconnect()
+	{
+		std::lock_guard control(gControlMutex);
+		bool wasRunning = gRunning;
+		StopThread();
+		if (wasRunning) AddSystemLine("Disconnected.");
+	}
+
+	void SetListener(HWND window, UINT message)
+	{
+		gListenerMessage = message;
+		gListener = window;
+	}
+
+	Status GetStatus()
+	{
+		std::lock_guard lock(gStateMutex);
+		return gStatus;
+	}
+	std::string LastError()
+	{
+		std::lock_guard lock(gStateMutex);
+		return gLastError;
+	}
+	std::string GetServerName()
+	{
+		std::lock_guard lock(gStateMutex);
+		return gServerName;
+	}
 	bool IsConnected() { return gConnected; }
 	uint32_t SelfId() { return gSelfId; }
 	uint32_t PeerId()
 	{
-		std::lock_guard lock(gRoomMutex);
+		std::lock_guard lock(gStateMutex);
 		for (const auto& member : gRoom.members)
 		{
 			if (member.id != gSelfId) return member.id;
@@ -207,12 +399,28 @@ namespace Browser::Lobby
 	}
 	RoomInfo GetRoom()
 	{
-		std::lock_guard lock(gRoomMutex);
+		std::lock_guard lock(gStateMutex);
 		return gRoom;
+	}
+	std::vector<RoomSummary> GetRooms()
+	{
+		std::lock_guard lock(gStateMutex);
+		return gRooms;
+	}
+	std::vector<ChatLine> GetChat(uint64_t after)
+	{
+		std::lock_guard lock(gStateMutex);
+		std::vector<ChatLine> lines;
+		for (const auto& line : gChat)
+		{
+			if (line.sequence > after) lines.push_back(line);
+		}
+		return lines;
 	}
 
 	bool Send(const Json::Value& message)
 	{
+		if (!gConnected) return false;
 		return gSocket.SendText(message.Dump());
 	}
 	bool SendRelay(Json::Value message)
@@ -223,9 +431,26 @@ namespace Browser::Lobby
 	}
 	bool SendData(const uint8_t* data, size_t size)
 	{
+		if (!gConnected) return false;
 		return gSocket.SendBinary(data, size);
 	}
 
+	bool RefreshRooms()
+	{
+		return Send(Make("listRooms"));
+	}
+	bool CreateRoom(const std::string& roomName)
+	{
+		Json::Value message = Make("createRoom");
+		message.Set("name", roomName);
+		return Send(message);
+	}
+	bool JoinRoom(uint32_t roomId)
+	{
+		Json::Value message = Make("joinRoom");
+		message.Set("id", roomId);
+		return Send(message);
+	}
 	bool JoinOrCreate(const std::string& roomName)
 	{
 		Json::Value message = Make("joinOrCreate");
@@ -251,5 +476,9 @@ namespace Browser::Lobby
 	bool StartMatch()
 	{
 		return Send(Make("start"));
+	}
+	bool EndMatch()
+	{
+		return Send(Make("endMatch"));
 	}
 }

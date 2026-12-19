@@ -680,6 +680,8 @@ namespace Browser::Session
 			remoteId = gState.remoteId;
 		}
 		if (wasConnected) Lobby::SendRelay(MakeRelay("close"));
+		// The duel is over: the room goes back to waiting for both players to be ready
+		if (wasConnected && Lobby::GetRoom().started) Lobby::EndMatch();
 		if (wasHosting) Lobby::SendRelay(MakeRelay("unhost"));
 
 		// Like DirectPlay: every player is destroyed before Close returns, then nothing more is delivered

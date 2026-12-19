@@ -16,6 +16,14 @@ namespace Browser
 			GetPrivateProfileStringA(section, key, fallback.c_str(), buffer, sizeof(buffer), ConfigPath);
 			return buffer;
 		}
+		bool ReadBool(const char* section, const char* key, bool fallback)
+		{
+			return ReadString(section, key, fallback ? "1" : "0") != "0";
+		}
+		void WriteBool(const char* section, const char* key, bool value)
+		{
+			WritePrivateProfileStringA(section, key, value ? "1" : "0", ConfigPath);
+		}
 	}
 
 	const Config& GetConfig()
@@ -29,14 +37,26 @@ namespace Browser
 		{
 			WritePrivateProfileStringA("Lobby", "Server", gConfig.server.c_str(), ConfigPath);
 			WritePrivateProfileStringA("Lobby", "Name", gConfig.playerName.c_str(), ConfigPath);
+			WriteBool("Lobby", "AutoConnect", gConfig.autoConnect);
 			WritePrivateProfileStringA("Lobby", "Room", gConfig.room.c_str(), ConfigPath);
-			WritePrivateProfileStringA("Lobby", "AutoJoin", gConfig.autoJoin ? "1" : "0", ConfigPath);
+			WriteBool("Lobby", "AutoJoin", gConfig.autoJoin);
+			WriteBool("Window", "Show", gConfig.showWindow);
 			Log("Created mods\\PoCBrowser.ini with the default settings");
 		}
 
 		gConfig.server = ReadString("Lobby", "Server", gConfig.server);
 		gConfig.playerName = ReadString("Lobby", "Name", gConfig.playerName);
+		gConfig.autoConnect = ReadBool("Lobby", "AutoConnect", gConfig.autoConnect);
 		gConfig.room = ReadString("Lobby", "Room", gConfig.room);
-		gConfig.autoJoin = ReadString("Lobby", "AutoJoin", "1") != "0";
+		gConfig.autoJoin = ReadBool("Lobby", "AutoJoin", gConfig.autoJoin);
+		gConfig.showWindow = ReadBool("Window", "Show", gConfig.showWindow);
+	}
+
+	void SaveConnection(const std::string& server, const std::string& playerName)
+	{
+		gConfig.server = server;
+		gConfig.playerName = playerName;
+		WritePrivateProfileStringA("Lobby", "Server", server.c_str(), ConfigPath);
+		WritePrivateProfileStringA("Lobby", "Name", playerName.c_str(), ConfigPath);
 	}
 }

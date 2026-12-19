@@ -177,6 +177,7 @@ namespace PoCEndpoint.Lobby
                     case "ready": SetReady(client, Protocol.GetBool(message, "ready") ?? true); break;
                     case "chat": Chat(client, Protocol.GetString(message, "text")); break;
                     case "start": Start(client); break;
+                    case "endMatch": EndMatch(client); break;
                     case "relay": Relay(client, message["data"]); break;
                     default: client.Send(Protocol.Error("unknownType", $"Unknown message type '{type}'")); break;
                 }
@@ -227,6 +228,7 @@ namespace PoCEndpoint.Lobby
             client.Ready = false;
             _logger.LogInformation("Client {Id} created room {Room} '{Name}'", client.Id, room.Id, room.Name);
             BroadcastRoomState(room);
+            BroadcastRooms();
         }
 
         private void JoinRoom(LobbyClient client, int? id)
@@ -294,6 +296,7 @@ namespace PoCEndpoint.Lobby
             foreach (var member in room.Members) member.Ready = false;
             _logger.LogInformation("Client {Id} joined room {Room}", client.Id, room.Id);
             BroadcastRoomState(room);
+            BroadcastRooms();
         }
 
         private void LeaveRoom(LobbyClient client)
@@ -309,6 +312,7 @@ namespace PoCEndpoint.Lobby
             {
                 _rooms.Remove(room.Id);
                 _logger.LogInformation("Room {Room} closed", room.Id);
+                BroadcastRooms();
                 return;
             }
 
@@ -323,6 +327,7 @@ namespace PoCEndpoint.Lobby
                 member.Send(left);
             }
             BroadcastRoomState(room);
+            BroadcastRooms();
         }
 
         private void SetReady(LobbyClient client, bool ready)
@@ -336,6 +341,7 @@ namespace PoCEndpoint.Lobby
             if (room.Started) return;
             client.Ready = ready;
             BroadcastRoomState(room);
+            BroadcastRooms();
         }
 
         private void Chat(LobbyClient client, string? text)
@@ -435,6 +441,31 @@ namespace PoCEndpoint.Lobby
                 }
             }
             catch { }
+        }
+        /// <summary>
+        /// Either player's duel session closed: the room waits for both players to be ready again.
+        /// </summary>
+        private void EndMatch(LobbyClient client)
+        {
+            var room = client.Room;
+            if (room is null || !room.Started) return;
+
+            room.Started = false;
+            foreach (var member in room.Members) member.Ready = false;
+            _logger.LogInformation("Room {Room} finished its duel", room.Id);
+            BroadcastRoomState(room);
+            BroadcastRooms();
+        }
+        /// <summary>
+        /// Sends the room list to everyone, so the browsers stay current without refreshing.
+        /// Each client gets its own copy: "compatible" depends on its card library.
+        /// </summary>
+        private void BroadcastRooms()
+        {
+            foreach (var client in _clients.Values)
+            {
+                if (client.Greeted) ListRooms(client);
+            }
         }
     }
 }

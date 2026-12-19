@@ -3,6 +3,7 @@
 // YGO.h exports YGO_SdkVersion, which the mod loader checks before loading the mod
 #include "YGO.h"
 
+#include "BrowserWindow.h"
 #include "Config.h"
 #include "Hooks.h"
 #include "Lobby.h"

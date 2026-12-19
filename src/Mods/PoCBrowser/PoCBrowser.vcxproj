@@ -149,6 +149,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+	<ClCompile Include="BrowserWindow.cpp" />
     <ClCompile Include="Config.cpp" />
     <ClCompile Include="DllMain.cpp" />
     <ClCompile Include="FakeAddress.cpp" />
@@ -161,6 +162,7 @@
     <ClCompile Include="WebSocket.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="BrowserWindow.h" />
     <ClInclude Include="Config.h" />
     <ClInclude Include="DPlay8.h" />
     <ClInclude Include="FakeAddress.h" />

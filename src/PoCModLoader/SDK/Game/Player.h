@@ -65,6 +65,8 @@ namespace YGO
 		// The "location" parameter specifies where the cards are located, for the purpose of displaying the icons above the cards in the selection menu.
 		void OpenSelectionMenu(uint8_t selectionCount, Location location, std::function<void(std::vector<Card>& list)> callback);
 		void ShuffleDeck();
+		void SpecialSummon(uint16_t cardID, uint8_t side, bool set = false);
+		void SpecialSummon(uint16_t cardID, uint8_t side, Shared::Types::Position position, bool set = false);
 		void SetNormalSummonedThisTurn(bool summoned);
 		// Makes the player select a card from their hand that satisfies the given filter function (optional)
 		// Returns true only if there were valid cards to select

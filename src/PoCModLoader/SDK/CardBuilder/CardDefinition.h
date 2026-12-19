@@ -7,6 +7,7 @@
 #include "../Game/Duel.h"
 #include "../Export.h"
 #include "SummonDefinition.h"
+#include "../Game/Zone.h"
 
 namespace YGO
 {
@@ -16,7 +17,7 @@ namespace YGO
 	
 	struct MOD_API CardDefinition
 	{
-		uint16_t cardID;
+		uint16_t cardID = 0;
 		EffectCallbacks effect = {};
 		std::vector<CardTag> tags;
 		bool isTuner = false;
@@ -47,5 +48,7 @@ namespace YGO
 		void(*effectStatModifier)(Zone zone, uint32_t& atk, uint32_t& def) = nullptr;
 		void(*equipModifier)(Zone zone, uint32_t& atk, uint32_t& def) = nullptr;
 		bool(*attackCondition)(Zone zone) = nullptr;
+		bool (*piercingCondition)(Zone zone) = nullptr;
+		bool (*battleProtectionCondition)(Zone zone) = nullptr;
 	};
 }

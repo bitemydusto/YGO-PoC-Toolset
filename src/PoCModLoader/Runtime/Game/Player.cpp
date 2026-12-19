@@ -241,6 +241,30 @@ namespace YGO
 	{
 		Engine::Functions::Action::QueueCommand((this->playerIndex << 15) | 0x60, 0, 0, 0);
 	}
+	void Player::SpecialSummon(uint16_t cardID, uint8_t side, bool set)
+	{
+		uint8_t zone = this->GetFreeMonsterZoneIndex();
+		if (zone == -1) return;
+		uint16_t prop = this->playerIndex | zone << 1;
+
+		uint16_t intID = Engine::Functions::CardProperty::GetCardIntId(cardID);
+
+		uint32_t dword = (uint32_t)intID | ((uint32_t)prop << 16);
+
+		Engine::Functions::Action::SpecialSummonWithPositionSelection(side, &dword, set ? 0 : 1, 1, 0, 0);
+	}
+	void Player::SpecialSummon(uint16_t cardID, uint8_t side, Shared::Types::Position position, bool set)
+	{
+		uint8_t zone = this->GetFreeMonsterZoneIndex();
+		if (zone == -1) return;
+		uint16_t prop = this->playerIndex | zone << 1;
+
+		uint16_t intID = Engine::Functions::CardProperty::GetCardIntId(cardID);
+
+		uint32_t dword = (uint32_t)intID | ((uint32_t)prop << 16);
+
+		Engine::Functions::Action::SpecialSummonWithSpecifiedPosition(side, &dword, set ? 0 : 1, (uint8_t)position, 0, 0, 0);	
+	}
 	void Player::SetNormalSummonedThisTurn(bool summoned)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();

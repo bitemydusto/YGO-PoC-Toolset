@@ -10,6 +10,8 @@ namespace Runtime::Registry
 {
 	EffectScript effectScripts[4096] = {};
 	YGO::EffectCallbacks effectCallbacks[4096] = {};
+	ZoneCondition battleProtectionConditions[4096] = {};	
+	ZoneCondition piercingConditions[4096] = {};
 	std::vector<CardTag> cardTags[4096] = {};
 	std::vector<bool(*)(Zone zone)> zoneNegatedCallbacks = {};
 
@@ -192,5 +194,25 @@ namespace Runtime::Registry
 	std::vector<bool(*)(Zone zone)>* GetZoneNegatedCallbacks()
 	{
 		return &zoneNegatedCallbacks;
+	}
+	void RegisterPiercing(uint16_t cardID, ZoneCondition condition)
+	{
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		piercingConditions[idx] = condition;
+	}
+	ZoneCondition GetPiercingCallbacks(uint16_t cardID)
+	{
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		return piercingConditions[idx];
+	}
+	void RegisterBattleProtection(uint16_t cardID, ZoneCondition condition)
+	{
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		battleProtectionConditions[idx] = condition;
+	}
+	ZoneCondition GetBattleProtectionCallbacks(uint16_t cardID)
+	{
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		return battleProtectionConditions[idx];
 	}
 }

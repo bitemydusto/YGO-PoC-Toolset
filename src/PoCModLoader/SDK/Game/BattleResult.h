@@ -29,6 +29,8 @@ namespace YGO
 		BattleResult(void* result);
 
 		BattleResultSide side(uint8_t index);
+		BattleResultSide attacker();
+		BattleResultSide defender();
 
 	private:
 		void* result;

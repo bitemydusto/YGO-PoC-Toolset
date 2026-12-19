@@ -74,6 +74,8 @@ namespace YGO
 		CardBuilder& FusionMaterials(const std::initializer_list<uint16_t>& materials);
 		// Ties the monster's attack condition to a custom function, which returns true if the monster can attack
 		CardBuilder& AttackCondition(bool(*condition)(Zone zone));
+		CardBuilder& Piercing(bool(*condition)(Zone zone) = [](Zone zone) { return true; });
+		CardBuilder& BattleProtection(bool(*condition)(Zone zone) = [](Zone zone) { return true; });
 
 
 		// Gives the monster an inherent summon from the hand, use SpecialOnly for Nomi and SpecialFirst for semi-Nomi monsters
@@ -84,6 +86,7 @@ namespace YGO
 		CardBuilder& CustomSpecialSummon(SummonCondition condition, SummonProcedure procedure);
 		CardBuilder& CanBeNormalSummoned(bool summonable);
 		CardBuilder& CanBeNormalSet(bool settable);
+
 
 
 		bool Build();

@@ -54,4 +54,20 @@ namespace YGO
 		auto battleResult = (Engine::Structures::BattleResult*)this->result;
 		return BattleResultSide(this->result, (void*)&battleResult->sides[index], index);
 	}
+	BattleResultSide BattleResult::attacker()
+	{
+		for (int i = 0; i < 2; i++)
+		{
+			BattleResultSide side = this->side(i);
+			if (side.isAttacker()) return side;
+		}
+	}
+	BattleResultSide BattleResult::defender()
+	{
+		for (int i = 0; i < 2; i++)
+		{
+			BattleResultSide side = this->side(i);
+			if (!side.isAttacker()) return side;
+		}
+	}
 }

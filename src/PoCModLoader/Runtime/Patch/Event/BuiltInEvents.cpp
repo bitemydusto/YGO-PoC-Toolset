@@ -61,4 +61,33 @@ namespace Runtime::Patch::Event
 			zone.AddEffect(summonedThisTurn);
 		}
 	}
+	void AfterDamaageCalculation()
+	{
+		auto battleResult = YGO::Duel::BattleResult();
+		auto attacker = battleResult.attacker().zone();
+		auto defender = battleResult.defender().zone();
+		if (attacker.position() == Shared::Types::Position::Defense)
+		{
+			if (attacker.currentATK() > defender.currentDEF())
+			{
+				auto piercingCallback = Runtime::Registry::GetPiercingCallbacks(attacker.card().intId());
+				if (piercingCallback && piercingCallback(attacker))
+				{
+					uint16_t damage = attacker.currentATK() - defender.currentDEF();
+					battleResult.defender().setDamage(damage);
+				}
+			}
+		}
+		for (size_t i = 0; i < 2; i++)
+		{
+			if (battleResult.side(i).isDestroyed())
+			{
+				auto protectionCallback = Runtime::Registry::GetBattleProtectionCallbacks(battleResult.side(i).zone().card().intId());
+				if (protectionCallback && protectionCallback(battleResult.side(i).zone()))
+				{
+					battleResult.side(i).setDestroyed(false);
+				}
+			}
+		}
+	}	
 }

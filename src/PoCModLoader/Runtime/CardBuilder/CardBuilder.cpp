@@ -242,6 +242,16 @@ namespace YGO
 		definition.attackCondition = condition;
 		return *this;
 	}
+	CardBuilder& CardBuilder::Piercing(bool(*condition)(Zone zone))
+	{
+		definition.piercingCondition = condition;
+		return *this;
+	}
+	CardBuilder& CardBuilder::BattleProtection(bool(*condition)(Zone zone))
+	{
+		definition.battleProtectionCondition = condition;
+		return *this;
+	}
 
 	bool CardBuilder::Build()
 	{
@@ -377,6 +387,14 @@ namespace YGO
 		if (definition.hasSentToGraveTrigger || definition.customSentToGraveTrigger)
 		{
 			Runtime::Registry::RegisterSentToGraveTrigger(this->definition.cardID, this->definition.customSentToGraveTrigger);
+		}
+		if (definition.piercingCondition)
+		{
+			Runtime::Registry::RegisterPiercing(this->definition.cardID, definition.piercingCondition);
+		}
+		if (definition.battleProtectionCondition)
+		{
+			Runtime::Registry::RegisterBattleProtection(this->definition.cardID, definition.battleProtectionCondition);
 		}
 
 		return true;

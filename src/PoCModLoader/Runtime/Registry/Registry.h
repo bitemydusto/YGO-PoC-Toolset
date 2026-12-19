@@ -33,9 +33,16 @@ namespace Runtime::Registry
 	void RegisterSynchroSummonTrigger(uint16_t cardID);
 	bool* GetSynchroSummonTriggers();
 
+	using ZoneCondition = bool(*)(Zone zone);
+	void RegisterPiercing(uint16_t cardID, ZoneCondition condition);
+	ZoneCondition GetPiercingCallbacks(uint16_t cardID);
+
 	void AddCardTag(uint16_t cardID, CardTag tag);
 	std::vector<CardTag>* GetCardTags(uint16_t cardID);
 
 	void RegisterZoneNegated(bool(*isNegates)(Zone zone));
 	std::vector<bool(*)(Zone zone)>* GetZoneNegatedCallbacks();
+
+	void RegisterBattleProtection(uint16_t cardID, ZoneCondition condition);
+	ZoneCondition GetBattleProtectionCallbacks(uint16_t cardID);
 }

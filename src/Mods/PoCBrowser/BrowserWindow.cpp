@@ -38,8 +38,7 @@ namespace Browser::Window
 			ID_REFRESH,
 			ID_ROOM_TITLE,
 			ID_MEMBERS,
-			ID_READY,
-			ID_START,
+			ID_HINT,
 			ID_LEAVE,
 			ID_CHAT_LABEL,
 			ID_CHAT_LOG,
@@ -120,9 +119,8 @@ namespace Browser::Window
 
 			Create(L"STATIC", L"", SS_LEFT | SS_ENDELLIPSIS, ID_ROOM_TITLE);
 			Create(L"LISTBOX", L"", WS_VSCROLL | LBS_NOINTEGRALHEIGHT | LBS_NOSEL, ID_MEMBERS, WS_EX_CLIENTEDGE);
-			Create(L"BUTTON", L"Ready", WS_TABSTOP | BS_PUSHBUTTON, ID_READY);
-			Create(L"BUTTON", L"Start duel", WS_TABSTOP | BS_PUSHBUTTON, ID_START);
-			Create(L"BUTTON", L"Leave", WS_TABSTOP | BS_PUSHBUTTON, ID_LEAVE);
+			Create(L"STATIC", L"", SS_LEFT, ID_HINT);
+			Create(L"BUTTON", L"Leave room", WS_TABSTOP | BS_PUSHBUTTON, ID_LEAVE);
 
 			Create(L"STATIC", L"Chat", SS_LEFT, ID_CHAT_LABEL);
 			HWND log = Create(L"EDIT", L"", WS_VSCROLL | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL, ID_CHAT_LOG, WS_EX_CLIENTEDGE);
@@ -188,12 +186,12 @@ namespace Browser::Window
 			x += button - 10 + gap;
 			Place(ID_REFRESH, x, buttonsY, button - 10, row);
 
+			// What to do next, under the player list
+			const int hintHeight = 3 * label;
 			Place(ID_ROOM_TITLE, rightX, panelTop, rightWidth, label);
-			Place(ID_MEMBERS, rightX, listTop, rightWidth, buttonsY - gap - listTop);
-			int third = (rightWidth - 2 * gap) / 3;
-			Place(ID_READY, rightX, buttonsY, third, row);
-			Place(ID_START, rightX + third + gap, buttonsY, third, row);
-			Place(ID_LEAVE, rightX + 2 * (third + gap), buttonsY, rightWidth - 2 * (third + gap), row);
+			Place(ID_MEMBERS, rightX, listTop, rightWidth, buttonsY - gap - hintHeight - gap - listTop);
+			Place(ID_HINT, rightX, buttonsY - gap - hintHeight, rightWidth, hintHeight);
+			Place(ID_LEAVE, rightX + rightWidth - button - 20, buttonsY, button + 20, row);
 
 			// Chat
 			const int chatTop = panelBottom + margin;
@@ -261,12 +259,69 @@ namespace Browser::Window
 			InvalidateRect(rooms, nullptr, TRUE);
 		}
 
+		std::string StateText(const std::string& state)
+		{
+			if (state == "hosting") return "hosting - ready";
+			if (state == "canJoin") return "sees the host - ready";
+			if (state == "searching") return "looking for the host's game";
+			if (state == "playing") return "connected";
+			return "not ready";
+		}
+
+		const Lobby::RoomMember* FindMember(const Lobby::RoomInfo& room, const char* state)
+		{
+			for (const auto& member : room.members)
+			{
+				if (member.state == state) return &member;
+			}
+			return nullptr;
+		}
+
+		// Tells the players what to do in the game's network duel menu
+		std::string HintText(const Lobby::RoomInfo& room)
+		{
+			if (!room.id) return "Join a room from the list, or create one.";
+			if (room.started) return "The games are connected.";
+			if (room.members.size() < 2) return "Waiting for an opponent to join the room.";
+
+			const auto* host = FindMember(room, "hosting");
+			const auto* guest = FindMember(room, "canJoin");
+			if (host && guest)
+			{
+				return guest->id == Lobby::SelfId()
+					? std::format("Ready! Pick {}'s game in the game's Join list.", host->name)
+					: std::format("Ready! {} can now join your game.", guest->name);
+			}
+			if (host)
+			{
+				const auto& other = room.members[0].id == host->id ? room.members[1] : room.members[0];
+				if (other.state == "searching")
+				{
+					return other.id == Lobby::SelfId()
+						? std::format("Waiting for {}'s game to show up in your Join list...", host->name)
+						: std::format("Waiting for your game to show up in {}'s Join list...", other.name);
+				}
+				return other.id == Lobby::SelfId()
+					? std::format("{} is hosting. In the game, open the network duel menu and choose Join.", host->name)
+					: std::format("You're hosting. Waiting for {} to open Join in the game.", other.name);
+			}
+			if (FindMember(room, "searching") || FindMember(room, "canJoin"))
+			{
+				const auto* searching = FindMember(room, "searching");
+				if (!searching) searching = FindMember(room, "canJoin");
+				return searching->id == Lobby::SelfId()
+					? "You're in the Join list. The other player has to choose Host in the game."
+					: std::format("{} is waiting to join. In the game, open the network duel menu and choose Host.", searching->name);
+			}
+			return "In the game, open the network duel menu: one of you chooses Host, the other chooses Join.";
+		}
+
 		void UpdateRoom()
 		{
 			auto room = Lobby::GetRoom();
 			uint32_t self = Lobby::SelfId();
 
-			if (room.id) SetText(ID_ROOM_TITLE, std::format("Room: {}{}", room.name, room.started ? " (duel in progress)" : ""));
+			if (room.id) SetText(ID_ROOM_TITLE, std::format("Room: {}{}", room.name, room.started ? " (in a duel)" : ""));
 			else SetText(ID_ROOM_TITLE, "Not in a room");
 
 			HWND members = Item(ID_MEMBERS);
@@ -275,11 +330,12 @@ namespace Browser::Window
 			{
 				std::string line = member.name;
 				if (member.id == self) line += " (you)";
-				if (member.id == room.hostId) line += " - host";
-				line += member.ready ? " - ready" : " - not ready";
+				line += " - " + StateText(member.state);
 				SendMessageW(members, LB_ADDSTRING, 0, (LPARAM)Widen(line).c_str());
 			}
 			if (room.id && room.members.size() < 2) SendMessageW(members, LB_ADDSTRING, 0, (LPARAM)L"Waiting for an opponent...");
+
+			SetText(ID_HINT, HintText(room));
 		}
 
 		void UpdateControls()
@@ -287,7 +343,6 @@ namespace Browser::Window
 			auto status = Lobby::GetStatus();
 			bool connected = status == Lobby::Status::Connected;
 			auto room = Lobby::GetRoom();
-			uint32_t self = Lobby::SelfId();
 			bool inRoom = connected && room.id != 0;
 
 			switch (status)
@@ -326,16 +381,6 @@ namespace Browser::Window
 			}
 			Enable(ID_JOIN, canJoin);
 
-			bool selfReady = false;
-			bool allReady = room.members.size() == 2;
-			for (const auto& member : room.members)
-			{
-				if (member.id == self) selfReady = member.ready;
-				allReady &= member.ready;
-			}
-			SetText(ID_READY, selfReady ? "Not ready" : "Ready");
-			Enable(ID_READY, inRoom && !room.started);
-			Enable(ID_START, inRoom && !room.started && room.hostId == self && allReady);
 			Enable(ID_LEAVE, inRoom);
 			Enable(ID_CHAT_INPUT, inRoom);
 			Enable(ID_SEND, inRoom);
@@ -415,15 +460,6 @@ namespace Browser::Window
 			if (uint32_t id = SelectedRoomId()) Lobby::JoinRoom(id);
 		}
 
-		void ToggleReady()
-		{
-			auto room = Lobby::GetRoom();
-			for (const auto& member : room.members)
-			{
-				if (member.id == Lobby::SelfId()) Lobby::SetReady(!member.ready);
-			}
-		}
-
 		// Enter pressed (IsDialogMessage turns it into IDOK): act on the field that has the focus
 		void OnEnter()
 		{
@@ -471,8 +507,6 @@ namespace Browser::Window
 				case ID_CREATE: CreateNamedRoom(); break;
 				case ID_JOIN: JoinSelected(); break;
 				case ID_REFRESH: Lobby::RefreshRooms(); break;
-				case ID_READY: ToggleReady(); break;
-				case ID_START: Lobby::StartMatch(); break;
 				case ID_LEAVE: Lobby::LeaveRoom(); break;
 				case ID_SEND: SendChat(); break;
 				}

@@ -28,6 +28,22 @@ namespace Browser::Session
 	void Start();
 	void Stop();
 
+	// What the game's network menu is doing, shown in the lobby room
+	enum class PlayerState
+	{
+		// Not in the network menu, or in it without hosting or searching
+		Idle,
+		// The game is hosting and waiting for the other player
+		Hosting,
+		// The game is in the Join list, but the other player's game isn't listed (yet)
+		Searching,
+		// The game is in the Join list and the other player's game is listed: it can join
+		CanJoin,
+		// Both games are connected
+		Playing,
+	};
+	PlayerState GetPlayerState();
+
 	// Called by FakePeer (game threads)
 	HRESULT Initialize(FakePeer* peer, PVOID context, PFNDPNMESSAGEHANDLER handler);
 	HRESULT Host(const DPN_APPLICATION_DESC* desc);

@@ -291,6 +291,8 @@ namespace Browser::Session
 				}
 				if (work) work();
 				Tick();
+				// Keeps this player's state in the lobby room up to date (sends only when it changed)
+				Lobby::ReportSessionState();
 			}
 		}
 
@@ -429,6 +431,20 @@ namespace Browser::Session
 		}
 		gQueueSignal.notify_all();
 		if (gDispatcher.joinable()) gDispatcher.join();
+	}
+
+	PlayerState GetPlayerState()
+	{
+		std::lock_guard lock(gMutex);
+		if (gState.connected) return PlayerState::Playing;
+		if (gState.hosting) return PlayerState::Hosting;
+		if (gState.enumActive)
+		{
+			bool listed = gState.advert.valid &&
+				(!gState.enumFilter || IsEqualGUID(gState.enumApplication, gState.advert.application));
+			return listed ? PlayerState::CanJoin : PlayerState::Searching;
+		}
+		return PlayerState::Idle;
 	}
 
 	HRESULT Initialize(FakePeer* peer, PVOID context, PFNDPNMESSAGEHANDLER handler)
@@ -680,8 +696,6 @@ namespace Browser::Session
 			remoteId = gState.remoteId;
 		}
 		if (wasConnected) Lobby::SendRelay(MakeRelay("close"));
-		// The duel is over: the room goes back to waiting for both players to be ready
-		if (wasConnected && Lobby::GetRoom().started) Lobby::EndMatch();
 		if (wasHosting) Lobby::SendRelay(MakeRelay("unhost"));
 
 		// Like DirectPlay: every player is destroyed before Close returns, then nothing more is delivered

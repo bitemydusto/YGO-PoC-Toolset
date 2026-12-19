@@ -174,10 +174,8 @@ namespace PoCEndpoint.Lobby
                     case "joinRoom": JoinRoom(client, Protocol.GetInt(message, "id")); break;
                     case "joinOrCreate": JoinOrCreate(client, Protocol.GetString(message, "name")); break;
                     case "leaveRoom": LeaveRoom(client); SendRoomState(client); break;
-                    case "ready": SetReady(client, Protocol.GetBool(message, "ready") ?? true); break;
+                    case "state": SetState(client, Protocol.GetString(message, "state")); break;
                     case "chat": Chat(client, Protocol.GetString(message, "text")); break;
-                    case "start": Start(client); break;
-                    case "endMatch": EndMatch(client); break;
                     case "relay": Relay(client, message["data"]); break;
                     default: client.Send(Protocol.Error("unknownType", $"Unknown message type '{type}'")); break;
                 }
@@ -225,7 +223,7 @@ namespace PoCEndpoint.Lobby
             var room = new Room(++_nextRoomId, Protocol.CleanText(name, _options.MaxRoomNameLength) ?? $"{client.Name}'s room", client);
             _rooms[room.Id] = room;
             client.Room = room;
-            client.Ready = false;
+            client.State = PlayerStates.Idle;
             _logger.LogInformation("Client {Id} created room {Room} '{Name}'", client.Id, room.Id, room.Name);
             BroadcastRoomState(room);
             BroadcastRooms();
@@ -291,9 +289,8 @@ namespace PoCEndpoint.Lobby
         {
             room.Members.Add(client);
             client.Room = room;
-            client.Ready = false;
-            // A new player resets everyone's ready state
-            foreach (var member in room.Members) member.Ready = false;
+            // The mod reports its real state right after it sees the new room
+            client.State = PlayerStates.Idle;
             _logger.LogInformation("Client {Id} joined room {Room}", client.Id, room.Id);
             BroadcastRoomState(room);
             BroadcastRooms();
@@ -306,7 +303,7 @@ namespace PoCEndpoint.Lobby
 
             room.Members.Remove(client);
             client.Room = null;
-            client.Ready = false;
+            client.State = PlayerStates.Idle;
 
             if (room.Members.Count == 0)
             {
@@ -317,11 +314,8 @@ namespace PoCEndpoint.Lobby
             }
 
             if (room.HostId == client.Id) room.HostId = room.Members[0].Id;
-            // The duel can't continue with one player
-            room.Started = false;
             foreach (var member in room.Members)
             {
-                member.Ready = false;
                 var left = Protocol.Message("peerLeft");
                 left["id"] = client.Id;
                 member.Send(left);
@@ -330,17 +324,28 @@ namespace PoCEndpoint.Lobby
             BroadcastRooms();
         }
 
-        private void SetReady(LobbyClient client, bool ready)
+        /// <summary>
+        /// The mod reports what its game's network menu is doing. "Ready" and the room's "started" follow from it.
+        /// </summary>
+        private void SetState(LobbyClient client, string? state)
         {
             var room = client.Room;
-            if (room is null)
+            if (room is null) return;
+            if (!PlayerStates.IsValid(state))
             {
-                client.Send(Protocol.Error("noRoom", "You're not in a room"));
+                client.Send(Protocol.Error("badState", $"Unknown state '{state}'"));
                 return;
             }
-            if (room.Started) return;
-            client.Ready = ready;
+            if (client.State == state) return;
+
+            bool wasStarted = room.Started;
+            client.State = state!;
             BroadcastRoomState(room);
+            if (room.Started != wasStarted)
+            {
+                _logger.LogInformation("Room {Room} {Change}", room.Id, room.Started ? "started a duel" : "finished its duel");
+                BroadcastRooms();
+            }
         }
 
         private void Chat(LobbyClient client, string? text)
@@ -358,33 +363,6 @@ namespace PoCEndpoint.Lobby
             chat["name"] = client.Name;
             chat["text"] = cleaned;
             foreach (var member in room.Members) member.Send(chat);
-        }
-
-        private void Start(LobbyClient client)
-        {
-            var room = client.Room;
-            if (room is null)
-            {
-                client.Send(Protocol.Error("noRoom", "You're not in a room"));
-                return;
-            }
-            if (room.HostId != client.Id)
-            {
-                client.Send(Protocol.Error("notHost", "Only the host can start the duel"));
-                return;
-            }
-            if (!room.AllReady)
-            {
-                client.Send(Protocol.Error("notReady", "Both players must be ready"));
-                return;
-            }
-
-            room.Started = true;
-            _logger.LogInformation("Room {Room} started", room.Id);
-            var start = Protocol.Message("start");
-            start["hostId"] = room.HostId;
-            foreach (var member in room.Members) member.Send(start);
-            BroadcastRoomState(room);
         }
 
         private void Relay(LobbyClient client, JsonNode? data)
@@ -440,20 +418,6 @@ namespace PoCEndpoint.Lobby
                 }
             }
             catch { }
-        }
-        /// <summary>
-        /// Either player's duel session closed: the room waits for both players to be ready again.
-        /// </summary>
-        private void EndMatch(LobbyClient client)
-        {
-            var room = client.Room;
-            if (room is null || !room.Started) return;
-
-            room.Started = false;
-            foreach (var member in room.Members) member.Ready = false;
-            _logger.LogInformation("Room {Room} finished its duel", room.Id);
-            BroadcastRoomState(room);
-            BroadcastRooms();
         }
         /// <summary>
         /// Sends the room list to everyone, so the browsers stay current without refreshing.

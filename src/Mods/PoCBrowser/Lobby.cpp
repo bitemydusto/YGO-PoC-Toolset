@@ -25,6 +25,13 @@ namespace Browser::Lobby
 		std::atomic<bool> gRunning = false;
 		std::atomic<bool> gConnected = false;
 		std::atomic<uint32_t> gSelfId = 0;
+		// Set when the server refused us for a reason retrying won't fix (protocol version)
+		std::atomic<bool> gFatal = false;
+
+		// The last state sent to the server (ReportSessionState)
+		std::mutex gReportMutex;
+		std::string gLastSentState;
+		DWORD gLastSentTime = 0;
 
 		// Everything below is guarded by gStateMutex
 		std::mutex gStateMutex;
@@ -100,6 +107,32 @@ namespace Browser::Lobby
 			return std::format("{:016x}", hash);
 		}
 
+		const char* StateName(Session::PlayerState state)
+		{
+			switch (state)
+			{
+			case Session::PlayerState::Hosting: return "hosting";
+			case Session::PlayerState::Searching: return "searching";
+			case Session::PlayerState::CanJoin: return "canJoin";
+			case Session::PlayerState::Playing: return "playing";
+			default: return "idle";
+			}
+		}
+
+		// Both games are set up: one hosts, the other sees it in its Join list
+		const RoomMember* FindState(const RoomInfo& room, const char* state)
+		{
+			for (const auto& member : room.members)
+			{
+				if (member.state == state) return &member;
+			}
+			return nullptr;
+		}
+		bool CanStart(const RoomInfo& room)
+		{
+			return room.members.size() == 2 && FindState(room, "hosting") && FindState(room, "canJoin");
+		}
+
 		std::string MemberName(const RoomInfo& room, uint32_t id)
 		{
 			for (const auto& member : room.members)
@@ -123,6 +156,8 @@ namespace Browser::Lobby
 					RoomMember member;
 					member.id = (uint32_t)player["id"].AsInt();
 					member.name = player["name"].AsString();
+					member.state = player["state"].AsString();
+					if (member.state.empty()) member.state = "idle";
 					member.ready = player["ready"].AsBool();
 					info.members.push_back(member);
 				}
@@ -149,7 +184,17 @@ namespace Browser::Lobby
 					for (const auto& old : previous.members) wasThere |= old.id == member.id;
 					if (!wasThere) AddSystemLine(std::format("{} joined the room.", member.name));
 				}
-				if (info.hostId != previous.hostId && info.hostId == gSelfId) AddSystemLine("You're the host now.");
+
+				if (CanStart(info) && !CanStart(previous))
+				{
+					uint32_t guest = FindState(info, "canJoin")->id;
+					uint32_t host = FindState(info, "hosting")->id;
+					AddSystemLine(guest == gSelfId
+						? std::format("Ready: pick {}'s game in the Join list.", MemberName(info, host))
+						: std::format("Ready: {} can now join your game.", MemberName(info, guest)));
+				}
+				if (info.started && !previous.started) AddSystemLine("The games are connected. Have a good duel!");
+				else if (!info.started && previous.started) AddSystemLine("The games disconnected.");
 			}
 
 			if (info.id) Logf("Lobby: room '{}' ({} player(s), host {})", info.name, info.members.size(), info.hostId);
@@ -176,21 +221,6 @@ namespace Browser::Lobby
 				gRooms = std::move(list);
 			}
 			Notify(ChangedRooms);
-		}
-
-		// Brings the game's own window to the front, so the players see the duel starting
-		void ActivateGameWindow()
-		{
-			EnumWindows([](HWND window, LPARAM) -> BOOL
-				{
-					DWORD process = 0;
-					GetWindowThreadProcessId(window, &process);
-					if (process != GetCurrentProcessId() || !IsWindowVisible(window) || window == gListener.load()) return TRUE;
-					if (GetWindow(window, GW_OWNER)) return TRUE;
-					if (IsIconic(window)) ShowWindow(window, SW_RESTORE);
-					SetForegroundWindow(window);
-					return FALSE;
-				}, 0);
 		}
 
 		void HandleText(const std::string& text)
@@ -241,19 +271,16 @@ namespace Browser::Lobby
 			{
 				AddChat(message["name"].AsString(), message["text"].AsString());
 			}
-			else if (type == "start")
-			{
-				Log("Lobby: the host started the match");
-				bool isHost = (uint32_t)message["hostId"].AsInt() == gSelfId;
-				AddSystemLine(isHost
-					? "The duel is starting. You're the host: in the game, open the network duel menu and choose Host."
-					: "The duel is starting. In the game, open the network duel menu, choose Join and pick the host's game.");
-				ActivateGameWindow();
-			}
 			else if (type == "error")
 			{
 				Logf("Lobby error ({}): {}", message["code"].AsString(), message["message"].AsString());
 				AddSystemLine("Error: " + message["message"].AsString());
+				if (message["code"].AsString() == "protocol")
+				{
+					gFatal = true;
+					std::lock_guard lock(gStateMutex);
+					gLastError = message["message"].AsString();
+				}
 			}
 		}
 
@@ -266,6 +293,7 @@ namespace Browser::Lobby
 				name = gPlayerName;
 			}
 			std::string fingerprint = ComputeFingerprint();
+			gFatal = false;
 
 			while (gRunning)
 			{
@@ -308,6 +336,11 @@ namespace Browser::Lobby
 				Session::OnLobbyLost();
 				Log("Lobby: disconnected");
 				if (!gRunning) break;
+				if (gFatal)
+				{
+					gRunning = false;
+					break;
+				}
 
 				if (wasConnected) AddSystemLine("Lost the connection to the server, reconnecting...");
 				SetStatus(Status::Reconnecting, "the connection was closed");
@@ -461,24 +494,51 @@ namespace Browser::Lobby
 	{
 		return Send(Make("leaveRoom"));
 	}
-	bool SetReady(bool ready)
-	{
-		Json::Value message = Make("ready");
-		message.Set("ready", ready);
-		return Send(message);
-	}
 	bool Chat(const std::string& text)
 	{
 		Json::Value message = Make("chat");
 		message.Set("text", text);
 		return Send(message);
 	}
-	bool StartMatch()
+
+	void ReportSessionState()
 	{
-		return Send(Make("start"));
-	}
-	bool EndMatch()
-	{
-		return Send(Make("endMatch"));
+		if (!gConnected) return;
+
+		uint32_t self = gSelfId;
+		uint32_t roomId;
+		std::string onServer;
+		{
+			std::lock_guard lock(gStateMutex);
+			roomId = gRoom.id;
+			for (const auto& member : gRoom.members)
+			{
+				if (member.id == self) onServer = member.state;
+			}
+		}
+
+		std::lock_guard lock(gReportMutex);
+		if (!roomId)
+		{
+			// The server starts every player that joins a room as "idle"
+			gLastSentState.clear();
+			return;
+		}
+
+		std::string state = StateName(Session::GetPlayerState());
+		if (state == onServer)
+		{
+			gLastSentState = state;
+			return;
+		}
+		// Not on the server yet: send it when it changed, or again after a while in case the update got lost
+		DWORD now = GetTickCount();
+		if (state == gLastSentState && now - gLastSentTime < 3000) return;
+
+		gLastSentState = state;
+		gLastSentTime = now;
+		Json::Value message = Make("state");
+		message.Set("state", state);
+		Send(message);
 	}
 }

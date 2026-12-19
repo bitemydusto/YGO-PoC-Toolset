@@ -35,7 +35,11 @@ namespace PoCEndpoint.Lobby
         public string Name { get; set; } = "";
         public string Fingerprint { get; set; } = "";
         public Room? Room { get; set; }
-        public bool Ready { get; set; }
+        /// <summary>What the player's game is doing, reported by the mod (see PlayerStates).</summary>
+        public string State { get; set; } = PlayerStates.Idle;
+
+        /// <summary>Hosting, or the host's game shows up in this player's Join list.</summary>
+        public bool Ready => State == PlayerStates.Hosting || State == PlayerStates.CanJoin;
 
         /// <summary>Set when the queue overflowed; the connection is closed.</summary>
         public bool Overflowed { get; private set; }

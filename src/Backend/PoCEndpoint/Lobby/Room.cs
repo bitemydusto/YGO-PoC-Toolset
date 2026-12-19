@@ -23,11 +23,11 @@ namespace PoCEndpoint.Lobby
         public string Name { get; }
         public string Fingerprint { get; }
         public int HostId { get; set; }
-        public bool Started { get; set; }
+        /// <summary>The two games are connected (a player reported "playing").</summary>
+        public bool Started => Members.Any(m => m.State == PlayerStates.Playing);
         public List<LobbyClient> Members { get; } = new();
 
         public bool IsFull => Members.Count >= MaxPlayers;
-        public bool AllReady => Members.Count == MaxPlayers && Members.All(m => m.Ready);
 
         public IEnumerable<LobbyClient> Others(LobbyClient client) => Members.Where(m => m != client);
 
@@ -41,6 +41,7 @@ namespace PoCEndpoint.Lobby
             {
                 ["id"] = m.Id,
                 ["name"] = m.Name,
+                ["state"] = m.State,
                 ["ready"] = m.Ready,
             }).ToArray()),
         };

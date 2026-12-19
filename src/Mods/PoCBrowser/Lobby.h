@@ -12,7 +12,7 @@
 
 namespace Browser::Lobby
 {
-	inline constexpr int ProtocolVersion = 2;
+	inline constexpr int ProtocolVersion = 3;
 
 	enum class Status
 	{
@@ -27,13 +27,18 @@ namespace Browser::Lobby
 	{
 		uint32_t id = 0;
 		std::string name;
+		// What the player's game is doing: "idle", "hosting", "searching", "canJoin" or "playing"
+		std::string state = "idle";
+		// Hosting, or can see the other player's game in the Join list
 		bool ready = false;
 	};
 	struct RoomInfo
 	{
 		uint32_t id = 0;
 		std::string name;
+		// The room's owner (who created it, or the remaining player)
 		uint32_t hostId = 0;
+		// The two games are connected
 		bool started = false;
 		std::vector<RoomMember> members;
 	};
@@ -100,9 +105,9 @@ namespace Browser::Lobby
 	bool JoinRoom(uint32_t roomId);
 	bool JoinOrCreate(const std::string& roomName);
 	bool LeaveRoom();
-	bool SetReady(bool ready);
 	bool Chat(const std::string& text);
-	bool StartMatch();
-	// The duel's session closed: the room goes back to waiting for ready
-	bool EndMatch();
+
+	// Sends this player's network menu state (Session::GetPlayerState) to the room when it changed.
+	// Called regularly by the session thread; "ready" follows from it, there's no ready button.
+	void ReportSessionState();
 }

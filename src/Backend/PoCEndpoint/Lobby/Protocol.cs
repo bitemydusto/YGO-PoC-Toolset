@@ -8,7 +8,7 @@ namespace PoCEndpoint.Lobby
     internal static class Protocol
     {
         /// <summary>Bump when the messages change in a way older clients can't handle.</summary>
-        public const int Version = 2;
+        public const int Version = 3;
 
         public static JsonObject Message(string type) => new() { ["type"] = type };
 
@@ -36,5 +36,20 @@ namespace PoCEndpoint.Lobby
             if (cleaned.Length > maxLength) cleaned = cleaned[..maxLength].TrimEnd();
             return cleaned.Length == 0 ? null : cleaned;
         }
+    }
+
+    /// <summary>
+    /// The states a player's game can report with the "state" message.
+    /// </summary>
+    internal static class PlayerStates
+    {
+        public const string Idle = "idle";
+        public const string Hosting = "hosting";
+        public const string Searching = "searching";
+        public const string CanJoin = "canJoin";
+        public const string Playing = "playing";
+
+        public static bool IsValid(string? state) =>
+            state is Idle or Hosting or Searching or CanJoin or Playing;
     }
 }

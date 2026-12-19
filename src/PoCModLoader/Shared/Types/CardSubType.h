@@ -10,5 +10,7 @@ namespace Shared::Types
 		EFFECT = 1,
 		FUSION = 2,
 		RITUAL = 3,
+		SPELL = 7,
+		TRAP = 8
 	};
 }

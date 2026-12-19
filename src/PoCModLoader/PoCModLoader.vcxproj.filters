@@ -369,6 +369,9 @@
     <ClCompile Include="Runtime\Operations\DeclareWindow.cpp">
       <Filter>Runtime\Operations</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Patch\UI\DeclarationList.cpp">
+      <Filter>Runtime\Patch\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Addresses\Data\Input.h">
@@ -625,6 +628,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Structures\EffectBlock.h">
       <Filter>Engine\Structures</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Types\DeclarationCategory.h">
+      <Filter>Shared\Types</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -451,10 +451,35 @@ namespace YGO
 
 		return tossResults;
 	}
-	uint16_t Player::DeclareCard()
+	void Player::DeclareCard(Shared::Types::DeclarationCategory category)
 	{
-		uint16_t cardID = Runtime::Operations::Actions::DeclareCard();
-		Engine::Functions::Action::FlashCardPortrait(this->playerIndex, Engine::Functions::CardProperty::GetCardIntId(cardID), 0);
-		return cardID;
-	}	
+		uint8_t type = 0;
+		switch (category)
+		{
+		case Shared::Types::DeclarationCategory::Normal:
+			type = 0x2a;
+			break;
+		case Shared::Types::DeclarationCategory::Effect:
+			type = 0x2b;
+			break;
+		case Shared::Types::DeclarationCategory::ExtraRitual:
+			type = 0x2c;
+			break;
+		case Shared::Types::DeclarationCategory::Spell:
+			type = 0x2d;
+			break;
+		case Shared::Types::DeclarationCategory::Trap:
+			type = 0x2e;
+			break;
+		}
+
+		Engine::Functions::Action::InitiateSelectionList(this->playerIndex,type, 0x48a, 0);
+	}
+	uint16_t Player::DeclaredCard()
+	{
+		uint16_t cardIntID = *(uint16_t*)Engine::Addresses::Data::Input::DLG_RESULT & 0xfff;
+		Engine::Functions::Action::FlashCardPortrait(this->playerIndex, cardIntID, 0);
+
+		return Engine::Functions::CardProperty::GetCardId(cardIntID);
+	}
 }

@@ -13,3 +13,4 @@
 #include "Phase.h"
 #include "Answer.h"
 #include "CursorPrompt.h"
+#include "DeclarationCategory.h"

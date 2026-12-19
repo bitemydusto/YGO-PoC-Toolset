@@ -11,4 +11,6 @@ namespace Runtime::Patch::UI
 
 	inline void* gHandCardSelectionTrampoline = nullptr;
 	void HandCardSelection();
+
+	void __fastcall BuildDeclarationList(uint8_t* window);
 }

@@ -241,6 +241,7 @@
     <ClCompile Include="Runtime\Patch\Summon\SummonState.cpp" />
     <ClCompile Include="Runtime\Patch\Summon\SummonTrigger.cpp" />
     <ClCompile Include="Runtime\Patch\Summon\SynchroSummon.cpp" />
+    <ClCompile Include="Runtime\Patch\UI\DeclarationList.cpp" />
     <ClCompile Include="Runtime\Patch\UI\HandCardSelection.cpp" />
     <ClCompile Include="Runtime\Patch\UI\SelectionListPopulation.cpp" />
     <ClCompile Include="Runtime\Patch\UI\UI.cpp" />
@@ -330,6 +331,7 @@
     <ClInclude Include="Shared\Types\CardTag.h" />
     <ClInclude Include="Shared\Types\CardType.h" />
     <ClInclude Include="Shared\Types\CursorPrompt.h" />
+    <ClInclude Include="Shared\Types\DeclarationCategory.h" />
     <ClInclude Include="Shared\Types\DialogMode.h" />
     <ClInclude Include="Shared\Types\Location.h" />
     <ClInclude Include="Shared\Types\Phase.h" />

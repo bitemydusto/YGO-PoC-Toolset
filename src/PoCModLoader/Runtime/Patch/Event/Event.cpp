@@ -20,5 +20,6 @@ namespace Runtime::Patch::Event
 		Runtime::Registry::RegisterPhaseEvent(Shared::Types::Phase::EndPhase, ResetSpecialFlags);
 
 		Runtime::Registry::RegisterSummonEvent(OnSummon);
+		Runtime::Registry::RegisterAfterDamageCalculation(AfterDamageCalculation);
 	}
 }

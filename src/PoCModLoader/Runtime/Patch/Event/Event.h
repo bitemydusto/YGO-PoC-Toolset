@@ -32,4 +32,5 @@ namespace Runtime::Patch::Event
 	void ReturnSpiritsToHand();
 	void ResetSpecialFlags();
 	void OnSummon(YGO::Zone zone);
+	void AfterDamageCalculation();
 }

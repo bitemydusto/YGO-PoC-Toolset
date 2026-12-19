@@ -61,16 +61,16 @@ namespace Runtime::Patch::Event
 			zone.AddEffect(summonedThisTurn);
 		}
 	}
-	void AfterDamaageCalculation()
+	void AfterDamageCalculation()
 	{
 		auto battleResult = YGO::Duel::BattleResult();
 		auto attacker = battleResult.attacker().zone();
 		auto defender = battleResult.defender().zone();
-		if (attacker.position() == Shared::Types::Position::Defense)
+		if (defender.position() == Shared::Types::Position::Defense)
 		{
 			if (attacker.currentATK() > defender.currentDEF())
 			{
-				auto piercingCallback = Runtime::Registry::GetPiercingCallbacks(attacker.card().intId());
+				auto piercingCallback = Runtime::Registry::GetPiercingCallbacks(attacker.card().id());
 				if (piercingCallback && piercingCallback(attacker))
 				{
 					uint16_t damage = attacker.currentATK() - defender.currentDEF();
@@ -82,7 +82,7 @@ namespace Runtime::Patch::Event
 		{
 			if (battleResult.side(i).isDestroyed())
 			{
-				auto protectionCallback = Runtime::Registry::GetBattleProtectionCallbacks(battleResult.side(i).zone().card().intId());
+				auto protectionCallback = Runtime::Registry::GetBattleProtectionCallbacks(battleResult.side(i).zone().card().id());
 				if (protectionCallback && protectionCallback(battleResult.side(i).zone()))
 				{
 					battleResult.side(i).setDestroyed(false);

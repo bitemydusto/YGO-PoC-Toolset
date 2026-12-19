@@ -243,7 +243,7 @@ namespace YGO
 	}
 	void Player::SpecialSummon(uint16_t cardID, uint8_t side, bool set)
 	{
-		uint8_t zone = this->GetFreeMonsterZoneIndex();
+		int zone = Duel::getPlayer(side).GetFreeMonsterZoneIndex();
 		if (zone == -1) return;
 		uint16_t prop = this->playerIndex | zone << 1;
 
@@ -255,7 +255,7 @@ namespace YGO
 	}
 	void Player::SpecialSummon(uint16_t cardID, uint8_t side, Shared::Types::Position position, bool set)
 	{
-		uint8_t zone = this->GetFreeMonsterZoneIndex();
+		int zone = Duel::getPlayer(side).GetFreeMonsterZoneIndex();
 		if (zone == -1) return;
 		uint16_t prop = this->playerIndex | zone << 1;
 

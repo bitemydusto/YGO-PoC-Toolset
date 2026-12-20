@@ -36,6 +36,6 @@ Projects:
   7. Place the DLL mod into the "mods" folder
 # Online support
 * The repo contains a backend for handling online play and a server browser that uses it
-* After joining a lobby, players are able to connect to each other using the game's built-in online menu without needing to set up LAN or VLAN connections
+* After joining a lobby, players are able to connect to each other using the game's built-in online menu
 
 	![Browser](assets/browser.PNG)

@@ -34,4 +34,8 @@ Projects:
   5. Make sure the filenames of your card arts and thumbnails match what's in the editor, then save it
   6. Move the folder back to the game's folder if you've moved it
   7. Place the DLL mod into the "mods" folder
-	
+# Online support
+* The repo contains a backend for handling online play and a server browser that uses it
+* After joining a lobby, players are able to connect to each other using the game's built-in online menu without needing to set up LAN or VLAN connections
+
+	![Browser](assets/browser.PNG)

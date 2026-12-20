@@ -9,7 +9,7 @@ namespace PoCTools.Library
     public interface IPoCLibrary
     {
         public Task LoadLibrary(string path);
-        public Task SaveLibrary(string path);
+        public Task SaveLibrary(string path, bool normalizeCustomCards = false);
         public List<Card>? Cards { get; }
     }
 }

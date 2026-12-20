@@ -113,10 +113,20 @@ namespace Editor.ViewModel
             var result = await FolderPicker.Default.PickAsync();
             if (result.Folder != null)
             {
+                bool normalize = false;
+                if (_library.Cards != null && _library.Cards.Count > PoCLibrary.OriginalCardCount)
+                {
+                    normalize = await Shell.Current.DisplayAlert("Normalize custom cards?",
+                        "Sort the custom cards by name and give them new IDs (lowest free IDs first)?\n\n" +
+                        "Players with the same custom cards then get identical files, which online play needs.\n\n" +
+                        "Card IDs can change: saved decks and deck files that contain custom cards may point to different cards afterwards.",
+                        "Normalize", "Keep IDs");
+                }
+
                 IsLoading = true;
                 try
                 {
-                    await _library.SaveLibrary(result.Folder.Path);
+                    await _library.SaveLibrary(result.Folder.Path, normalize);
                     await Shell.Current.DisplayAlert("Success", $"Library saved!", "OK");
                 }
                 catch (LibraryIsNotLoadedException)
@@ -127,6 +137,8 @@ namespace Editor.ViewModel
                 {
                     await Shell.Current.DisplayAlert("Error", $"Unexpected error occurred while saving library: {e.Message}", "OK");
                 }
+                // The custom cards may have been reordered and given new IDs: rebuild the list so it shows them
+                if (normalize) RefreshCardList();
                 IsLoading = false;
             }
         }
@@ -514,6 +526,19 @@ namespace Editor.ViewModel
 
             SelectedCard = null;
             IsCardSelected = false;
+        }
+        // Recreates the card list from the library, like after loading
+        private void RefreshCardList()
+        {
+            SelectedCard = null;
+            IsCardSelected = false;
+            cards.Clear();
+            foreach (var item in _library.Cards!)
+            {
+                cards.Add(new CardInfoVM(item, libraryPath));
+            }
+            SearchText = string.Empty;
+            Cards = new(cards);
         }
         partial void OnSearchTextChanged(string value)
         {

@@ -201,7 +201,7 @@ namespace YGO
 		Runtime::Operations::Actions::SummonFromHand(this->cardDWORD, this->owner(), this->side, zone, handIdx, set ? false : true, set, false);
 
 		auto duel = Engine::Structures::Duel::getDuel();
-		duel->players[this->side].playerZone.stateFlags |= 0x20000;
+		Engine::Functions::Action::SetPlayerStateFlag(this->side, 0x11, 1);
 	}
 	void Card::SpecialSummonFromHand(Position position, bool toOpponent)
 	{

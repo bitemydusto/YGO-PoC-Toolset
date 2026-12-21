@@ -24,7 +24,7 @@ namespace Runtime::Registry
 		}
 	}
 
-	void RegisterPhaseEvent(Shared::Types::Phase phase, PhaseEvent event, bool onBothComputers = false)
+	void RegisterPhaseEvent(Shared::Types::Phase phase, PhaseEvent event, bool onBothComputers)
 	{
 		phaseHooks.push_back({ phase, event, false, onBothComputers });
 	}

@@ -37,7 +37,6 @@ namespace Runtime::Patch::Event
 	// Returns the face-up spirit monsters to the hand
 	void ReturnSpiritsToHand()
 	{
-		if (!YGO::Duel::IsLocalAuthority()) return;
 		for (size_t i = 0; i < 2; i++)
 		{
 			for (size_t j = 0; j < 5; j++)

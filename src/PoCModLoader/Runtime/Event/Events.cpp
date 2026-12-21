@@ -1,5 +1,4 @@
 #include "../../SDK/Event/Events.h"
-#include "../../SDK/Game/Duel.h"
 #include "../../Runtime/Registry/EventRegistry.h"
 
 namespace YGO::Event

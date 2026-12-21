@@ -22,5 +22,5 @@ namespace YGO
 		EffectCallback target = nullptr;
 	};
 
-	MOD_API EffectCallbacks* GetEffectCallbacks(uint16_t cardID);
+	MOD_API EffectCallbacks GetEffectCallbacks(uint16_t cardID);
 }

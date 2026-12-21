@@ -418,6 +418,7 @@ namespace YGO
 				return true;
 			}
 		}
+		return false;
 	}
 	void Zone::ResetAttackedThisTurn()
 	{

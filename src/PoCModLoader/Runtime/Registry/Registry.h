@@ -13,7 +13,7 @@ namespace Runtime::Registry
 	using namespace Shared::Types;
 
 	void RegisterEffectCallbacks(uint16_t cardID, EffectCallbacks callbacks);
-	EffectCallbacks* GetEffectCallbacks(uint16_t cardID);
+	EffectCallbacks GetEffectCallbacks(uint16_t cardID);
 	EffectScript* GetEffectScripts();
 
 	void RegisterUnRevivable(uint16_t cardID);

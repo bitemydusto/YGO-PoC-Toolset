@@ -403,9 +403,15 @@ namespace YGO
 	}
 	bool Zone::WasSummonedThisTurn()
 	{
-		auto duel = Engine::Structures::Duel::getDuel();
-		return duel->players[this->side].cardZones[this->index].WasNormalSummonedThisTurn() ||
-			(this->WasSpecialSummoned() && !this->CanChangePosition());
+		for (int i = 0; i < this->effectCount(); i++)
+		{
+			auto effect = this->effect(i);
+			if (effect.sourceID == Shared::Cards::EARTHBOUND_SPIRIT)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 	bool Zone::WasSpecialSummoned()
 	{

@@ -1,5 +1,6 @@
 #include "Event.h"
 #include "../../Registry/EventRegistry.h"
+#include "../../../SDK/Game/Duel.h"
 
 namespace Runtime::Patch::Event
 {
@@ -7,6 +8,7 @@ namespace Runtime::Patch::Event
 	{
 		void __stdcall Dispatch_Phase(uint32_t phase)
 		{
+			if (!YGO::Duel::IsLocalAuthority()) return;
 			auto& hooks = Runtime::Registry::GetPhaseHooks();
 			if (phase == 0)
 			{

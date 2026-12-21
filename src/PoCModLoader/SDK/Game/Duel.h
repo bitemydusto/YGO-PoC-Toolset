@@ -27,6 +27,8 @@ namespace YGO
 		static Player turnPlayer();
 		static Phase currentPhase();
 		static Player getPlayer(uint8_t index);
+		static Player getLocalPlayer();
+		static bool IsLocalAuthority();
 
 		// Displays a dialog box for the local player
 		static void ShowDialog(const char* dlgText, DialogMode mode = DialogMode::OK, uint16_t cardID = 0);

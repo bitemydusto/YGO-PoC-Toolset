@@ -1,4 +1,5 @@
 #include "Chain.h"
+#include "../../../SDK/Game/Duel.h"
 #include "../../Registry/EventRegistry.h"
 #include "../../../Engine/Structures/Duel.h"
 #include "../../../Engine/Functions/EffectInfo.h"
@@ -32,11 +33,13 @@ namespace Runtime::Patch::Chain
 					}
 				}
 			}
-
-			for (const auto& event : Runtime::Registry::GetEffectActivatedEvents())
+			if (YGO::Duel::IsLocalAuthority())
 			{
-				YGO::EffectContext ctx(source);
-				event(&ctx, respondingSide);
+				for (const auto& event : Runtime::Registry::GetEffectActivatedEvents())
+				{
+					YGO::EffectContext ctx(source);
+					event(&ctx, respondingSide);
+				}
 			}
 
 			return skip;

@@ -29,7 +29,15 @@ namespace YGO
 	{
 		return Player(index);
 	}
-
+	Player Duel::getLocalPlayer()
+	{
+		uint8_t localSide = *(uint8_t*)Engine::Addresses::Data::GameState::SIDE_INFO & 1;
+		return getPlayer(localSide);
+	}
+	bool Duel::IsLocalAuthority()
+	{
+		return Duel::getLocalPlayer().playerIndex == 0;
+	}	
 	void Duel::ShowDialog(const char* dlgText, Shared::Types::DialogMode mode, uint16_t cardID)
 	{
 		using namespace Engine::Functions;

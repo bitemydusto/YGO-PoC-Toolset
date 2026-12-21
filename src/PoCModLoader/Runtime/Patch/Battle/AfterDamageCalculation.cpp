@@ -1,4 +1,5 @@
 #include "Battle.h"
+#include "../../../SDK/Game/Duel.h"
 #include "../../Registry/EventRegistry.h"
 
 namespace Runtime::Patch::Battle
@@ -7,6 +8,7 @@ namespace Runtime::Patch::Battle
 	{
 		void __stdcall Dispatch_AfterDamageCalculation()
 		{
+			if (!YGO::Duel::IsLocalAuthority) return;
 			for (const auto& event : Runtime::Registry::GetAfterDamageCalculationEvents())
 			{
 				event();

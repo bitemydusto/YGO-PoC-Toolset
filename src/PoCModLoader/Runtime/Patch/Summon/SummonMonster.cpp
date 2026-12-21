@@ -9,6 +9,7 @@ namespace Runtime::Patch::Summon
 	{
 		void __stdcall Dispatch_OnMonsterSummon()
 		{
+			if (!YGO::Duel::IsLocalAuthority()) return;
 			uint32_t summonParam = *reinterpret_cast<uint32_t*>(Engine::Addresses::Data::GameState::SUMMON_PARAM);
 			uint8_t side = summonParam & 1;
 			uint8_t zoneIdx = (summonParam >> 1) & 0x1F;

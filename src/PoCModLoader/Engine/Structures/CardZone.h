@@ -25,6 +25,14 @@ namespace Engine::Structures
 		{
 			return (status & 1) == 0;
 		}
+		bool WasSummonedThisTurn()
+		{
+			return (stateFlags & 0x10000) != 0;
+		}
+		bool WasSpecialSummoned()
+		{
+			return (stateFlags & 0x8) != 0;
+		}
 		uint8_t GetTurnCounter()
 		{
 			return (status & 0x3C) >> 2;

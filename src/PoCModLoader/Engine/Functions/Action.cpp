@@ -213,4 +213,12 @@ namespace Engine::Functions::Action
 	{
 		reinterpret_cast<void(__cdecl*)(uint8_t, uint8_t, uint16_t, uint16_t)>(Addresses::Functions::Action::INITIATE_INTERACTION)(playerIdx, mode, arg0, arg1);
 	}
+	void SetPlayerStateFlag(uint32_t playerIdx, uint32_t flagIdx, uint32_t value)
+	{
+		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t, uint32_t)>(Addresses::Functions::Action::SET_PLAYER_STATE_FLAG)(playerIdx, flagIdx, value);
+	}
+	void SetZoneStateFlag(uint32_t side, uint32_t zone, uint32_t flagIdx, uint32_t value)
+	{
+		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t, uint32_t, uint32_t)>(Addresses::Functions::Action::SET_ZONE_STATE_FLAG)(side, zone, flagIdx, value);
+	}
 }

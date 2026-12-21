@@ -55,11 +55,11 @@ namespace Runtime::Patch::Event
 	}
 	void OnSummon(YGO::Zone zone)
 	{
-		if (zone.card().IsSpirit())
-		{
-			YGO::ZoneEffect summonedThisTurn = YGO::ZoneEffect::TemporaryEffect(Shared::Cards::EARTHBOUND_SPIRIT, 1);
-			zone.AddEffect(summonedThisTurn);
-		}
+		//if (zone.card().IsSpirit())
+		//{
+		//	YGO::ZoneEffect summonedThisTurn = YGO::ZoneEffect::TemporaryEffect(Shared::Cards::EARTHBOUND_SPIRIT, 1);
+		//	zone.AddEffect(summonedThisTurn);
+		//}
 	}
 	void AfterDamageCalculation()
 	{

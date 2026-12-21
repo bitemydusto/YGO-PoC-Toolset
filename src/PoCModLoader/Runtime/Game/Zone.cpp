@@ -136,16 +136,8 @@ namespace YGO
 	}
 	void Zone::RemoveEffect(ZoneEffect effect)
 	{
-		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
-		for (size_t i = 0; i < zone.effectCount; i++)
-		{
-			if (zone.zoneEffectIDs[i] == Engine::Functions::CardProperty::GetCardIntId(effect.sourceID) && (zone.zoneEffects[i].type & 0xf) == ((uint8_t)effect.type & 0xf))
-			{
-				Engine::Functions::Action::RemoveEffectEntity(this->side, this->index, i);
-				return;
-			}
-		}
-
+		uint16_t sourceIntId = Engine::Functions::CardProperty::GetCardIntId(effect.sourceID);
+		Engine::Functions::Action::QueueCommand((this->side << 15) | 0x87, sourceIntId, (this->index << 8) | this->side, 0x0100);
 	}
 	void Zone::Set()
 	{
@@ -230,6 +222,8 @@ namespace YGO
 		bool inOwnersControl = this->card().owner() == this->side;
 
 		zone.stateFlags = (zone.stateFlags & ~1u) | (inOwnersControl ? 1u : 0u);
+
+		Engine::Functions::Action::SetZoneStateFlag(this->side, this->index, 0x10, inOwnersControl ? 1u : 0u);
 	}
 	void Zone::ShuffleIntoDeck()
 	{
@@ -335,12 +329,13 @@ namespace YGO
 		if (spriteIndex > -1)
 		{
 			auto duel = Engine::Structures::Duel::getDuel();
-			for (size_t i = 0; i < duel->players[this->side].cardZones[this->index].effectCount; i++)
+			const auto& zone = duel->players[this->side].cardZones[this->index];
+			for (size_t i = 0; i < zone.effectCount; i++)
 			{
-				auto zoneEffect = duel->players[this->side].cardZones[this->index].zoneEffects[i];
-				if ((zoneEffect.type & 0xf) == 0xe && zoneEffect.value == spriteIndex)
+				if ((zone.zoneEffects[i].type & 0xf) == 0xe && zone.zoneEffects[i].value == spriteIndex)
 				{
-					Engine::Functions::Action::RemoveEffectEntity(this->side, this->index, i);
+					uint16_t sourceIntId = zone.zoneEffectIDs[i];
+					Engine::Functions::Action::QueueCommand((this->side << 15) | 0x87, sourceIntId, (this->index << 8) | this->side, 0x0100);
 					return;
 				}
 			}
@@ -410,14 +405,13 @@ namespace YGO
 	}
 	bool Zone::WasSummonedThisTurn()
 	{
-		for (int i = 0; i < this->effectCount(); i++)
-		{
-			if (this->effect(i).sourceID == Shared::Cards::EARTHBOUND_SPIRIT)
-			{
-				return true;
-			}
-		}
-		return false;
+		auto duel = Engine::Structures::Duel::getDuel();
+		return duel->players[this->side].cardZones[this->index].WasSummonedThisTurn();
+	}
+	bool Zone::WasSpecialSummoned()
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		return duel->players[this->side].cardZones[this->index].WasSpecialSummoned();
 	}
 	void Zone::ResetAttackedThisTurn()
 	{

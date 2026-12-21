@@ -54,4 +54,6 @@ namespace Engine::Addresses::Functions::Action
 	inline constexpr uintptr_t DESTROY_EFFECT = 0x00585C10;
 	inline constexpr uintptr_t TARGET_FIELD_CARD = 0x00596570;
 	inline constexpr uintptr_t INITIATE_INTERACTION = 0x005bcce0;
+	inline constexpr uintptr_t SET_PLAYER_STATE_FLAG = 0x00579880;
+	inline constexpr uintptr_t SET_ZONE_STATE_FLAG = 0x005798e0;
 }

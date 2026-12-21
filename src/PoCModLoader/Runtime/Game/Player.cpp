@@ -253,9 +253,8 @@ namespace YGO
 	}
 	void Player::SetNormalSummonedThisTurn(bool summoned)
 	{
-		auto duel = Engine::Structures::Duel::getDuel();
-		if (summoned) duel->players[this->playerIndex].playerZone.stateFlags |= 0x20000;
-		else duel->players[this->playerIndex].playerZone.stateFlags &= ~0x20000;
+		// flagIdx 0x11 -> |= 0x20000
+		Engine::Functions::Action::SetPlayerStateFlag(this->playerIndex, 0x11, summoned);
 	}
 	bool Player::NormalSummonedThisTurn()
 	{

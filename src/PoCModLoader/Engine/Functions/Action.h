@@ -72,4 +72,6 @@ namespace Engine::Functions::Action
 	uint32_t DestroyEffect(uint32_t* param, uint32_t* param2, int param3);
 	uint32_t TargetFieldCard(uint32_t* param, int param2, int param3);
 	void InitiateInteraction(uint8_t playerIdx, uint8_t mode, uint16_t arg0, uint16_t arg1);
+	void SetPlayerStateFlag(uint32_t playerIdx, uint32_t flagIdx, uint32_t value);
+	void SetZoneStateFlag(uint32_t side, uint32_t zone, uint32_t flagIdx, uint32_t value);
 }

@@ -8,7 +8,6 @@ namespace Runtime::Patch::Battle
 	{
 		void __stdcall Dispatch_AfterDamageCalculation()
 		{
-			if (!YGO::Duel::IsLocalAuthority) return;
 			for (const auto& event : Runtime::Registry::GetAfterDamageCalculationEvents())
 			{
 				event();

@@ -33,13 +33,10 @@ namespace Runtime::Patch::Chain
 					}
 				}
 			}
-			if (YGO::Duel::IsLocalAuthority())
+			for (const auto& event : Runtime::Registry::GetEffectActivatedEvents())
 			{
-				for (const auto& event : Runtime::Registry::GetEffectActivatedEvents())
-				{
-					YGO::EffectContext ctx(source);
-					event(&ctx, respondingSide);
-				}
+				YGO::EffectContext ctx(source);
+				event(&ctx, respondingSide);
 			}
 
 			return skip;

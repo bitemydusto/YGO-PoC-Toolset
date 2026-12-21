@@ -8,7 +8,6 @@ namespace Runtime::Patch::Event
 	{
 		void __stdcall Dispatch_Phase(uint32_t phase)
 		{
-			if (!YGO::Duel::IsLocalAuthority()) return;
 			auto& hooks = Runtime::Registry::GetPhaseHooks();
 			if (phase == 0)
 			{

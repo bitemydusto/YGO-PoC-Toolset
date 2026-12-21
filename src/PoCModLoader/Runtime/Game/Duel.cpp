@@ -36,6 +36,8 @@ namespace YGO
 	}
 	bool Duel::IsLocalAuthority()
 	{
+		bool online = (*(uint8_t*)Engine::Addresses::Data::GameState::TURN_INFO & 0x10) != 0;
+		if (!online) return true;
 		return Duel::getLocalPlayer().playerIndex == 0;
 	}	
 	void Duel::ShowDialog(const char* dlgText, Shared::Types::DialogMode mode, uint16_t cardID)

@@ -25,6 +25,7 @@ namespace Runtime::Patch::Render
 
 			if (place > 10) return;
 
+			// Reading the duel data uses the absolute side: only the screen is mirrored, not the data
 			uint8_t* zone = (uint8_t*)(0x00A55D64 + side * 0xd44 + 0x10 + place * 0x90);
 			uint16_t intId = *(uint16_t*)(zone) & 0xfff;
 			uint16_t status = *(uint8_t*)(zone + 0x6);
@@ -38,20 +39,23 @@ namespace Runtime::Patch::Render
 			int* atlas = *(int**)0x005F2FD8;
 			if (!atlas) return;
 
-			int x = *(int*)(actor + 0x30) - 15 * (1 - (2 * side));
-			int y = *(int*)(actor + 0x34) + 65 * (1 - (2 * side));
+			// Which way the zone faces on *this* screen: the local player's zones are at the bottom.
+			// Single player: the local player is side 1. Online: it can be either side.
+			int local = *(uint8_t*)0x00A54E5C & 1;
+			int screenSide = side ^ local;      // 0 = bottom (own field), 1 = top (opponent's field)
+			int dir = 2 * screenSide - 1;       // -1 for the own field, +1 for the opponent's
+
+			int x = *(int*)(actor + 0x30) - 15 * dir;
+			int y = *(int*)(actor + 0x34) + 65 * dir;
 
 			constexpr int COLS = 3;       // counters per row
 			constexpr int STEP_X = 24;    // distance between icons, tune in game
 			constexpr int STEP_Y = 18;    // distance between rows
-			int dir = 1 - 2 * side;
 
 			x += (slot % COLS) * STEP_X * dir;
 			y += (slot / COLS) * STEP_Y * dir;
 
-			int local = *(uint8_t*)0x00A54E5C & 1;
-			int flip = ((~local & 1) ^ (~side & 1)) * -2 + 1;
-			y += flip * ((*(int*)0x005F3008) / 2 - 5);
+			y -= dir * ((*(int*)0x005F3008) / 2 - 5);
 
 			int id = spriteIndex;
 

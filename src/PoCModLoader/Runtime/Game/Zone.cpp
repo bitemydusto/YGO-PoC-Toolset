@@ -325,7 +325,6 @@ namespace YGO
 			uint16_t id = Engine::Functions::CardProperty::GetCardId(((EffectBlock*)Duel::currentEffectBlock)->GetIntID());
 			Runtime::Operations::Actions::AddZoneEffect(this->side, this->index, id, effectPack);
 			return;
-
 		}
 
 		Shared::Logger::Log("Failed to add counter, could not find \"" + std::string(counterName) + "_counter.bmp\" in data/j/duel/card/card.txt");

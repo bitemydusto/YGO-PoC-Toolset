@@ -176,6 +176,7 @@
     <ClCompile Include="Loader\DllMain.cpp" />
     <ClCompile Include="Loader\ModLoader.cpp" />
     <ClCompile Include="Runtime\CardBuilder\CardBuilder.cpp" />
+    <ClCompile Include="Runtime\Effect\EffectCallbacks.cpp" />
     <ClCompile Include="Runtime\Effect\EffectContext.cpp" />
     <ClCompile Include="Runtime\Event\Events.cpp" />
     <ClCompile Include="Runtime\Game\BattleResult.cpp" />

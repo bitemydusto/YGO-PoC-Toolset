@@ -14,6 +14,6 @@ namespace Runtime::Patch::Summon
 		gSpecialSummonTriggerTrampoline = InstallHook(0x005ad62c, 5, SpecialSummonTrigger);
 		gSpecialSummonTriggerTrampoline2 = InstallHook(0x005ad13b, 5, SpecialSummonTrigger);
 
-		gSummonMonsterTrampoline = InstallHook(0x005ad890, 6, SummonMonster);
+		gSummonMonsterTrampoline = InstallHook(0x005ab8da, 9, SummonMonster);
 	}
 }

@@ -42,9 +42,9 @@ namespace Runtime::Patch::Event
 			for (size_t j = 0; j < 5; j++)
 			{
 				auto zone = YGO::Duel::getPlayer(i).zone(j);
-				if (zone.faceUp() && zone.WasSummonedThisTurn())
+				if (Runtime::Registry::GetSpiritMonsters()[zone.card().intId()])
 				{
-					if (Runtime::Registry::GetSpiritMonsters()[zone.card().intId()])
+					if (zone.faceUp() && zone.WasSummonedThisTurn())
 					{
 						Engine::Functions::Action::FlashCardPortrait(i, zone.card().intId(), j);
 						zone.ToHand();

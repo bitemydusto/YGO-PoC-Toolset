@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include "EffectContext.h"
+#include "../Export.h"
 
 namespace YGO
 {
@@ -20,4 +21,6 @@ namespace YGO
 		EffectCallback cost = nullptr;
 		EffectCallback target = nullptr;
 	};
+
+	MOD_API EffectCallbacks* GetEffectCallbacks(uint16_t cardID);
 }

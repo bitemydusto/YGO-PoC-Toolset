@@ -372,6 +372,9 @@
     <ClCompile Include="Runtime\Patch\UI\DeclarationList.cpp">
       <Filter>Runtime\Patch\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Effect\EffectCallbacks.cpp">
+      <Filter>Runtime\Effect</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Addresses\Data\Input.h">

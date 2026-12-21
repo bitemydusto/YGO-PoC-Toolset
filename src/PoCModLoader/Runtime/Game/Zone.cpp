@@ -411,16 +411,13 @@ namespace YGO
 	}
 	bool Zone::WasSummonedThisTurn()
 	{
-		auto duel = Engine::Structures::Duel::getDuel();
-		const auto& zone = duel->players[this->side].cardZones[this->index];
-		for (size_t i = 0; i < zone.effectCount; i++)
+		for (int i = 0; i < this->effectCount(); i++)
 		{
-			if (zone.zoneEffectIDs[i] == Shared::Cards::EARTHBOUND_SPIRIT)
+			if (this->effect(i).sourceID == Shared::Cards::EARTHBOUND_SPIRIT)
 			{
 				return true;
 			}
 		}
-		return false;
 	}
 	void Zone::ResetAttackedThisTurn()
 	{

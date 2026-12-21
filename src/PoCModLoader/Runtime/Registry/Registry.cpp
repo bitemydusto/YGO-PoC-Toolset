@@ -187,6 +187,11 @@ namespace Runtime::Registry
 		script->cost = callbacks.cost ? reinterpret_cast<uintptr_t>(&DispatchCost) : 0;
 		script->target = callbacks.target ? reinterpret_cast<uintptr_t>(&DispatchTarget) : 0;
 	}
+	EffectCallbacks* GetEffectCallbacks(uint16_t cardID)
+	{
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		return &effectCallbacks[idx];
+	}
 	void RegisterZoneNegated(bool(*isNegates)(Zone zone))
 	{
 		zoneNegatedCallbacks.push_back(isNegates);

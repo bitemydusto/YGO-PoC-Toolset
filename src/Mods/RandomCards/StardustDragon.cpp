@@ -84,10 +84,21 @@ namespace
 						auto effect = player.playerZone().effect(k);
 						if (effect.sourceID == STARDUST_DRAGON && effect.param == card.instance())
 						{
-							player.playerZone().RemoveEffect(effect);
 							card.InvokeEffect();
 						}
 					}
+				}
+			}
+		}
+		for (size_t i = 0; i < 2; i++)
+		{
+			auto player = Duel::getPlayer(i);
+			for (int j = 0; j < player.playerZone().effectCount(); j++)
+			{
+				auto effect = player.playerZone().effect(j);
+				if (effect.sourceID == STARDUST_DRAGON)
+				{
+					player.playerZone().RemoveEffect(effect);
 				}
 			}
 		}

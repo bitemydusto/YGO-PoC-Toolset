@@ -25,13 +25,17 @@ namespace Engine::Structures
 		{
 			return (status & 1) == 0;
 		}
-		bool WasSummonedThisTurn()
+		bool WasNormalSummonedThisTurn()
 		{
 			return (stateFlags & 0x10000) != 0;
 		}
 		bool WasSpecialSummoned()
 		{
 			return (stateFlags & 0x8) != 0;
+		}
+		bool CanChangePosition()
+		{
+			return (stateFlags & 0x20000) == 0;
 		}
 		uint8_t GetTurnCounter()
 		{

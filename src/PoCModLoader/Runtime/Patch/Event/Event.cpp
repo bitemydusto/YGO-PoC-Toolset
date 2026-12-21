@@ -23,6 +23,6 @@ namespace Runtime::Patch::Event
 		Runtime::Registry::RegisterAfterDamageCalculation(AfterDamageCalculation);
 
 		// Allow command 0x87 to remove zone effect type 0xe and 0xf
-		Patch::PatchBytes(0x0056ad00, "\x0xf", 1);
+		Patch::PatchBytes(0x0056ad00, "\x0f", 1);
 	}
 }

@@ -70,6 +70,7 @@ namespace YGO
 		bool AttackedThisTurn();
 		bool WasSummonedThisTurn();
 		bool WasSpecialSummoned();
+		bool CanChangePosition();
 
 		void MarkForTribute();
 		void MarkForFusion();

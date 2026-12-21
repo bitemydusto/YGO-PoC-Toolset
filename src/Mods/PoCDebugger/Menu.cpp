@@ -852,8 +852,11 @@ namespace DebugMenu
 					line += " from " + std::string(source ? source : "?") + " (" + std::to_string(effect.sourceID) + ")";
 					m.Info(line);
 				}
-				if (monsterZone) m.Info("Attacked this turn: " + YesNo(zone.AttackedThisTurn()) +
-					"  Summoned this turn (Spirits only): " + YesNo(zone.WasSummonedThisTurn()));
+				if (monsterZone)
+				{
+					m.Info("Attacked this turn: " + YesNo(zone.AttackedThisTurn()));
+					m.Info("Summoned this turn: " + YesNo(zone.WasSummonedThisTurn()) + "  Special Summoned: " + YesNo(zone.WasSpecialSummoned()));
+				}
 				m.Info("Can be targeted: " + YesNo(zone.CanBeTargeted()));
 
 				m.Header("Functions");

@@ -221,9 +221,7 @@ namespace YGO
 		auto& zone = duel->players[this->side].cardZones[this->index];
 		bool inOwnersControl = this->card().owner() == this->side;
 
-		zone.stateFlags = (zone.stateFlags & ~1u) | (inOwnersControl ? 1u : 0u);
-
-		Engine::Functions::Action::SetZoneStateFlag(this->side, this->index, 0x10, inOwnersControl ? 1u : 0u);
+		Engine::Functions::Action::SetZoneStateFlag(this->side, this->index, 0, inOwnersControl ? 1u : 0u);
 	}
 	void Zone::ShuffleIntoDeck()
 	{
@@ -406,12 +404,18 @@ namespace YGO
 	bool Zone::WasSummonedThisTurn()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
-		return duel->players[this->side].cardZones[this->index].WasSummonedThisTurn();
+		return duel->players[this->side].cardZones[this->index].WasNormalSummonedThisTurn() ||
+			(this->WasSpecialSummoned() && !this->CanChangePosition());
 	}
 	bool Zone::WasSpecialSummoned()
 	{
 		auto duel = Engine::Structures::Duel::getDuel();
 		return duel->players[this->side].cardZones[this->index].WasSpecialSummoned();
+	}
+	bool Zone::CanChangePosition()
+	{
+		auto duel = Engine::Structures::Duel::getDuel();
+		return duel->players[this->side].cardZones[this->index].CanChangePosition();
 	}
 	void Zone::ResetAttackedThisTurn()
 	{

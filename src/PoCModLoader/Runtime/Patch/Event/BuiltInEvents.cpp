@@ -12,7 +12,6 @@ namespace Runtime::Patch::Event
 	// Removes the once per turn flags and end-of-turn negation flags from the field and the hard once per turn flags
 	void ResetSpecialFlags()
 	{
-		if (!YGO::Duel::IsLocalAuthority()) return;
 		auto duel = Engine::Structures::Duel::getDuel();
 		for (size_t i = 0; i < 2; i++)
 		{
@@ -26,10 +25,7 @@ namespace Runtime::Patch::Event
 						uint8_t  subType = duel->players[i].cardZones[j].zoneEffects[k].type >> 4;
 						if (type == 0xf && subType < 2)
 						{
-							auto zone = YGO::Duel::getPlayer(i).zone(j);
-							auto effect = zone.effect(k);
-							zone.RemoveEffect(effect);
-
+							Engine::Functions::Action::RemoveEffectEntity(i, j, k);
 						}
 						else k++; // Only increment k if we didn't remove an effect, since removing shifts the array down
 					}

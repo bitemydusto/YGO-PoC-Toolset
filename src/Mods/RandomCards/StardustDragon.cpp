@@ -4,8 +4,6 @@ namespace
 {
 	uint16_t STARDUST_DRAGON = 0;
 
-	std::vector<uint32_t> tribtedInstances;
-
 	bool Effect_StardustDragon(int& state, EffectContext* self, EffectContext* target)
 	{
 		if (self->sourceCard().getLocation() == Location::GRAVE)
@@ -64,7 +62,8 @@ namespace
 	{
 		if (self->sourceCard().getLocation() != Location::GRAVE)
 		{
-			tribtedInstances.push_back(self->sourceCard().instance());
+			ZoneEffect effect = ZoneEffect::PermanentEffect(STARDUST_DRAGON, self->sourceCard().instance());
+			self->sourcePlayer().playerZone().AddEffect(effect);
 			self->sourceZone().Tribute();
 		}
 
@@ -80,17 +79,18 @@ namespace
 				auto card = player.grave(j);
 				if (card.id() == STARDUST_DRAGON && card.WasProperlySummoned())
 				{
-					for (auto inst : tribtedInstances)
+					for (int k = 0; k < player.playerZone().effectCount(); k++)
 					{
-						if (card.instance() == inst)
+						auto effect = player.playerZone().effect(k);
+						if (effect.sourceID == STARDUST_DRAGON && effect.param == card.instance())
 						{
+							player.playerZone().RemoveEffect(effect);
 							card.InvokeEffect();
 						}
 					}
 				}
 			}
 		}
-		tribtedInstances.clear();
 	}
 }
 

@@ -37,6 +37,9 @@ namespace YGO
 		Zone monsterZone(uint8_t index);
 		Zone spellTrapZone(uint8_t index);
 		Zone fieldSpellZone();
+		// Extra zone representing the player itself
+		// Works like any other zone, used for tracking effects applied to the player, and other flags
+		Zone playerZone();
 
 		Card hand(uint8_t index);
 		Card deck(uint8_t index);
@@ -75,6 +78,7 @@ namespace YGO
 		std::vector<Coin> TripleToss(int zoneIdx = -1);
 		void DeclareCard(Shared::Types::DeclarationCategory category);
 		uint16_t DeclaredCard();
+
 
 		
 		bool CanSummon();

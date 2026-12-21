@@ -80,6 +80,10 @@ namespace YGO
 	{
 		return Zone(this->playerIndex, 10);
 	}
+	Zone Player::playerZone()
+	{
+		return Zone(this->playerIndex, 11);
+	}
 	Card Player::hand(uint8_t index)
 	{
 		auto duel = Engine::Structures::Duel::getDuel();

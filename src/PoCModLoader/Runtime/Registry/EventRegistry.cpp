@@ -24,9 +24,9 @@ namespace Runtime::Registry
 		}
 	}
 
-	void RegisterPhaseEvent(Shared::Types::Phase phase, PhaseEvent event)
+	void RegisterPhaseEvent(Shared::Types::Phase phase, PhaseEvent event, bool onBothComputers = false)
 	{
-		phaseHooks.push_back({ phase, event, false });
+		phaseHooks.push_back({ phase, event, false, onBothComputers });
 	}
 	std::vector<PhaseHook>& GetPhaseHooks() { return phaseHooks; }
 

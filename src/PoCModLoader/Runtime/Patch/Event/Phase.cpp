@@ -19,10 +19,13 @@ namespace Runtime::Patch::Event
 
 			for (auto& hook : hooks)
 			{
-				if (static_cast<uint32_t>(hook.phase) == phase && !hook.resolved)
+				if (hook.onBothComputers || YGO::Duel::IsLocalAuthority())
 				{
-					hook.resolved = true;
-					hook.event();
+					if (static_cast<uint32_t>(hook.phase) == phase && !hook.resolved)
+					{
+						hook.resolved = true;
+						hook.event();
+					}
 				}
 			}
 		}

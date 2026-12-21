@@ -18,8 +18,9 @@ namespace Runtime::Registry
 		Shared::Types::Phase phase;
 		PhaseEvent event;
 		bool resolved;
+		bool onBothComputers;
 	};
-	void RegisterPhaseEvent(Shared::Types::Phase phase, PhaseEvent event);
+	void RegisterPhaseEvent(Shared::Types::Phase phase, PhaseEvent event, bool onBothComputers = false);
 	std::vector<PhaseHook>& GetPhaseHooks();
 
 	// A monster is being summoned

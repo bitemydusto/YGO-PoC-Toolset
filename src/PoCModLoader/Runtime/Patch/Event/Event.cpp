@@ -17,7 +17,7 @@ namespace Runtime::Patch::Event
 
 		// Both are end phase events, they run before the events registered by the mods
 		Runtime::Registry::RegisterPhaseEvent(Shared::Types::Phase::EndPhase, ReturnSpiritsToHand);
-		Runtime::Registry::RegisterPhaseEvent(Shared::Types::Phase::EndPhase, ResetSpecialFlags);
+		Runtime::Registry::RegisterPhaseEvent(Shared::Types::Phase::EndPhase, ResetSpecialFlags, true);
 
 		Runtime::Registry::RegisterSummonEvent(OnSummon);
 		Runtime::Registry::RegisterAfterDamageCalculation(AfterDamageCalculation);

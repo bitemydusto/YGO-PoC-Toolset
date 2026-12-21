@@ -6,7 +6,6 @@ namespace YGO::Event
 {
 	void OnPhase(Phase phase, void(*event)())
 	{
-		if (!Duel::IsLocalAuthority()) return;
 		Runtime::Registry::RegisterPhaseEvent(phase, event);
 	}
 	void OnSummon(void(*event)(Zone zone))

@@ -69,5 +69,11 @@ namespace YGO
 		static uint8_t NumberOfCardsInLocation(Location location, std::function<bool(Card card)> filter = [](Card card) { return true; });
 		// Returns the result of the last battle
 		static BattleResult BattleResult();
+		static uint8_t ChainStackCount();
+		// Indexed from 1 to ChainStackCount()
+		static EffectContext ChainStack(uint8_t chainLink);
+		// Indexed from 0 to EffectQueueCount() - 1
+		static uint8_t EffectQueueCount();
+		static EffectContext EffectQueue(uint8_t index);
 	};
 }

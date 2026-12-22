@@ -7,6 +7,8 @@
 #include "../Operations/Actions.h"
 #include "../Operations/FieldMaskGenerator.h"
 #include "../../Engine/Structures/BattleResult.h"
+#include "../../SDK/Effect/EffectContext.h"
+#include "../../Engine/Structures/EffectBlock.h"
 
 namespace YGO
 {
@@ -278,6 +280,26 @@ namespace YGO
 		
 		YGO::BattleResult result(raw);
 		return result;
+	}
+	uint8_t Duel::ChainStackCount()
+	{
+		return *(uint8_t*)Engine::Addresses::Data::GameState::CHAIN_STACK_COUNT;
+	}
+	EffectContext Duel::ChainStack(uint8_t chainLink)
+	{
+		auto chainStack = (Engine::Structures::EffectBlock*)Engine::Addresses::Data::GameState::CHAIN_STACK;
+
+		return EffectContext((uint8_t*)&chainStack[chainLink - 1]);
+	}
+	uint8_t Duel::EffectQueueCount()
+	{
+		return *(uint8_t*)Engine::Addresses::Data::GameState::EFFECT_QUEUE_COUNT;
+	}
+	EffectContext Duel::EffectQueue(uint8_t index)
+	{
+		auto effectQueue = (Engine::Structures::EffectBlock*)Engine::Addresses::Data::GameState::EFFECT_QUEUE;
+
+		return EffectContext((uint8_t*)&effectQueue[index]);
 	}
 
 }

@@ -37,5 +37,8 @@ namespace Engine::Addresses::Data::GameState
 	inline constexpr uintptr_t SIDE_INFO = 0x00A54E5C;
 	// Bit 1 is cleared when a custom summon state machine finishes
 	inline constexpr uintptr_t SUMMON_RUNNING_FLAGS = 0x00a57804;
-
+	inline constexpr uintptr_t CHAIN_STACK_COUNT = 0x00a55c80;
+	inline constexpr uintptr_t CHAIN_STACK = 0x00a55b40;
+	inline constexpr uintptr_t EFFECT_QUEUE_COUNT = 0x00a55c84;
+	inline constexpr uintptr_t EFFECT_QUEUE = 0x00a558c0;
 }

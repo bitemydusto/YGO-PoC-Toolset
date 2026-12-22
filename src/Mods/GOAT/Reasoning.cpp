@@ -16,15 +16,16 @@ namespace
 
 		// Declaring side
 		auto player = self->sourcePlayer().opponent();
+		auto pDeclaring = self->sourcePlayer();
 		switch (state)
 		{
 			case 0:
 			{
-				if (player.isAI())
+				if (pDeclaring.isAI())
 				{
 					reasoningLevel = 0;
-					reasoningLevel += player.RollDice();
-					reasoningLevel += player.RollDice();
+					reasoningLevel += pDeclaring.RollDice();
+					reasoningLevel += pDeclaring.RollDice();
 
 					state = 5;;
 				}
@@ -157,7 +158,7 @@ namespace
 	void OnEffectActivated(EffectContext* ctx, uint8_t respondingSide)
 	{
 		auto card = ctx->sourceCard();
-		if (card.id() == REASONING && ctx->sourcePlayer().playerIndex != respondingSide)
+		if (Duel::ChainStackCount() == 1 && card.id() == REASONING && ctx->sourcePlayer().playerIndex != respondingSide)
 		{
 			ctx->Chain(card, ctx->sourcePlayer().opponent());
 		}

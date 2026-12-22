@@ -74,4 +74,5 @@ namespace Engine::Functions::Action
 	void InitiateInteraction(uint8_t playerIdx, uint8_t mode, uint16_t arg0, uint16_t arg1);
 	void SetPlayerStateFlag(uint32_t playerIdx, uint32_t flagIdx, uint32_t value);
 	void SetZoneStateFlag(uint32_t side, uint32_t zone, uint32_t flagIdx, uint32_t value);
+	void ShuffleHand(uint32_t playerIdx);
 }

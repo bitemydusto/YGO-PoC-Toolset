@@ -221,4 +221,8 @@ namespace Engine::Functions::Action
 	{
 		reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t, uint32_t, uint32_t)>(Addresses::Functions::Action::SET_ZONE_STATE_FLAG)(side, zone, flagIdx, value);
 	}
+	void ShuffleHand(uint32_t playerIdx)
+	{
+		reinterpret_cast<void(__cdecl*)(uint32_t)>(Addresses::Functions::Action::SHUFFLE_HAND)(playerIdx);
+	}
 }

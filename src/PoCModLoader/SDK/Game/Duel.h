@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "Zone.h"
 #include "Card.h"
+#include "../Effect/EffectContext.h"
 #include "BattleResult.h"
 #include "../../Shared/Types/Types.h"
 #include "../../Shared/Structures/DialogResult.h"

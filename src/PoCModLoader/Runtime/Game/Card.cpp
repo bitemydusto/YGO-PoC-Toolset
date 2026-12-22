@@ -152,11 +152,13 @@ namespace YGO
 	void Card::Move(Location dest)
 	{
 		if (this->isNull() || this->location == Location::MONSTERZONE || this->location == Location::SPELLTRAPZONE || this->location == Location::FIELDZONE) return;
+		if (this->location == dest) return;
 
 		uint32_t srcPack = ((uint32_t)this->instance() << 8) | ((uint8_t)this->location << 1) | (this->owner());
 		uint32_t destPack = ((uint8_t)dest << 1) | this->owner();
 
 		Engine::Functions::Action::QueueCommand(0x8E, srcPack, destPack, 0);
+		if (dest == Location::HAND) Engine::Functions::Action::ShuffleHand(this->side);
 	}
 	void Card::Move(uint8_t side, uint8_t zone)
 	{

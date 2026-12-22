@@ -56,4 +56,5 @@ namespace Engine::Addresses::Functions::Action
 	inline constexpr uintptr_t INITIATE_INTERACTION = 0x005bcce0;
 	inline constexpr uintptr_t SET_PLAYER_STATE_FLAG = 0x00579880;
 	inline constexpr uintptr_t SET_ZONE_STATE_FLAG = 0x005798e0;
+	inline constexpr uintptr_t SHUFFLE_HAND = 0x00579730;
 }

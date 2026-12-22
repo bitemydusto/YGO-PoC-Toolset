@@ -78,10 +78,27 @@ namespace Browser::Lobby
 			AddChat({}, text);
 		}
 
+		// Fingerprint of the unmodified stock library (CARD_ID.bin / CARD_IntID.bin / CARD_Prop.bin from data.dat).
+		// Players without an unpacked library use these stock cards, so they get this value.
+		constexpr const char* StockFingerprint = "42b395587dbbe154";
+
 		// FNV-1a over the card data the duel depends on, so only players with the same card library can play together.
 		// Names and descriptions are left out: they differ by language.
 		std::string ComputeFingerprint()
 		{
+			static const char* const Files[] = { "CARD_ID.bin", "CARD_IntID.bin", "CARD_Prop.bin" };
+
+			// No (complete) unpacked library: the game uses the stock cards from data.dat
+			for (const char* name : Files)
+			{
+				DWORD attributes = GetFileAttributesA((std::string("data\\bin#\\") + name).c_str());
+				if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_DIRECTORY))
+				{
+					Logf("No unpacked card library ({} missing in data\\bin#\\), using the stock fingerprint", name);
+					return StockFingerprint;
+				}
+			}
+
 			uint64_t hash = 14695981039346656037ull;
 			auto mix = [&hash](const void* data, size_t size)
 				{
@@ -89,22 +106,24 @@ namespace Browser::Lobby
 					for (size_t i = 0; i < size; i++) { hash ^= bytes[i]; hash *= 1099511628211ull; }
 				};
 
-			static const char* const Files[] = { "CARD_ID.bin", "CARD_IntID.bin", "CARD_Prop.bin" };
-
 			std::vector<char> buffer(64 * 1024);
-			size_t found = 0;
 			for (const char* name : Files)
 			{
 				mix(name, strlen(name));
 				FILE* file = nullptr;
-				if (fopen_s(&file, (std::string("data\\bin#\\") + name).c_str(), "rb") != 0 || !file) continue;
-				found++;
+				if (fopen_s(&file, (std::string("data\\bin#\\") + name).c_str(), "rb") != 0 || !file)
+				{
+					Logf("Warning: could not read data\\bin#\\{}, using the stock fingerprint", name);
+					return StockFingerprint;
+				}
 				size_t read;
 				while ((read = fread(buffer.data(), 1, buffer.size(), file)) > 0) mix(buffer.data(), read);
 				fclose(file);
 			}
-			if (found == 0) Log("Warning: no card data files found in data\\bin#\\ for the library fingerprint");
-			return std::format("{:016x}", hash);
+
+			std::string fingerprint = std::format("{:016x}", hash);
+			Logf("Library fingerprint: {}", fingerprint);
+			return fingerprint;
 		}
 
 		const char* StateName(Session::PlayerState state)

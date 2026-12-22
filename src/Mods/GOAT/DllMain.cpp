@@ -27,7 +27,7 @@ void Start()
     Install_LavaGolem();
     Install_Mirage();
     Install_Tribe();
-    //Install_Reasoning();
+    Install_Reasoning();
     Install_MonsterGate();
     Install_SakuretsuArmor();
     Install_DarkPaladin();

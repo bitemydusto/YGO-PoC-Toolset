@@ -19,7 +19,7 @@ void Install_Metamorphosis();
 void Install_LavaGolem();
 void Install_Mirage();
 void Install_Tribe();
-//void Install_Reasoning();
+void Install_Reasoning();
 void Install_MonsterGate();
 void Install_SakuretsuArmor();
 void Install_DarkPaladin();

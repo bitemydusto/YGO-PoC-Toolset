@@ -49,6 +49,6 @@ Projects:
 * The repo contains a backend for handling online play and a server browser that uses it
 * After joining a lobby, players are able to connect to each other using the game's built-in online menu
  
-  [Release](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fbrowser%2Fv0.1.0)
+  [Release](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fbrowser%2Fv0.1.1)
 
 	![Browser](assets/browser.PNG)

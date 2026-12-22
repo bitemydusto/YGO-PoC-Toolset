@@ -40,7 +40,7 @@ Projects:
   6. Move the folder back to the game's folder if you've moved it
   7. Place the DLL mod into the "mods" folder
 # Mods:
-[GOAT](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fgoat%2Fv1.1)
+[GOAT](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fgoat%2Fv1.2)
 
 [God Cards](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fgodcards%2Fv1.3)
 

@@ -12,6 +12,7 @@ namespace
 
 	void DrawAfterDamageDealt()
 	{
+		if (!Duel::IsLocalAuthority()) return;
 		auto battleResult = Duel::BattleResult();
 
 		for (int i = 0; i < 2; i++)

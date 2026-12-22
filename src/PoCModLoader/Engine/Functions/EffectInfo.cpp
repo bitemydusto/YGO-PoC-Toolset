@@ -11,6 +11,10 @@ namespace Engine::Functions::Effect
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(Engine::Structures::EffectBlock*, Engine::Structures::EffectBlock*)>(Addresses::Functions::Effect::CAN_CARD_RESPOND)(self, source);
 	}
+	uint32_t CanHandCardRespond(Engine::Structures::EffectBlock* target, uint32_t respondingSide, uint32_t handIdx)
+	{
+		return reinterpret_cast<uint32_t(__cdecl*)(Engine::Structures::EffectBlock*, uint32_t, uint32_t)>(Addresses::Functions::Effect::CAN_HAND_CARD_RESPOND)(target, respondingSide, handIdx);
+	}
 	uint32_t IsCardProhibited(uint32_t cardIntID, uint32_t param2)
 	{
 		return reinterpret_cast<uint32_t(__cdecl*)(uint32_t, uint32_t)>(Addresses::Functions::Effect::IS_CARD_PROHIBITED)(cardIntID, param2);

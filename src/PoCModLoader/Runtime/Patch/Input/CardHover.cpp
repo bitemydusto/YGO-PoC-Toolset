@@ -2,6 +2,7 @@
 #include "../../Registry/CardFlags.h"
 #include "../../Registry/SummonRegistry.h"
 #include "../../../Engine/Structures/Duel.h"
+#include "../../../Engine/Structures/EffectBlock.h"
 #include "../../../Engine/Addresses/Data/Input.h"
 #include "../../../Shared/Types/Types.h"
 #include "../Summon/Summon.h"
@@ -10,6 +11,21 @@ namespace Runtime::Patch::Input
 {
 	namespace
 	{
+		bool CanActivateFromGrave(uint8_t side, uint8_t index)
+		{
+			auto& card = Engine::Structures::Duel::getDuel()->players[side].grave[index];
+			uint16_t intID = card.GetIntID();
+			if (!Runtime::Registry::GetActivatableGraveCards()[intID]) return false;
+
+			auto condition = reinterpret_cast<uint32_t(__cdecl*)(unsigned int*, unsigned int*, unsigned int)>(Runtime::Registry::GetEffectScripts()[intID].condition);
+			if (!condition) return true;
+
+			Engine::Structures::EffectBlock block;
+			block.BuildId(intID);
+			block.BuildProperties(side, (uint8_t)Shared::Types::Location::GRAVE, 0, 0, 0);
+			block.BuildFlags(0, 0, card.GetInstance(), 0);
+			return condition((unsigned int*)&block, nullptr, 0) != 0;
+		}
 
 		uint32_t __stdcall Dispatch_CardHover()
 		{
@@ -66,12 +82,9 @@ namespace Runtime::Patch::Input
 			}
 			else if (selectedLocation == static_cast<uint8_t>(Location::GRAVE))
 			{
-				if (duel->players[localSide].cardsInGrave == 0) return false;
-
 				for (size_t i = 0; i < duel->players[localSide].cardsInGrave; i++)
 				{
-					uint16_t cardIntID = duel->players[localSide].grave[i].GetIntID();
-					if (Runtime::Registry::GetActivatableGraveCards()[cardIntID])
+					if (CanActivateFromGrave(localSide, i))
 					{
 						return 2;
 					}

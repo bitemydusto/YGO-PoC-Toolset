@@ -9,6 +9,7 @@ namespace Engine::Functions::Effect
 	uint32_t GetSpellSpeed(uint16_t intID);
 	// Returns non-zero if the card described by "self" can respond to the effect described by "source"
 	uint32_t CanCardRespond(Engine::Structures::EffectBlock* self, Engine::Structures::EffectBlock* source);
+	uint32_t CanHandCardRespond(Engine::Structures::EffectBlock* target, uint32_t respondingSide, uint32_t handIdx);
 	uint32_t IsCardProhibited(uint32_t cardIntID, uint32_t param2);
 	// Returns the number of effect entities of the given type on the zone
 	int HasEffectEntry(uint32_t side, uint32_t zone, uint32_t effectID);

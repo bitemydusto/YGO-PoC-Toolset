@@ -18,19 +18,12 @@ namespace Runtime::Patch::Chain
 
 			bool skip = false;
 
-			for (size_t i = 0; i < duel->players[respondingSide].cardsInHand; i++)
+			for (size_t i = 0; i < duel->players[respondingSide].cardsInHand && !skip; i++)
 			{
 				uint16_t cardIntID = duel->players[respondingSide].hand[i].GetIntID();
 				if (Engine::Functions::Effect::GetSpellSpeed(cardIntID) > 1)
 				{
-					Engine::Structures::EffectBlock self;
-					self.BuildId(cardIntID);
-					self.BuildProperties(respondingSide, static_cast<uint8_t>(Shared::Types::Location::HAND), 0, 0, 0);
-					self.BuildFlags(0, 0, duel->players[respondingSide].hand[i].GetInstance(), 0);
-					if (Engine::Functions::Effect::CanCardRespond(&self, source))
-					{
-						skip = true;
-					}
+					skip = Engine::Functions::Effect::CanHandCardRespond(source, respondingSide, i) != 0;
 				}
 			}
 			for (const auto& event : Runtime::Registry::GetEffectActivatedEvents())

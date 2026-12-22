@@ -152,6 +152,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AirknightParshath.cpp" />
     <ClCompile Include="Breaker.cpp" />
     <ClCompile Include="Chaos.cpp" />
     <ClCompile Include="DarkPaladin.cpp" />

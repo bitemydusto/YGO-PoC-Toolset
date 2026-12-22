@@ -31,4 +31,5 @@ void Start()
     Install_MonsterGate();
     Install_SakuretsuArmor();
     Install_DarkPaladin();
+	Install_AirknightParshath();
 }

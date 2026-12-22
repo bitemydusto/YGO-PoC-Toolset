@@ -68,7 +68,7 @@ namespace Runtime::Patch::Event
 			if (attacker.currentATK() > defender.currentDEF())
 			{
 				auto piercingCallback = Runtime::Registry::GetPiercingCallbacks(attacker.card().id());
-				if (piercingCallback && piercingCallback(attacker))
+				if (piercingCallback && piercingCallback(attacker) && !attacker.IsNegated())
 				{
 					uint16_t damage = attacker.currentATK() - defender.currentDEF();
 					battleResult.defender().setDamage(damage);

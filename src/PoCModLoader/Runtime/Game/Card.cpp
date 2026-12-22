@@ -158,7 +158,17 @@ namespace YGO
 		uint32_t destPack = ((uint8_t)dest << 1) | this->owner();
 
 		Engine::Functions::Action::QueueCommand(0x8E, srcPack, destPack, 0);
-		if (dest == Location::HAND) Engine::Functions::Action::ShuffleHand(this->side);
+		if (dest == Location::HAND)
+		{
+			if (this->location == Location::DECK)
+			{
+				uint32_t sideBit = this->owner() ? 0x8000u : 0u;
+				uint8_t handIdx = Engine::Structures::Duel::getDuel()->players[this->owner()].cardsInHand;
+
+				Engine::Functions::Action::QueueCommand(sideBit | 0x1F, this->id(), handIdx, 0);
+			}
+			Engine::Functions::Action::SetPlayerStateFlag(this->owner(), 4, 1);
+		}
 	}
 	void Card::Move(uint8_t side, uint8_t zone)
 	{

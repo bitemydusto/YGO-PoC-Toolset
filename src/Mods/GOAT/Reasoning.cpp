@@ -26,7 +26,7 @@ namespace
 					reasoningLevel += player.RollDice();
 					reasoningLevel += player.RollDice();
 
-					return 0x7b;
+					state = 5;;
 				}
 				else
 				{
@@ -130,7 +130,7 @@ namespace
 				{
 					state++;
 				}
-				player.Mill();
+				else player.Mill();
 			}break;
 			case 6:
 			{
@@ -159,7 +159,7 @@ namespace
 		auto card = ctx->sourceCard();
 		if (card.id() == REASONING && ctx->sourcePlayer().playerIndex != respondingSide)
 		{
-			ctx->Chain(card);
+			ctx->Chain(card, ctx->sourcePlayer().opponent());
 		}
 	}
 }

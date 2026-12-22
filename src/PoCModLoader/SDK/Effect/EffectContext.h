@@ -33,6 +33,7 @@ namespace YGO
 		void NegateActivation(bool destroy);
 		// Chain the specified card's effect to the current effect
 		void Chain(Card chainCard);
+		void Chain(Card chainCard, Player chainedBy);
 
 	private:
 		void* _block = nullptr;

@@ -30,6 +30,7 @@ namespace YGO
 		void (*customSpecialSummonTrigger)(Zone zone) = nullptr;
 		bool hasSentToGraveTrigger = false;
 		void (*customSentToGraveTrigger)(Zone zone) = nullptr;
+		bool hasDamageInflictedTrigger = false;
 		bool hasSynchroSummonTrigger = false;
 		bool isActivatable = false;
 		bool isActivatableGrave = false;

@@ -103,6 +103,11 @@ namespace YGO
 		definition.hasSentToGraveTrigger = true;
 		return *this;
 	}
+	CardBuilder& CardBuilder::DamageInflictedTrigger()
+	{
+		definition.hasDamageInflictedTrigger = true;
+		return *this;
+	}
 	CardBuilder& CardBuilder::CustomSentToGraveTrigger(void(*event)(Zone zone))
 	{
 		definition.customSentToGraveTrigger = event;
@@ -387,6 +392,10 @@ namespace YGO
 		if (definition.hasSentToGraveTrigger || definition.customSentToGraveTrigger)
 		{
 			Runtime::Registry::RegisterSentToGraveTrigger(this->definition.cardID, this->definition.customSentToGraveTrigger);
+		}
+		if (definition.hasDamageInflictedTrigger)
+		{
+			Runtime::Registry::RegisterDamageInflictedTrigger(this->definition.cardID);
 		}
 		if (definition.piercingCondition)
 		{

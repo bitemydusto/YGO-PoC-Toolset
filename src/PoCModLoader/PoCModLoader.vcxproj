@@ -191,6 +191,7 @@
     <ClCompile Include="Runtime\Patch\Battle\Battle.cpp" />
     <ClCompile Include="Runtime\Patch\Battle\CanMonsterAttack.cpp" />
     <ClCompile Include="Runtime\Patch\Battle\LosingBattle.cpp" />
+    <ClCompile Include="Runtime\Patch\Battle\OnBattleDamageInflicted.cpp" />
     <ClCompile Include="Runtime\Patch\Battle\StatChange.cpp" />
     <ClCompile Include="Runtime\Patch\Chain\CanSideStartChain.cpp" />
     <ClCompile Include="Runtime\Patch\Chain\Chain.cpp" />

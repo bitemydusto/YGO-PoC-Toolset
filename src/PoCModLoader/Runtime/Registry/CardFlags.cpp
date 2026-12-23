@@ -15,6 +15,7 @@ namespace Runtime::Registry
 		bool banishOnLeavingFieldCards[4096] = {};
 		bool normalSummonTriggerCards[4096] = {};
 		bool specialSummonTriggerCards[4096] = {};
+		bool damageInflictedTriggerCards[4096] = {};
 		uint8_t canBeSpecialSummonedByEffect[4096] = {};
 		uint8_t spellSpeeds[4096] = {};
 		uint16_t cardLimits[4096] = {};
@@ -153,4 +154,6 @@ namespace Runtime::Registry
 	{
 		return &responseWindows[cardIntID & 0xFFF];
 	}
+	void RegisterDamageInflictedTrigger(uint16_t cardID) { damageInflictedTriggerCards[IntID(cardID)] = true; }
+	bool* GetDamageInflictedTriggersCards() { return damageInflictedTriggerCards; }
 }

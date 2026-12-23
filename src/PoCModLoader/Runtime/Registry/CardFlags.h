@@ -39,6 +39,9 @@ namespace Runtime::Registry
 	void RegisterSpecialSummonTrigger(uint16_t cardID);
 	bool* GetSpecialSummonTriggerCards();
 
+	void RegisterDamageInflictedTrigger(uint16_t cardID);
+	bool* GetDamageInflictedTriggersCards();
+
 	// 0 = not registered (game default), 1 = can be special summoned by effects, 2 = cannot
 	void RegisterCanBeSpecialSummonedByEffect(uint16_t cardID, bool canBeSpecialSummoned);
 	uint8_t* GetCanBeSpecialSummonedByEffect();

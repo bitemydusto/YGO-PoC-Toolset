@@ -49,6 +49,8 @@ namespace YGO
 		CardBuilder& CustomSpecialSummonTrigger(void(*event)(Zone summonedZone));
 		// Makes the monster trigger its effect when it is sent to the graveyard
 		CardBuilder& SentToGraveTrigger();
+		// Makes the monster trigger its effect when it inflicts battle damage to the opponent
+		CardBuilder& DamageInflictedTrigger();
 		// Runs custom event when the monster is sent to the graveyard
 		CardBuilder& CustomSentToGraveTrigger(void(*event)(Zone zone));
 		// Makes the monster trigger its effect when it is synchro summoned

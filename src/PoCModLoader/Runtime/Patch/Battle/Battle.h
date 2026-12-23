@@ -23,4 +23,7 @@ namespace Runtime::Patch::Battle
 
 	inline void* gStatChangeEquipTrampoline = nullptr;
 	void StatChangeEquip();
+
+	inline void* gOnBattleDamageInflictedTrampoline = nullptr;
+	void OnBattleDamageInflicted();
 }

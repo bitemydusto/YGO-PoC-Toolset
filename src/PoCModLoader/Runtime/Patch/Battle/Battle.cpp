@@ -11,5 +11,6 @@ namespace Runtime::Patch::Battle
 		gAfterDamageCalculationTrampoline = InstallHook(0x00407aae, 5, AfterDamageCalculation);
 		gLosingBattleTrampoline = InstallHook(0x00577c40, 6, LosingBattle);
 		gCanMonsterAttackTrampoline = InstallHook(0x0056b76e, 7, CanMonsterAttack);
+		gOnBattleDamageInflictedTrampoline = InstallHook(0x005785af, 5, OnBattleDamageInflicted);
 	}
 }

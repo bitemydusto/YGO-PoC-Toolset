@@ -40,7 +40,7 @@ Projects:
   6. Move the folder back to the game's folder if you've moved it
   7. Place the DLL mod into the "mods" folder
 # Mods:
-[GOAT](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fgoat%2Fv1.2)
+[GOAT](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fgoat%2Fv1.2.1)
 
 [God Cards](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fgodcards%2Fv1.3)
 
@@ -49,6 +49,6 @@ Projects:
 * The repo contains a backend for handling online play and a server browser that uses it
 * After joining a lobby, players are able to connect to each other using the game's built-in online menu
  
-  [Release](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fbrowser%2Fv0.1.1)
+  [Release](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fbrowser%2Fv0.2.0)
 
 	![Browser](assets/browser.PNG)

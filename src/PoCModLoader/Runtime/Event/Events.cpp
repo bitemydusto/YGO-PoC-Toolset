@@ -23,4 +23,8 @@ namespace YGO::Event
 	{
 		Runtime::Registry::RegisterCardLeavingField(event);
 	}
+	void OnAttackDeclared(void(*event)(Zone attacker, Zone target, bool directAttack))
+	{
+		Runtime::Registry::RegisterAttackDeclared(event);
+	}
 }

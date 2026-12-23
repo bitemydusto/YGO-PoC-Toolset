@@ -70,4 +70,9 @@ namespace YGO
 			if (!side.isAttacker()) return side;
 		}
 	}
+	bool BattleResult::isDirectAttack()
+	{
+		auto battleResult = (Engine::Structures::BattleResult*)this->result;
+		return (battleResult->StateFlags & 4) != 0;
+	}
 }

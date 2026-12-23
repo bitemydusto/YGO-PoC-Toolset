@@ -77,4 +77,8 @@ namespace Runtime::Registry
 
 	void RegisterDestroyedByBattleTrigger(uint16_t cardID, SentToGraveEvent event);
 	SentToGraveTrigger* GetDestroyedByBattleTriggers();
+
+	using AttackDeclaredEvent = void(*)(YGO::Zone attacker, YGO::Zone target, bool directAttack);
+	void RegisterAttackDeclared(AttackDeclaredEvent event);
+	const std::vector<AttackDeclaredEvent>& GetAttackDeclaredEvents();
 }

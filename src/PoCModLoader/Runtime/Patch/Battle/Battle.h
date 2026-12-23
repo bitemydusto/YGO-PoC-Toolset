@@ -26,4 +26,7 @@ namespace Runtime::Patch::Battle
 
 	inline void* gOnBattleDamageInflictedTrampoline = nullptr;
 	void OnBattleDamageInflicted();
+
+	inline void* gAttackDeclaredTrampoline = nullptr;
+	void AttackDeclared();
 }

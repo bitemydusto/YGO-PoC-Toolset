@@ -378,6 +378,9 @@
     <ClCompile Include="Runtime\Patch\Battle\OnBattleDamageInflicted.cpp">
       <Filter>Runtime\Patch\Battle</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Patch\Battle\AttackDeclared.cpp">
+      <Filter>Runtime\Patch\Battle</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Addresses\Data\Input.h">

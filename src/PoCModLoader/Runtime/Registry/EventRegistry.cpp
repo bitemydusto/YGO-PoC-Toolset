@@ -18,6 +18,7 @@ namespace Runtime::Registry
 		std::vector<LeavingFieldEvent> cardLeavingFieldEvents;
 		SentToGraveTrigger sentToGraveTriggers[4096] = {};
 		SentToGraveTrigger destroyedByBattleTriggers[4096] = {};
+		std::vector<AttackDeclaredEvent> attackDeclaredEvents;
 
 
 		uint16_t IntID(uint16_t cardID)
@@ -104,4 +105,7 @@ namespace Runtime::Registry
 		trigger.event = event;
 	}
 	SentToGraveTrigger* GetDestroyedByBattleTriggers() { return destroyedByBattleTriggers; }
+
+	void RegisterAttackDeclared(AttackDeclaredEvent event) { attackDeclaredEvents.push_back(event); }
+	const std::vector<AttackDeclaredEvent>& GetAttackDeclaredEvents() { return attackDeclaredEvents; }
 }

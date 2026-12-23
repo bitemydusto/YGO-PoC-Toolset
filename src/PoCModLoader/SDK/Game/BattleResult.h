@@ -31,6 +31,7 @@ namespace YGO
 		BattleResultSide side(uint8_t index);
 		BattleResultSide attacker();
 		BattleResultSide defender();
+		bool isDirectAttack();
 
 	private:
 		void* result;

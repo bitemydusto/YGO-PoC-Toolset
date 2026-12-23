@@ -17,4 +17,5 @@ namespace YGO::Event
 	MOD_API void AfterDamageCalculation(void(*event)());
 	// The given functions should return true if the rest of the stock checks should be skipped, false otherwise
 	MOD_API void OnCardLeavingField(bool(*event)(Zone zone, Location& destination, bool& destroy, bool& banish, uint16_t sourceCardID));
+	MOD_API void OnAttackDeclared(void(*event)(Zone attacker, Zone target, bool directAttack));
 }

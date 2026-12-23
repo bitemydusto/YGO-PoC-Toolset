@@ -188,6 +188,7 @@
     <ClCompile Include="Runtime\Operations\Actions.cpp" />
     <ClCompile Include="Runtime\Operations\DeclareWindow.cpp" />
     <ClCompile Include="Runtime\Patch\Battle\AfterDamageCalculation.cpp" />
+    <ClCompile Include="Runtime\Patch\Battle\AttackDeclared.cpp" />
     <ClCompile Include="Runtime\Patch\Battle\Battle.cpp" />
     <ClCompile Include="Runtime\Patch\Battle\CanMonsterAttack.cpp" />
     <ClCompile Include="Runtime\Patch\Battle\LosingBattle.cpp" />

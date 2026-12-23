@@ -27,19 +27,18 @@ namespace Runtime::Patch::Event
 	}
 	bool __stdcall Dispatch_DestroyedByBattle(uint16_t cardID, uint32_t playerIdx, uint32_t zoneIdx)
 	{
-		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+		uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID) & 0xFFF;
 		auto& trigger = Runtime::Registry::GetDestroyedByBattleTriggers()[idx];
-		if (!trigger.registered) return false;
+		if (!trigger.registered)
+			return Dispatch_SentToGrave(cardID, playerIdx, zoneIdx);   // "sent to GY" also covers battle
+
 		if (trigger.event != nullptr)
 		{
 			auto zone = YGO::Duel::getPlayer(playerIdx).zone(zoneIdx);
 			trigger.event(zone);
 			return false;
 		}
-		else
-		{
-			return true;
-		}
+		return true;
 	}
 	__declspec(naked) void SentToGrave()
 	{

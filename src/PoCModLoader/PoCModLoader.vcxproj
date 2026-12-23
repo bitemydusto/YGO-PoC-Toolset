@@ -307,6 +307,7 @@
     <ClInclude Include="Runtime\Registry\EventRegistry.h" />
     <ClInclude Include="Runtime\Registry\Registry.h" />
     <ClInclude Include="Runtime\Registry\SummonRegistry.h" />
+    <ClInclude Include="SDK\BanList.h" />
     <ClInclude Include="SDK\CardBuilder\CardBuilder.h" />
     <ClInclude Include="SDK\CardBuilder\CardDefinition.h" />
     <ClInclude Include="SDK\CardBuilder\SummonDefinition.h" />

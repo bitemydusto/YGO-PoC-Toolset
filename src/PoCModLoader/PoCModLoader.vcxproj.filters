@@ -641,5 +641,8 @@
     <ClInclude Include="Shared\Types\DeclarationCategory.h">
       <Filter>Shared\Types</Filter>
     </ClInclude>
+    <ClInclude Include="SDK\BanList.h">
+      <Filter>SDK</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

@@ -5,6 +5,7 @@
 #include "../../SDK/Game/Zone.h"
 #include "../../Shared/Types/Types.h"
 #include "Registry.h"
+#include "../../SDK/Export.h"
 
 // Per-card data that the patches read. Every table is indexed by the card's int ID.
 // The Register functions take the real card ID, the same way the rest of the registry does.
@@ -51,10 +52,10 @@ namespace Runtime::Registry
 	uint8_t* GetSpellSpeeds();
 
 	// Overrides the limit status of the card. Cards that are not overridden use the stock limits.
-	void RegisterCardLimit(uint16_t cardID, Shared::Types::CardLimit limit);
-	uint16_t* GetCardLimits();
+	MOD_API void RegisterCardLimit(uint16_t cardID, Shared::Types::CardLimit limit);
+	MOD_API uint16_t* GetCardLimits();
 	// Loads the stock limit list from the game's memory
-	void LoadStockCardLimits();
+	MOD_API void LoadStockCardLimits();
 
 	using ZoneCondition = bool(*)(YGO::Zone zone);
 	void RegisterUnTargetable(uint16_t cardID, ZoneCondition condition);

@@ -1,4 +1,5 @@
 #include "Lobby.h"
+#include "BanLists.h"
 #include "Config.h"
 #include "Session.h"
 #include "Util.h"
@@ -27,6 +28,8 @@ namespace Browser::Lobby
 		std::atomic<uint32_t> gSelfId = 0;
 		// Set when the server refused us for a reason retrying won't fix (protocol version)
 		std::atomic<bool> gFatal = false;
+		// The ban list in this connection's fingerprint, applied when joining a room
+		std::atomic<int> gConnectionBanList = BanLists::DefaultIndex;
 
 		// The last state sent to the server (ReportSessionState)
 		std::mutex gReportMutex;
@@ -84,7 +87,7 @@ namespace Browser::Lobby
 
 		// FNV-1a over the card data the duel depends on, so only players with the same card library can play together.
 		// Names and descriptions are left out: they differ by language.
-		std::string ComputeFingerprint()
+		std::string ComputeLibraryFingerprint()
 		{
 			static const char* const Files[] = { "CARD_ID.bin", "CARD_IntID.bin", "CARD_Prop.bin" };
 
@@ -123,6 +126,13 @@ namespace Browser::Lobby
 
 			std::string fingerprint = std::format("{:016x}", hash);
 			Logf("Library fingerprint: {}", fingerprint);
+			return fingerprint;
+		}
+
+		// The library doesn't change while the game runs: hash it once
+		const std::string& LibraryFingerprint()
+		{
+			static const std::string fingerprint = ComputeLibraryFingerprint();
 			return fingerprint;
 		}
 
@@ -192,7 +202,12 @@ namespace Browser::Lobby
 			// Room changes worth a line in the chat
 			if (info.id != previous.id)
 			{
-				if (info.id) AddSystemLine(std::format("You joined the room '{}'.", info.name));
+				if (info.id)
+				{
+					AddSystemLine(std::format("You joined the room '{}'.", info.name));
+					// Everyone in the room has this list (it's in the fingerprint the server compared)
+					AddSystemLine(BanLists::Apply(gConnectionBanList));
+				}
 				else if (previous.id) AddSystemLine("You left the room.");
 			}
 			else if (info.id)
@@ -309,7 +324,11 @@ namespace Browser::Lobby
 				url = gUrl;
 				name = gPlayerName;
 			}
-			std::string fingerprint = ComputeFingerprint();
+			// The selected ban list goes into the fingerprint, so the server only matches players with the same list
+			int banList = BanLists::Selected();
+			gConnectionBanList = banList;
+			std::string fingerprint = LibraryFingerprint() + BanLists::FingerprintSuffix(banList);
+			Logf("Lobby: ban list '{}', fingerprint {}", BanLists::Name(banList), fingerprint);
 			gFatal = false;
 
 			while (gRunning)
@@ -406,6 +425,17 @@ namespace Browser::Lobby
 		}
 		gRunning = true;
 		gThread = std::thread(Run);
+	}
+	void Reconnect()
+	{
+		std::string url, name;
+		{
+			std::lock_guard lock(gStateMutex);
+			url = gUrl;
+			name = gPlayerName;
+		}
+		if (!gRunning || url.empty()) return;
+		Connect(url, name);
 	}
 	void Disconnect()
 	{

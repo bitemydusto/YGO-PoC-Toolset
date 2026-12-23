@@ -149,6 +149,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="BanLists.cpp" />
 	<ClCompile Include="BrowserWindow.cpp" />
     <ClCompile Include="Config.cpp" />
     <ClCompile Include="DllMain.cpp" />
@@ -162,6 +163,7 @@
     <ClCompile Include="WebSocket.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="BanLists.h" />
     <ClInclude Include="BrowserWindow.h" />
     <ClInclude Include="Config.h" />
     <ClInclude Include="DPlay8.h" />

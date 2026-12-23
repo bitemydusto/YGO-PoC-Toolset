@@ -39,6 +39,7 @@ namespace Browser
 			WritePrivateProfileStringA("Lobby", "Name", gConfig.playerName.c_str(), ConfigPath);
 			WriteBool("Lobby", "AutoConnect", gConfig.autoConnect);
 			WriteBool("Window", "Show", gConfig.showWindow);
+			WritePrivateProfileStringA("BanList", "Selected", gConfig.banList.c_str(), ConfigPath);
 			Log("Created mods\\PoCBrowser.ini with the default settings");
 		}
 
@@ -46,6 +47,7 @@ namespace Browser
 		gConfig.playerName = ReadString("Lobby", "Name", gConfig.playerName);
 		gConfig.autoConnect = ReadBool("Lobby", "AutoConnect", gConfig.autoConnect);
 		gConfig.showWindow = ReadBool("Window", "Show", gConfig.showWindow);
+		gConfig.banList = ReadString("BanList", "Selected", gConfig.banList);
 	}
 
 	void SaveConnection(const std::string& server, const std::string& playerName)
@@ -54,5 +56,11 @@ namespace Browser
 		gConfig.playerName = playerName;
 		WritePrivateProfileStringA("Lobby", "Server", server.c_str(), ConfigPath);
 		WritePrivateProfileStringA("Lobby", "Name", playerName.c_str(), ConfigPath);
+	}
+
+	void SaveBanList(const std::string& name)
+	{
+		gConfig.banList = name;
+		WritePrivateProfileStringA("BanList", "Selected", name.c_str(), ConfigPath);
 	}
 }

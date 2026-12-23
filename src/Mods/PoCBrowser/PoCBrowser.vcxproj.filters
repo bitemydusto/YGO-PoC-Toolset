@@ -15,6 +15,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BanLists.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
 	<ClCompile Include="BrowserWindow.cpp">
 		<Filter>Source Files</Filter>
     </ClCompile>	
@@ -50,6 +53,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="BanLists.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
 	<ClInclude Include="BrowserWindow.h">
 	  <Filter>Header Files</Filter>
 	</ClInclude>

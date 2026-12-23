@@ -3,6 +3,7 @@
 // YGO.h exports YGO_SdkVersion, which the mod loader checks before loading the mod
 #include "YGO.h"
 
+#include "BanLists.h"
 #include "BrowserWindow.h"
 #include "Config.h"
 #include "Hooks.h"
@@ -13,6 +14,8 @@
 DWORD WINAPI MainThread(LPVOID)
 {
 	Browser::LoadConfig();
+	// Before the lobby connects: the selected list is part of the fingerprint
+	Browser::BanLists::Load();
 	Browser::Session::Start();
 	Browser::Lobby::Start();
 	if (Browser::GetConfig().showWindow) Browser::Window::Start();

@@ -1,4 +1,5 @@
 #include "BrowserWindow.h"
+#include "BanLists.h"
 #include "Config.h"
 #include "Lobby.h"
 #include "Util.h"
@@ -44,6 +45,8 @@ namespace Browser::Window
 			ID_CHAT_LOG,
 			ID_CHAT_INPUT,
 			ID_SEND,
+			ID_BANLIST_LABEL,
+			ID_BANLIST,
 		};
 
 		HWND gWindow = nullptr;
@@ -96,6 +99,12 @@ namespace Browser::Window
 			SendMessageW(name, EM_SETLIMITTEXT, 24, 0);
 			Create(L"BUTTON", L"Connect", WS_TABSTOP | BS_PUSHBUTTON, ID_CONNECT);
 			Create(L"STATIC", L"", SS_LEFT | SS_CENTERIMAGE | SS_ENDELLIPSIS, ID_STATUS);
+
+			// Ban list: "Default" plus the lists from mods\banlists.json. Locked while in a room.
+			Create(L"STATIC", L"Ban list", SS_LEFT | SS_CENTERIMAGE, ID_BANLIST_LABEL);
+			HWND banList = Create(L"COMBOBOX", L"", WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST, ID_BANLIST);
+			for (const auto& name : BanLists::Names()) SendMessageW(banList, CB_ADDSTRING, 0, (LPARAM)Widen(name).c_str());
+			SendMessageW(banList, CB_SETCURSEL, BanLists::Selected(), 0);
 
 			Create(L"STATIC", L"Rooms", SS_LEFT, ID_ROOMS_LABEL);
 			HWND rooms = Create(WC_LISTVIEWW, L"", WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER, ID_ROOMS, WS_EX_CLIENTEDGE);
@@ -163,7 +172,12 @@ namespace Browser::Window
 			Place(ID_CONNECT, x, y, button + 10, row);
 
 			y += row + 2;
-			Place(ID_STATUS, margin, y, width - 2 * margin, row);
+			const int banListLabel = 52;
+			const int banListWidth = 180;
+			Place(ID_STATUS, margin, y, width - 2 * margin - banListLabel - banListWidth - gap, row);
+			Place(ID_BANLIST_LABEL, width - margin - banListWidth - banListLabel, y, banListLabel, row);
+			// A drop-down list's height includes its open list
+			Place(ID_BANLIST, width - margin - banListWidth, y, banListWidth, 240);
 			y += row + gap;
 
 			// Rooms (left) and current room (right)
@@ -223,7 +237,7 @@ namespace Browser::Window
 
 		std::wstring RoomStatusText(const Lobby::RoomSummary& room)
 		{
-			if (!room.compatible) return L"Different cards";
+			if (!room.compatible) return L"Different cards/ban list";
 			if (room.started) return L"In a duel";
 			if (room.players >= room.maxPlayers) return L"Full";
 			return L"Waiting";
@@ -381,6 +395,9 @@ namespace Browser::Window
 			}
 			Enable(ID_JOIN, canJoin);
 
+			// The list can't change in a room: it's in the fingerprint the server matched the room on
+			Enable(ID_BANLIST, room.id == 0);
+
 			Enable(ID_LEAVE, inRoom);
 			Enable(ID_CHAT_INPUT, inRoom);
 			Enable(ID_SEND, inRoom);
@@ -455,6 +472,20 @@ namespace Browser::Window
 			SetWindowTextW(Item(ID_ROOM_NAME), L"");
 		}
 
+		void OnBanListChanged()
+		{
+			HWND banList = Item(ID_BANLIST);
+			int index = (int)SendMessageW(banList, CB_GETCURSEL, 0, 0);
+			if (index < 0 || index == BanLists::Selected()) return;
+			if (Lobby::GetRoom().id != 0 || !BanLists::Select(index))
+			{
+				SendMessageW(banList, CB_SETCURSEL, BanLists::Selected(), 0);
+				return;
+			}
+			// The server got the old list in this connection's fingerprint: connect again with the new one
+			if (Lobby::GetStatus() != Lobby::Status::Disconnected) Lobby::Reconnect();
+		}
+
 		void JoinSelected()
 		{
 			if (uint32_t id = SelectedRoomId()) Lobby::JoinRoom(id);
@@ -499,6 +530,11 @@ namespace Browser::Window
 			case WM_COMMAND:
 			{
 				int id = LOWORD(wParam);
+				if (id == ID_BANLIST)
+				{
+					if (HIWORD(wParam) == CBN_SELCHANGE) OnBanListChanged();
+					return 0;
+				}
 				if (HIWORD(wParam) != BN_CLICKED && id != IDOK) break;
 				switch (id)
 				{

@@ -75,6 +75,9 @@ namespace Browser::Lobby
 	// Connects (or reconnects) to a server. Returns at once; the status changes as it goes.
 	void Connect(const std::string& url, const std::string& playerName);
 	void Disconnect();
+	// Connects again to the same server with a fresh fingerprint (after the ban list changed).
+	// Does nothing when not connected or connecting.
+	void Reconnect();
 
 	// The window that gets PostMessage(window, message, Change flags, 0) when something changes
 	void SetListener(HWND window, UINT message);

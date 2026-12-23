@@ -44,7 +44,7 @@ Projects:
 
 [God Cards](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fgodcards%2Fv1.3)
 
-[Debugger](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fdebugger%2Fv1.0.1)
+[Debugger](https://github.com/bitemydusto/YGO-PoC-Toolset/releases/tag/mods%2Fdebugger%2Fv1.0.2)
 # Online support
 * The repo contains a backend for handling online play and a server browser that uses it
 * After joining a lobby, players are able to connect to each other using the game's built-in online menu

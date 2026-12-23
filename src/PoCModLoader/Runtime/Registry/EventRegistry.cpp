@@ -17,6 +17,8 @@ namespace Runtime::Registry
 		StatChange statChangeEquips[4096] = {};
 		std::vector<LeavingFieldEvent> cardLeavingFieldEvents;
 		SentToGraveTrigger sentToGraveTriggers[4096] = {};
+		SentToGraveTrigger destroyedByBattleTriggers[4096] = {};
+
 
 		uint16_t IntID(uint16_t cardID)
 		{
@@ -93,4 +95,13 @@ namespace Runtime::Registry
 		trigger.event = event;
 	}
 	SentToGraveTrigger* GetSentToGraveTriggers() { return sentToGraveTriggers; }
+
+	void RegisterDestroyedByBattleTrigger(uint16_t cardID, SentToGraveEvent event)
+	{
+		auto& trigger = destroyedByBattleTriggers[IntID(cardID)];
+		if (trigger.registered) return;
+		trigger.registered = true;
+		trigger.event = event;
+	}
+	SentToGraveTrigger* GetDestroyedByBattleTriggers() { return destroyedByBattleTriggers; }
 }

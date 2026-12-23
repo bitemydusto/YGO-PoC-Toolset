@@ -103,14 +103,24 @@ namespace YGO
 		definition.hasSentToGraveTrigger = true;
 		return *this;
 	}
-	CardBuilder& CardBuilder::DamageInflictedTrigger()
-	{
-		definition.hasDamageInflictedTrigger = true;
-		return *this;
-	}
 	CardBuilder& CardBuilder::CustomSentToGraveTrigger(void(*event)(Zone zone))
 	{
 		definition.customSentToGraveTrigger = event;
+		return *this;
+	}
+	CardBuilder& CardBuilder::DestroyedByBattleTrigger()
+	{
+		definition.hasDestroyedByBattleTrigger = true;
+		return *this;
+	}
+	CardBuilder& CardBuilder::CustomDestroyedByBattleTrigger(void(*event)(Zone zone))
+	{
+		definition.customDestroyedByBattleTrigger = event;
+		return *this;
+	}
+	CardBuilder& CardBuilder::DamageInflictedTrigger()
+	{
+		definition.hasDamageInflictedTrigger = true;
 		return *this;
 	}
 	CardBuilder& CardBuilder::SynchroSummonTrigger()
@@ -392,6 +402,10 @@ namespace YGO
 		if (definition.hasSentToGraveTrigger || definition.customSentToGraveTrigger)
 		{
 			Runtime::Registry::RegisterSentToGraveTrigger(this->definition.cardID, this->definition.customSentToGraveTrigger);
+		}
+		if (definition.hasDestroyedByBattleTrigger || definition.customDestroyedByBattleTrigger)
+		{
+			Runtime::Registry::RegisterDestroyedByBattleTrigger(this->definition.cardID, this->definition.customDestroyedByBattleTrigger);
 		}
 		if (definition.hasDamageInflictedTrigger)
 		{

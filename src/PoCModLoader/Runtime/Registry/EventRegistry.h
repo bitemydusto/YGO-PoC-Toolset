@@ -74,4 +74,7 @@ namespace Runtime::Registry
 	};
 	void RegisterSentToGraveTrigger(uint16_t cardID, SentToGraveEvent event);
 	SentToGraveTrigger* GetSentToGraveTriggers();
+
+	void RegisterDestroyedByBattleTrigger(uint16_t cardID, SentToGraveEvent event);
+	SentToGraveTrigger* GetDestroyedByBattleTriggers();
 }

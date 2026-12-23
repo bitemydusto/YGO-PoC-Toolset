@@ -19,11 +19,9 @@ namespace Runtime::Patch::Battle
 		{
 		hook:
 			PUSHAD
-			PUSHFD
 			PUSH EAX
 			CALL TriggerEffectOnBattleDamageInflicted
 			TEST AL, AL
-			POPFD
 			POPAD
 			JZ hook_end
 			PUSH 0x005785d2

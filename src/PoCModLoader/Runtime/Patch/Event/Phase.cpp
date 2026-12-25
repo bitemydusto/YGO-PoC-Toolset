@@ -9,12 +9,10 @@ namespace Runtime::Patch::Event
 		void __stdcall Dispatch_Phase(uint32_t phase)
 		{
 			auto& hooks = Runtime::Registry::GetPhaseHooks();
-			if (phase == 0)
+			// Entering a phase re-arms the events of all other phases
+			for (auto& hook : hooks)
 			{
-				for (auto& hook : hooks)
-				{
-					hook.resolved = false;
-				}
+				if (static_cast<uint32_t>(hook.phase) != phase) hook.resolved = false;
 			}
 
 			for (auto& hook : hooks)

@@ -38,3 +38,4 @@ void Install_ExiledForce();
 void Install_AbyssSoldier();
 void Install_DDCapsule();
 void Install_RaigekiBreak();
+void Install_Yata();

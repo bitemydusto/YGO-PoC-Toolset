@@ -62,6 +62,7 @@ namespace YGO
 		void RevealTopCard();
 		void RevealHand();
 		void RevealDeck();
+		void SkipNextDrawPhase();
 		// Rolls a dice and returns the result (1-6)
 		uint8_t RollDice(Card* source = nullptr);
 		// Rolls a dice with a predetermined result (1-6)

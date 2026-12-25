@@ -46,4 +46,5 @@ void Start()
     Install_AbyssSoldier();
     Install_DDCapsule();
     Install_RaigekiBreak();
+	Install_Yata();
 }

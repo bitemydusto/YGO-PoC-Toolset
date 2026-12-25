@@ -180,6 +180,7 @@
     <ClCompile Include="TribeInfectingVirus.cpp" />
     <ClCompile Include="Tsukuyomi.cpp" />
     <ClCompile Include="XYZ.cpp" />
+    <ClCompile Include="Yata.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GOAT.h" />

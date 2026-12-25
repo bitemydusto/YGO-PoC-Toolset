@@ -89,6 +89,9 @@
     <ClCompile Include="RaigekiBreak.cpp">
       <Filter>Cards</Filter>
     </ClCompile>
+    <ClCompile Include="Yata.cpp">
+      <Filter>Cards</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GOAT.h" />

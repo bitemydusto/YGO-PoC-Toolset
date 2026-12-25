@@ -7,7 +7,7 @@ namespace
 	bool Effect_DDCapsule(int& state, EffectContext* self, EffectContext* target)
 	{
 		auto player = self->sourcePlayer();
-		if (player.cardsInDeck() == 0) return true;
+		if (player.cardsInDeck() == 0 || !self->inOriginalLocation()) return true;
 
 		switch (state)
 		{

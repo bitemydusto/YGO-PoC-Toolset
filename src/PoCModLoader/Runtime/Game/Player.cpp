@@ -179,6 +179,10 @@ namespace YGO
 	{
 		Engine::Functions::Action::InitiateInteraction(this->playerIndex ^ 1, 7, 0, 0);
 	}
+	void Player::SkipNextDrawPhase()
+	{
+		Engine::Functions::Action::SetPlayerStateFlag(this->playerIndex, 1, 1);
+	}
 	uint8_t Player::RollDice(Card* source)
 	{
 		uint8_t src = (uint8_t)Location::HAND;

@@ -72,8 +72,11 @@ namespace
 			for (uint8_t i = 0; i < zone.effectCount(); i++) { if (zone.effect(i).sourceID == BLS) return; }
 
 			zone.ResetAttackedThisTurn();
-			ZoneEffect temp = ZoneEffect::TemporaryEffect(BLS);
-			zone.AddEffect(temp);
+			if (!Duel::IsOnline() || Duel::turnPlayer().isLocal())
+			{
+				ZoneEffect temp = ZoneEffect::TemporaryEffect(BLS);
+				zone.AddEffect(temp);
+			}
 			return;
 		}
 	}
@@ -210,6 +213,8 @@ namespace
 	}
 	void DMOC_BanishOnKill()
 	{
+		if (Duel::IsOnline() && !Duel::turnPlayer().isLocal()) return;
+
 		auto result = Duel::BattleResult();
 		for (uint8_t side = 0; side < 2; side++)
 		{
@@ -378,6 +383,26 @@ namespace
 		}
 		return false;
 	}
+	void AttackDeclared(Zone attacker, Zone target, bool isDirectAttack)
+	{
+		for (int i = 0; i < 5; i++)
+		{
+			if (i == attacker.getIndex()) continue;
+
+			auto zone = Duel::getPlayer(attacker.getSide()).zone(i);
+			if (!zone.isEmpty() && zone.card().id() == BLS)
+			{
+				for (int j = 0; j < zone.effectCount(); j++)
+				{
+					if (zone.effect(j).sourceID == BLS)
+					{
+						zone.AddOncePerTurnFlag();
+						break;
+					}
+				}
+			}
+		}
+	}
 }
 
 void Install_Chaos()
@@ -385,6 +410,7 @@ void Install_Chaos()
 	Event::AfterDamageCalculation(BLS_DoubleAttack);
 	Event::AfterDamageCalculation(DMOC_BanishOnKill);
 	Event::OnCardLeavingField(DMOC_BanishOnLeavingField);
+	Event::OnAttackDeclared(AttackDeclared);
 
 	CardBuilder bls("Black Luster Soldier Envoy of the Beginning", BLS);
 	bls

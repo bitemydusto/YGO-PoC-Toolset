@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include "../../../Engine/Structures/EffectBlock.h"
 
 namespace Runtime::Patch::Chain
 {
@@ -20,4 +21,7 @@ namespace Runtime::Patch::Chain
 
 	inline void* gOnEffectActivatedTrampoline = nullptr;
 	void OnEffectActivated();
+
+	inline void* gLeavesAfterResolvingTrampoline = nullptr;
+	int __cdecl LeavesAfterResolving(Engine::Structures::EffectBlock* block);
 }

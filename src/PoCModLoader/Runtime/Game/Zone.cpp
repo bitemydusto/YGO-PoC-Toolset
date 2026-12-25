@@ -84,6 +84,24 @@ namespace YGO
 		}
 		return n;
 	}
+	uint16_t Zone::effectCount(uint16_t sourceID)
+	{
+		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
+		uint16_t n = 0;
+		for (size_t i = 0; i < zone.effectCount; i++)
+		{
+			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
+			if (type == ZoneEffectType::Permanent || type == ZoneEffectType::Temporary)
+			{
+				uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
+				if (id == sourceID)
+				{
+					n++;
+				}
+			}
+		}
+		return n;
+	}
 	ZoneEffect Zone::effect(uint8_t index)
 	{
 		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
@@ -99,6 +117,26 @@ namespace YGO
 			{
 				case ZoneEffectType::Permanent:   return ZoneEffect::PermanentEffect(id, zone.zoneEffects[i].value);
 				case ZoneEffectType::Temporary:   return ZoneEffect::TemporaryEffect(id, (zone.zoneEffects[i].type >> 4) + 1);
+			}
+		}
+		return ZoneEffect{};
+	}
+	ZoneEffect Zone::effectFrom(uint16_t sourceID)
+	{
+		const auto& zone = Engine::Structures::Duel::getDuel()->players[this->side].cardZones[this->index];
+		for (size_t i = 0; i < zone.effectCount; i++)
+		{
+			const auto type = static_cast<ZoneEffectType>(zone.zoneEffects[i].type & 0xf);
+			if (type != ZoneEffectType::Permanent && type != ZoneEffectType::Temporary) continue;
+
+			uint16_t id = Engine::Functions::CardProperty::GetCardId(zone.zoneEffectIDs[i]);
+			if (id == sourceID)
+			{
+				switch (type)
+				{
+					case ZoneEffectType::Permanent:   return ZoneEffect::PermanentEffect(id, zone.zoneEffects[i].value);
+					case ZoneEffectType::Temporary:   return ZoneEffect::TemporaryEffect(id, (zone.zoneEffects[i].type >> 4) + 1);
+				}
 			}
 		}
 		return ZoneEffect{};
@@ -255,6 +293,8 @@ namespace YGO
 	}
 	bool Zone::CanBeTargeted()
 	{
+		if (this->isEmpty()) return false;
+		if (!this->faceUp()) return true;
 		return Engine::Functions::Predicate::CanBeTargeted(this->side, this->index);
 	}
 	bool Zone::UsedEffectThisTurn()

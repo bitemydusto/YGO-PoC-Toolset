@@ -9,6 +9,7 @@
 #include "../../Engine/Structures/BattleResult.h"
 #include "../../SDK/Effect/EffectContext.h"
 #include "../../Engine/Structures/EffectBlock.h"
+#include "../../Engine/Functions/CardProperty.h"
 
 namespace YGO
 {
@@ -41,7 +42,11 @@ namespace YGO
 		bool online = (*(uint8_t*)Engine::Addresses::Data::GameState::TURN_INFO & 0x10) != 0;
 		if (!online) return true;
 		return Duel::getLocalPlayer().playerIndex == 0;
-	}	
+	}
+	bool Duel::IsOnline()
+	{
+		return (*(uint8_t*)Engine::Addresses::Data::GameState::TURN_INFO & 0x10) != 0;
+	}
 	void Duel::ShowDialog(const char* dlgText, Shared::Types::DialogMode mode, uint16_t cardID)
 	{
 		using namespace Engine::Functions;
@@ -193,6 +198,12 @@ namespace YGO
 		}
 
 		return selectedCards;
+	}
+	uint16_t Duel::DeclaredCard()
+	{
+		uint16_t cardIntID = *(uint16_t*)Engine::Addresses::Data::Input::DLG_RESULT & 0xfff;
+
+		return Engine::Functions::CardProperty::GetCardId(cardIntID);
 	}
 	bool Duel::FieldSelectionConfirmed()
 	{

@@ -116,6 +116,14 @@ namespace YGO
 	{
 		return Card::CardType(Engine::Functions::CardProperty::GetCardType(Engine::Functions::CardProperty::GetCardIntId(cardID)));
 	}
+	Card::CardSpellTrapType Card::spellTrapType()
+	{
+		return Card::CardSpellTrapType(Engine::Functions::CardProperty::GetCardStType(this->intId()));
+	}
+	Card::CardSpellTrapType Card::spellTrapType(uint16_t cardID)
+	{
+		return Card::CardSpellTrapType(Engine::Functions::CardProperty::GetCardStType(Engine::Functions::CardProperty::GetCardIntId(cardID)));
+	}
 	Card::SpellSpeed Card::spellSpeed()
 	{
 		return Card::SpellSpeed(Engine::Functions::Effect::GetSpellSpeed(this->intId()));
@@ -148,6 +156,15 @@ namespace YGO
 			tags.push_back(tag);
 		}
 		return tags;
+	}
+	bool Card::NameIncludes(const char* string)
+	{
+		if (this->isNull()) return false;
+		const char* cardName = this->name();
+		if (cardName == nullptr) return false;
+		std::string nameStr(cardName);
+		std::string searchStr(string);
+		return nameStr.find(searchStr) != std::string::npos;
 	}
 	void Card::Move(Location dest)
 	{
@@ -194,6 +211,14 @@ namespace YGO
 			((((uint16_t)(top == 0)) << 8) | (uint8_t)x) & 0xff01 | 0x1a,
 			0
 		);
+	}
+	void Card::Discard(bool byOpponent)
+	{
+		if (this->isNull() || this->location != Location::HAND) return;
+
+		int handIdx = Runtime::Operations::Actions::GetCardIndexFromLocation(this->side, *this->cardDWORD, Location::HAND);
+		if (handIdx < 0) return;
+		Duel::getPlayer(this->side).Discard(handIdx, byOpponent);
 	}
 	void Card::ChangeID(uint16_t newID)
 	{
@@ -292,7 +317,7 @@ namespace YGO
 
 	bool Card::CanBeRevived()
 	{
-		if (this->location != Location::GRAVE) return false;
+		if (this->location != Location::GRAVE && this->location != Location::BANISHED) return false;
 		return Engine::Functions::GameState::CanBeRevived(this->cardDWORD) != 0;
 	}
 	bool Card::IsMonster()
@@ -331,5 +356,22 @@ namespace YGO
 		card.fullValue = *this->cardDWORD;
 		return card.WasProperlySummoned();
 	}
+	void Card::BanishFaceDown(bool byOpponent)
+	{
+		// Hand, Deck, Extra Deck and GY only
+		if (this->isNull() || this->location < Location::HAND || this->location == Location::BANISHED) return;
 
+		uint32_t src = (this->instance() << 8) | ((uint32_t)this->location << 1) | (this->side & 1);
+		uint32_t dest = 0x100 | ((uint32_t)Location::BANISHED << 1) | this->owner();
+		Engine::Functions::Action::QueueCommand(0x8E, src, dest, 0x80 | (byOpponent ? 1 : 0));
+	}
+	bool Card::IsBanishedFaceDown()
+	{
+		if (this->isNull() || this->location != Location::BANISHED) return false;
+
+		auto duel = Engine::Structures::Duel::getDuel();
+		int index = Runtime::Operations::Actions::GetCardIndexFromLocation(this->side, *this->cardDWORD, Location::BANISHED);
+
+		return index >= 0 && (duel->players[this->side].banishTags[index] & 0xff) == 0x80;
+	}
 }

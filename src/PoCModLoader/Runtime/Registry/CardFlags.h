@@ -27,6 +27,10 @@ namespace Runtime::Registry
 	void RegisterActivatableHand(uint16_t cardID);
 	bool* GetActivatableHandCards();
 
+	// The Normal Spell or Trap stays on the field after it resolves
+	void RegisterStaysAfterResolution(uint16_t cardID);
+	bool* GetStaysAfterResolutionCards();
+
 	// firstOnly = false also makes the card unrevivable
 	void RegisterInherentSpecialSummon(uint16_t cardID, bool firstOnly);
 	bool* GetInherentSpecialSummons();
@@ -36,6 +40,9 @@ namespace Runtime::Registry
 
 	void RegisterNormalSummonTrigger(uint16_t cardID);
 	bool* GetNormalSummonTriggerCards();
+
+	void RegisterFlipSummonTrigger(uint16_t cardID);
+	bool* GetFlipSummonTriggerCards();
 
 	void RegisterSpecialSummonTrigger(uint16_t cardID);
 	bool* GetSpecialSummonTriggerCards();

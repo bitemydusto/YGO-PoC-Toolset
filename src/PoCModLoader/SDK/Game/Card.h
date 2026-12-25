@@ -13,6 +13,7 @@ namespace YGO
 		using Attribute = Shared::Types::Attribute;
 		using CardType = Shared::Types::CardType;
 		using CardSubType = Shared::Types::CardSubType;
+		using CardSpellTrapType = Shared::Types::CardSpellTrapType;
 		using CardTag = Shared::Types::CardTag;
 		using Position = Shared::Types::Position;
 		using SpellSpeed = Shared::Types::SpellSpeed;
@@ -42,6 +43,8 @@ namespace YGO
 		static CardSubType subType(uint16_t cardID);
 		CardType cardType();
 		static CardType cardType(uint16_t cardID);
+		CardSpellTrapType spellTrapType();
+		static CardSpellTrapType spellTrapType(uint16_t cardID);
 		SpellSpeed spellSpeed();
 		static SpellSpeed spellSpeed(uint16_t cardID);
 
@@ -49,6 +52,8 @@ namespace YGO
 		static uint32_t defaultATK(uint16_t cardID);
 		uint32_t defaultDEF();
 		static uint32_t defaultDEF(uint16_t cardID);
+
+		bool NameIncludes(const char* string);
 
 		std::vector<CardTag> tags();
 
@@ -60,6 +65,7 @@ namespace YGO
 		void Move(uint8_t side, uint8_t zone);
 		// Moves the card from anywhere to either the top or bottom of the deck.
 		void MoveToDeck(bool top);
+		void Discard(bool byOpponent = false);
 		void NormalSummon(bool set = false);
 		void SpecialSummonFromHand(Position position, bool toOpponent = false);
 		// Special summons the card using the specified position
@@ -76,6 +82,8 @@ namespace YGO
 		void FlashPortrait();
 		// Flashes the portrait of the specified card on the screen
 		static void FlashPortrait(uint16_t cardID);
+		void BanishFaceDown(bool byOpponent = false);
+		bool IsBanishedFaceDown();
 
 		bool CanBeRevived();
 		bool IsMonster();

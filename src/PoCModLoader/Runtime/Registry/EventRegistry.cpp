@@ -12,6 +12,7 @@ namespace Runtime::Registry
 		std::vector<LosingBattleEvent> monsterLosingBattleEvents;
 		std::vector<CanMonsterAttackCondition> canMonsterAttackConditions;
 		CanMonsterAttackCondition canMonsterAttackConditionsByCard[4096] = {};
+		std::vector<ValidAttackTargetCondition> validAttackTargetConditions;
 		StatChange statChanges[4096] = {};
 		StatChange statChangeEffects[4096] = {};
 		StatChange statChangeEquips[4096] = {};
@@ -56,6 +57,9 @@ namespace Runtime::Registry
 	{
 		return canMonsterAttackConditionsByCard[IntID(cardID)];
 	}
+
+	void RegisterValidAttackTarget(ValidAttackTargetCondition condition) { validAttackTargetConditions.push_back(condition); }
+	const std::vector<ValidAttackTargetCondition>& GetValidAttackTargetConditions() { return validAttackTargetConditions; }
 
 	void RegisterStatChange(uint16_t cardID, StatChange statChange)
 	{

@@ -163,11 +163,21 @@ namespace YGO
 
 		return this->hand(handIndex);
 	}
-	void  Player::RevealTopCard()
+	void Player::RevealTopCard()
 	{
 		uint16_t cardID = this->deck(0).id();
 		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0x20, cardID, 0x0D, 0);
 		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0xf1, 0x1E, 0, 0);
+	}
+	void Player::RevealHand()
+	{
+		Engine::Functions::Action::SetPlayerStateFlag(this->playerIndex, 3, 1); // reveal hand
+		Engine::Functions::Action::SetPlayerStateFlag(this->playerIndex, 4, 1); // shuffle hand
+		Engine::Functions::Action::QueueCommand((this->playerIndex ? 0x8000u : 0u) | 0xf1, 0x1E, 0, 0); // hold
+	}
+	void Player::RevealDeck()
+	{
+		Engine::Functions::Action::InitiateInteraction(this->playerIndex ^ 1, 7, 0, 0);
 	}
 	uint8_t Player::RollDice(Card* source)
 	{
@@ -269,6 +279,15 @@ namespace YGO
 	{
 		return Engine::Functions::GameState::NumberOfEmptyValidSummonZones(this->playerIndex) != 0;
 	}
+	uint8_t Player::NumberOfFreeMonsterZones()
+	{
+		uint8_t count = 0;
+		for (uint8_t i = 0; i < 5; i++)
+		{
+			if (this->zone(i).isEmpty()) count++;
+		}
+		return count;
+	}
 	bool Player::HasFreeSpellTrapZone()
 	{
 		for (uint8_t i = 5; i < 10; i++)
@@ -276,6 +295,15 @@ namespace YGO
 			if (this->zone(i).isEmpty()) return true;
 		}
 		return false;
+	}
+	uint8_t Player::NumberOfFreeSpellTrapZones()
+	{
+		uint8_t count = 0;
+		for (uint8_t i = 5; i < 10; i++)
+		{
+			if (this->zone(i).isEmpty()) count++;
+		}
+		return count;
 	}
 	int Player::GetFreeMonsterZoneIndex()
 	{

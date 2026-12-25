@@ -22,6 +22,9 @@ namespace Runtime::Patch::Summon
 	inline void* gNormalSummonTriggerTrampoline = nullptr;
 	void NormalSummonTrigger();
 
+	inline void* gFlipSummonTriggerTrampoline = nullptr;
+	void FlipSummonTrigger();
+
 	inline void* gSpecialSummonTriggerTrampoline = nullptr;
 	inline void* gSpecialSummonTriggerTrampoline2 = nullptr;
 	void SpecialSummonTrigger();

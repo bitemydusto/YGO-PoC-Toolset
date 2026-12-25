@@ -10,6 +10,7 @@ namespace Runtime::Patch::Summon
 		gInitialSummonStateTrampoline = InstallHook(0x0059df41, 5, InitialSummonState);
 		gSummonStateTrampoline = InstallHook(0x0059deed, 6, SummonState);
 		gNormalSummonTriggerTrampoline = InstallHook(0x005ac08c, 5, NormalSummonTrigger);
+		gFlipSummonTriggerTrampoline = InstallHook(0x005acc62, 5, FlipSummonTrigger);
 
 		gSpecialSummonTriggerTrampoline = InstallHook(0x005ad62c, 5, SpecialSummonTrigger);
 		gSpecialSummonTriggerTrampoline2 = InstallHook(0x005ad13b, 5, SpecialSummonTrigger);

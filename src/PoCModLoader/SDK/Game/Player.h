@@ -60,6 +60,8 @@ namespace YGO
 		// Plays random hand picker animation and returns a random card from the hand
 		Card GetRandomCardInHand();
 		void RevealTopCard();
+		void RevealHand();
+		void RevealDeck();
 		// Rolls a dice and returns the result (1-6)
 		uint8_t RollDice(Card* source = nullptr);
 		// Rolls a dice with a predetermined result (1-6)
@@ -84,7 +86,9 @@ namespace YGO
 		bool CanSummon();
 		bool NormalSummonedThisTurn();
 		bool HasFreeMonsterZone();
+		uint8_t NumberOfFreeMonsterZones();
 		bool HasFreeSpellTrapZone();
+		uint8_t NumberOfFreeSpellTrapZones();
 		// Return from 0 to 4 if there is a free monster zone, otherwise returns -1
 		int GetFreeMonsterZoneIndex();
 		// Return from 5 to 9 if there is a free spell/trap zone, otherwise returns -1

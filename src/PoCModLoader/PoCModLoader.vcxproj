@@ -194,10 +194,12 @@
     <ClCompile Include="Runtime\Patch\Battle\LosingBattle.cpp" />
     <ClCompile Include="Runtime\Patch\Battle\OnBattleDamageInflicted.cpp" />
     <ClCompile Include="Runtime\Patch\Battle\StatChange.cpp" />
+    <ClCompile Include="Runtime\Patch\Battle\ValidAttackTarget.cpp" />
     <ClCompile Include="Runtime\Patch\Chain\CanSideStartChain.cpp" />
     <ClCompile Include="Runtime\Patch\Chain\Chain.cpp" />
     <ClCompile Include="Runtime\Patch\Chain\ChainCardFromHand.cpp" />
     <ClCompile Include="Runtime\Patch\Chain\CorrectResponseWindow.cpp" />
+    <ClCompile Include="Runtime\Patch\Chain\LeavesAfterResolving.cpp" />
     <ClCompile Include="Runtime\Patch\Chain\OnEffectActivated.cpp" />
     <ClCompile Include="Runtime\Patch\Chain\SpellSpeed.cpp" />
     <ClCompile Include="Runtime\Patch\Default.cpp" />
@@ -311,6 +313,7 @@
     <ClInclude Include="SDK\CardBuilder\CardBuilder.h" />
     <ClInclude Include="SDK\CardBuilder\CardDefinition.h" />
     <ClInclude Include="SDK\CardBuilder\SummonDefinition.h" />
+    <ClInclude Include="SDK\Effect\Common.h" />
     <ClInclude Include="SDK\Effect\EffectCallbacks.h" />
     <ClInclude Include="SDK\Effect\EffectContext.h" />
     <ClInclude Include="SDK\Event\Events.h" />
@@ -331,6 +334,7 @@
     <ClInclude Include="Shared\Types\Answer.h" />
     <ClInclude Include="Shared\Types\Attribute.h" />
     <ClInclude Include="Shared\Types\CardLimit.h" />
+    <ClInclude Include="Shared\Types\CardStType.h" />
     <ClInclude Include="Shared\Types\CardSubType.h" />
     <ClInclude Include="Shared\Types\CardTag.h" />
     <ClInclude Include="Shared\Types\CardType.h" />

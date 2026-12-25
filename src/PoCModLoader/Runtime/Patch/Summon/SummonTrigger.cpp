@@ -20,6 +20,12 @@ namespace Runtime::Patch::Summon
 			}
 			return Runtime::Registry::GetNormalSummonTriggerCards()[idx];
 		}
+		bool __stdcall Dispatch_FlipSummonTrigger(uint16_t cardID)
+		{
+			uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
+
+			return Runtime::Registry::GetFlipSummonTriggerCards()[idx];
+		}
 		bool __stdcall Dispatch_SpecialSummonTrigger(uint16_t cardID, uint32_t summonParam)
 		{
 			uint16_t idx = Engine::Functions::CardProperty::GetCardIntId(cardID);
@@ -50,6 +56,24 @@ namespace Runtime::Patch::Summon
 			RET
 		hook_end :
 			JMP[gNormalSummonTriggerTrampoline]
+		}
+	}
+	__declspec(naked) void FlipSummonTrigger()
+	{
+		__asm
+		{
+		hook:
+			PUSH EAX
+			PUSH EAX
+			CALL Dispatch_FlipSummonTrigger
+			TEST AL, AL
+			POP EAX
+			JZ hook_end
+
+			PUSH 0x005acce4
+			RET
+		hook_end :
+			JMP[gFlipSummonTriggerTrampoline]
 		}
 	}
 	__declspec(naked) void SpecialSummonTrigger()

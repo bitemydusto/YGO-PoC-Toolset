@@ -31,7 +31,10 @@ namespace YGO
 		uint8_t deathCounters();
 
 		uint16_t effectCount();
+		uint16_t effectCount(uint16_t sourceID);
 		ZoneEffect effect(uint8_t index);
+		// Returns the first effect with the given source ID, or a default ZoneEffect if none is found
+		ZoneEffect effectFrom(uint16_t sourceID);
 		void AddEffect(ZoneEffect effect);
 		void RemoveEffect(ZoneEffect effect);
 		std::vector<Zone> equippedCards();

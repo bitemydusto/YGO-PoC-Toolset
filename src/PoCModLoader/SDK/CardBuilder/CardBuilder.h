@@ -43,6 +43,9 @@ namespace YGO
 		CardBuilder& NormalSummonTrigger();
 		// Runs custom event when the monster is normal summoned
 		CardBuilder& CustomNormalSummonTrigger(void(*event)(Zone summonedZone));
+		// Makes the monster trigger its effect on flip summon
+		// Don't combine it with Flip(), which already triggers on flip summon
+		CardBuilder& FlipSummonTrigger();
 		// Makes the monster trigger its effect on special summon
 		CardBuilder& SpecialSummonTrigger();
 		// Runs custom event when the monster is special summoned
@@ -68,6 +71,9 @@ namespace YGO
 		// Makes the monster's effectivatable in the hand
 		CardBuilder& ActivatableHand();
 		CardBuilder& SpellSpeed(SpellSpeed speed);
+		// Keeps the Normal Spell or Normal Trap on the field after it resolves, unless it was negated
+		// The card has to be sent to the graveyard manually when it should leave
+		CardBuilder& StayAfterResolution();
 		// Sets the card's limit status
 		CardBuilder& LimitStatus(CardLimit limit);
 		CardBuilder& UnRevivable();

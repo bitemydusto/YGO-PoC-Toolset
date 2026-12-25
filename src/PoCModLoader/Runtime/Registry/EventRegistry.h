@@ -48,6 +48,10 @@ namespace Runtime::Registry
 	const std::vector<CanMonsterAttackCondition>& GetCanMonsterAttackConditions();
 	const CanMonsterAttackCondition GetCanMonsterAttackConditions(uint16_t cardID);
 
+	using ValidAttackTargetCondition = bool(*)(YGO::Zone attacker, YGO::Zone target);
+	void RegisterValidAttackTarget(ValidAttackTargetCondition condition);
+	const std::vector<ValidAttackTargetCondition>& GetValidAttackTargetConditions();
+
 	// Stat changes. The functions modify the stats that are stored at statAddress.
 	using StatChange = std::function<void(uint32_t statAddress, uint32_t playerIdx, uint32_t zoneIdx)>;
 	// By monster

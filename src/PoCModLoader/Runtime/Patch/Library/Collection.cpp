@@ -167,8 +167,8 @@ namespace Runtime::Patch::Library
 	}
 	void InstallCollectionPatches()
 	{
-		// Custom cards are always owned (3 copies) and never "new", from the first frame on
-		for (uint32_t i = STOCK_COLLECTION_SIZE; i < gCollectionSize; i++) gCollection[i] = 0x4003;
+		// Custom cards are always owned (10 copies) and never "new", from the first frame on
+		for (uint32_t i = STOCK_COLLECTION_SIZE; i < gCollectionSize; i++) gCollection[i] = 0x400a;
 
 		for (uintptr_t address : ENTRY_SITES) RedirectEntry(address);
 		for (uintptr_t address : END_SITES) RedirectEnd(address);

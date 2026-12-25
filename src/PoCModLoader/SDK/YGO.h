@@ -9,6 +9,7 @@
 
 #include "CardBuilder/CardBuilder.h"
 #include "Effect/EffectCallbacks.h"
+#include "Effect/Common.h"
 #include "Event/Events.h"
 #include "Rule/Rule.h"
 

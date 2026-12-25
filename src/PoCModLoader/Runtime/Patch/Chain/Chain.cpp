@@ -14,5 +14,6 @@ namespace Runtime::Patch::Chain
 		PatchBytes(0x005979d8, "\x90\x90\x90\x90\x90\x90", 6);
 
 		gChainCardFromHandTrampoline = InstallHook(0x0059fd00, 6, ChainCardFromHand);
+		gLeavesAfterResolvingTrampoline = InstallHook(0x005bbe10, 5, LeavesAfterResolving);
 	}
 }

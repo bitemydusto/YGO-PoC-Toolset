@@ -30,6 +30,7 @@ namespace YGO
 		static Player getPlayer(uint8_t index);
 		static Player getLocalPlayer();
 		static bool IsLocalAuthority();
+		static bool IsOnline();
 
 		// Displays a dialog box for the local player
 		static void ShowDialog(const char* dlgText, DialogMode mode = DialogMode::OK, uint16_t cardID = 0);
@@ -52,6 +53,8 @@ namespace YGO
 		static void SendMarkedZones(Location destination, bool destroy = false);
 		// Returns the card(s) selected by the player using the selection menu
 		static std::vector<Card> SelectedCards();
+		// Returns the id of the declared card
+		static uint16_t DeclaredCard();
 		// Returns true if the player has clicked something on the field
 		static bool FieldSelectionConfirmed();
 		// Returns true if the player has clicked something in someone's hand

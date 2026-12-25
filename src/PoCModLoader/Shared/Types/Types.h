@@ -14,3 +14,4 @@
 #include "Answer.h"
 #include "CursorPrompt.h"
 #include "DeclarationCategory.h"
+#include "CardStType.h"

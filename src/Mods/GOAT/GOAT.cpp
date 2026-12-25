@@ -32,4 +32,18 @@ void Start()
     Install_SakuretsuArmor();
     Install_DarkPaladin();
 	Install_AirknightParshath();
+	Install_MindCrush();
+    Install_BookOfMoon();
+	Install_DDWarriorLady();
+    Install_ReturnFTDD();
+    Install_DimensionFusion();
+	Install_SpiritReaper();
+	Install_Manju();
+    Install_TrapDustshoot();
+    Install_GravekeeperSpy();
+    Install_AsuraPriest();
+    Install_ExiledForce();
+    Install_AbyssSoldier();
+    Install_DDCapsule();
+    Install_RaigekiBreak();
 }

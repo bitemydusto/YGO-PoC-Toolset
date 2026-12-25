@@ -210,6 +210,9 @@
     <ClCompile Include="Runtime\Patch\Battle\StatChange.cpp">
       <Filter>Runtime\Patch\Battle</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Patch\Battle\ValidAttackTarget.cpp">
+      <Filter>Runtime\Patch\Battle</Filter>
+    </ClCompile>
     <ClCompile Include="Runtime\Patch\Chain\CanSideStartChain.cpp">
       <Filter>Runtime\Patch\Chain</Filter>
     </ClCompile>
@@ -220,6 +223,9 @@
       <Filter>Runtime\Patch\Chain</Filter>
     </ClCompile>
     <ClCompile Include="Runtime\Patch\Chain\CorrectResponseWindow.cpp">
+      <Filter>Runtime\Patch\Chain</Filter>
+    </ClCompile>
+    <ClCompile Include="Runtime\Patch\Chain\LeavesAfterResolving.cpp">
       <Filter>Runtime\Patch\Chain</Filter>
     </ClCompile>
     <ClCompile Include="Runtime\Patch\Chain\OnEffectActivated.cpp">
@@ -643,6 +649,12 @@
     </ClInclude>
     <ClInclude Include="SDK\BanList.h">
       <Filter>SDK</Filter>
+    </ClInclude>
+    <ClInclude Include="SDK\Effect\Common.h">
+      <Filter>SDK\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\Types\CardStType.h">
+      <Filter>Shared\Types</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

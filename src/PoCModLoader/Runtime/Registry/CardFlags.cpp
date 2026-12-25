@@ -11,9 +11,11 @@ namespace Runtime::Registry
 		bool activatableGraveCards[4096] = {};
 		bool activatableStCards[4096] = {};
 		bool activatableHandCards[4096] = {};
+		bool staysAfterResolutionCards[4096] = {};
 		bool inherentSpecialSummons[4096] = {};
 		bool banishOnLeavingFieldCards[4096] = {};
 		bool normalSummonTriggerCards[4096] = {};
+		bool flipSummonTriggerCards[4096] = {};
 		bool specialSummonTriggerCards[4096] = {};
 		bool damageInflictedTriggerCards[4096] = {};
 		uint8_t canBeSpecialSummonedByEffect[4096] = {};
@@ -49,6 +51,9 @@ namespace Runtime::Registry
 	void RegisterActivatableHand(uint16_t cardID) { activatableHandCards[IntID(cardID)] = true; }
 	bool* GetActivatableHandCards() { return activatableHandCards; }
 
+	void RegisterStaysAfterResolution(uint16_t cardID) { staysAfterResolutionCards[IntID(cardID)] = true; }
+	bool* GetStaysAfterResolutionCards() { return staysAfterResolutionCards; }
+
 	void RegisterInherentSpecialSummon(uint16_t cardID, bool firstOnly)
 	{
 		uint16_t idx = IntID(cardID);
@@ -64,6 +69,8 @@ namespace Runtime::Registry
 
 	void RegisterNormalSummonTrigger(uint16_t cardID) { normalSummonTriggerCards[IntID(cardID)] = true; }
 	bool* GetNormalSummonTriggerCards() { return normalSummonTriggerCards; }
+	void RegisterFlipSummonTrigger(uint16_t cardID) { flipSummonTriggerCards[IntID(cardID)] = true; }
+	bool* GetFlipSummonTriggerCards() { return flipSummonTriggerCards; }
 
 	void RegisterSpecialSummonTrigger(uint16_t cardID) { specialSummonTriggerCards[IntID(cardID)] = true; }
 	bool* GetSpecialSummonTriggerCards() { return specialSummonTriggerCards; }

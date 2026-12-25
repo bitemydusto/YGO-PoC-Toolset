@@ -71,20 +71,16 @@ namespace YGO
 	}
 	bool EffectContext::inOriginalLocation()
 	{
-		if (this->sourceCard().getLocation() <= Shared::Types::Location::FIELDZONE)
-		{
-			if (this->sourceZone().card().instance() == this->sourceCard().instance())
-			{
-				return true;
-			}
-		}
-		else
-		{
-			int idx = Runtime::Operations::Actions::GetCardIndexFromInstance(this->sourcePlayer().playerIndex, this->sourceCard().instance(), this->sourceCard().getLocation());
-			if (idx > -1) return true;
-		}
+		auto effectBlock = (Engine::Structures::EffectBlock*)(this->_block);
+		auto location = (Shared::Types::Location)effectBlock->GetLocation();
 
-		return false;
+		if (location <= Shared::Types::Location::FIELDZONE)
+		{
+			auto zone = this->sourceZone();
+			return !zone.isEmpty() && zone.card().instance() == effectBlock->GetInstance();
+		}
+		return Runtime::Operations::Actions::GetCardIndexFromInstance(
+			effectBlock->GetSide(), effectBlock->GetInstance(), location) > -1;
 	}
 	Shared::Types::ResponseWindow EffectContext::responseWindow()
 	{

@@ -15,6 +15,9 @@ namespace Runtime::Patch::Battle
 	inline void* gCanMonsterAttackTrampoline = nullptr;
 	void CanMonsterAttack();
 
+	inline void* gValidAttackTargetTrampoline = nullptr;
+	uint32_t __cdecl ValidAttackTarget(uint32_t attackerSide, uint32_t attackerZone, uint32_t targetSide, uint32_t targetZone);
+
 	inline void* gStatChangeTrampoline = nullptr;
 	void StatChange();
 

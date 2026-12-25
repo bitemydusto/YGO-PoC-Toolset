@@ -30,8 +30,9 @@ namespace Engine::Structures
         Card extra[15];
         Card grave[95];
         Card banish[95];
+        uint16_t banishTags[95];
 
-		uint8_t footer[0xc0]; // Padding for the rest of the player struct
+		uint8_t footer[2]; // Padding for the rest of the player struct
 
         CardZone* monsterZone(uint8_t index)
         {

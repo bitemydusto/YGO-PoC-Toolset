@@ -41,25 +41,39 @@ namespace
 					{
 						return CanBeSummoned(card);
 					}));
-				player.OpenSelectionMenu(summonCount, Location::BANISHED, [self](std::vector<Card>& list)
-					{
-						for (int i = 0; i < self->sourcePlayer().cardsInBanish(); i++)
+				if (!player.isAI())
+				{
+					player.OpenSelectionMenu(summonCount, Location::BANISHED, [self](std::vector<Card>& list)
 						{
-							auto card = self->sourcePlayer().banish(i);
-							if (CanBeSummoned(card))
+							for (int i = 0; i < self->sourcePlayer().cardsInBanish(); i++)
 							{
-								list.push_back(card);
+								auto card = self->sourcePlayer().banish(i);
+								if (CanBeSummoned(card))
+								{
+									list.push_back(card);
+								}
 							}
-						}
-					});
+						});
+				}
 				state++;
 			}break;
 			case 1:
 			{
-				if (Duel::SelectedCards().size() == 0) return true;
-				for (auto card : Duel::SelectedCards())
+				if (player.isAI())
 				{
-					selectedCards.push_back(card);
+					for (int i = 0; i < player.cardsInBanish() && selectedCards.size() < summonCount; i++)
+					{
+						auto card = player.banish(i);
+						if (CanBeSummoned(card)) selectedCards.push_back(card);
+					}
+				}
+				else
+				{
+					if (Duel::SelectedCards().size() == 0) return true;
+					for (auto card : Duel::SelectedCards())
+					{
+						selectedCards.push_back(card);
+					}
 				}
 				state++;
 			}break;

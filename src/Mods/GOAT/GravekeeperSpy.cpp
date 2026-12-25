@@ -4,7 +4,7 @@ namespace
 {
 	bool Effect_GravekeeperSpy(int& state, EffectContext* self, EffectContext* target)
 	{
-		if (!self->sourcePlayer().CanSummon() || !self->sourcePlayer().HasFreeMonsterZone()) return true;
+		if (state < 3 && (!self->sourcePlayer().CanSummon() || !self->sourcePlayer().HasFreeMonsterZone())) return true;
 
 		switch (state)
 		{
@@ -41,13 +41,10 @@ namespace
 			}break;
 			case 2:
 			{
-				if (Duel::SelectedCards().size() != 0)
-				{
-					Duel::SelectedCards()[0].SpecialSummon(self->sourcePlayer().playerIndex);
-					self->sourcePlayer().ShuffleDeck();
-				}
-				return true;
-			}
+				if (Duel::SelectedCards().size() == 0) return true;
+				Duel::SelectedCards()[0].SpecialSummon(self->sourcePlayer().playerIndex);
+				state = 4;
+			}break;
 			case 3:
 			{
 				self->sourcePlayer().RevealDeck();

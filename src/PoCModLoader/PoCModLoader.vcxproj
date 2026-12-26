@@ -209,6 +209,7 @@
     <ClCompile Include="Runtime\Patch\Event\BanishOnLeavingField.cpp" />
     <ClCompile Include="Runtime\Patch\Event\BuiltInEvents.cpp" />
     <ClCompile Include="Runtime\Patch\Event\CardLeavingField.cpp" />
+    <ClCompile Include="Runtime\Patch\Event\MoveCard.cpp" />
     <ClCompile Include="Runtime\Patch\Event\Event.cpp" />
     <ClCompile Include="Runtime\Patch\Event\OnCardSetFaceDown.cpp" />
     <ClCompile Include="Runtime\Patch\Event\OnEffectResolve.cpp" />

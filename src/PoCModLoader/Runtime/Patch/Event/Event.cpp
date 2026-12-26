@@ -14,6 +14,8 @@ namespace Runtime::Patch::Event
 		gCardLeavingFieldTrampoline = InstallHook(0x00576a80, 5, CardLeavingField);
 		gOnCardSetTrampoline = InstallHook(0x0056af9b, 5, OnCardSet);
 		gEffectResolveTrampoline = InstallHook(0x0059de50, 5, OnEffectResolve);
+		PatchCall(0x004091ce, AddMovedCard);
+		PatchJump(0x0040d388, 6, MoveAnimation);
 
 		// Both are end phase events, they run before the events registered by the mods
 		Runtime::Registry::RegisterPhaseEvent(Shared::Types::Phase::EndPhase, ReturnSpiritsToHand);

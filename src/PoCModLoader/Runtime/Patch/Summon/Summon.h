@@ -33,6 +33,9 @@ namespace Runtime::Patch::Summon
 	inline void* gSummonMonsterTrampoline = nullptr;
 	void SummonMonster();
 
+	// Lets a special summon create any card on the field, not only the stock tokens
+	void SummonCreatedCard();
+
 	//// Called by InitialSummonState. Returns true if the summon is handled by a procedure.
 	//bool BeginCustomSummon(bool fromExtra, uint16_t cardIntID, uint32_t summonType);
 	//// Called by SummonState every tick. Returns true when the summon is finished.

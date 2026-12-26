@@ -9,8 +9,7 @@ namespace Engine::Structures
     struct Player
     {
         uint16_t lifePoints;
-        uint8_t unkown1;
-        uint8_t unkown2;
+        uint16_t nextInstance;
         uint8_t cardsInHand;
         uint8_t cardsInDeck;
         uint8_t cardsInGrave;

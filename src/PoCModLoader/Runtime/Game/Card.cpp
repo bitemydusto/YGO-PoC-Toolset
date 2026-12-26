@@ -374,4 +374,26 @@ namespace YGO
 
 		return index >= 0 && (duel->players[this->side].banishTags[index] & 0xff) == 0x80;
 	}
+	void Card::RemoveFromDuel()
+	{
+		if (this->isNull()) return;
+
+		uint8_t side = this->side;
+		uint8_t source = (uint8_t)this->location;
+		uint32_t instance = this->instance();
+		uint32_t owner = this->owner();
+
+		if (this->location < Location::HAND)
+		{
+			// Banish it first, so the game handles equip cards and other leftovers
+			Duel::getPlayer(side).zone(this->zoneIndex()).Banish();
+			side = (uint8_t)owner;
+			source = (uint8_t)Location::BANISHED;
+		}
+
+		uint32_t src = (instance << 8) | ((uint32_t)source << 1) | (side & 1);
+		uint32_t dest = ((uint32_t)Location::BANISHED << 1) | owner;
+		// 0x100 = don't add it to the new location (see AddMovedCard)
+		Engine::Functions::Action::QueueCommand(0x8E, src, dest, 0x100);
+	}
 }

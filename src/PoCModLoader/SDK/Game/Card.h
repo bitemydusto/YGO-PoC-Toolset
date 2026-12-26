@@ -84,6 +84,9 @@ namespace YGO
 		static void FlashPortrait(uint16_t cardID);
 		void BanishFaceDown(bool byOpponent = false);
 		bool IsBanishedFaceDown();
+		// Removes the card from the duel completely, it won't be in any location afterwards.
+		// Cards on the field are banished first, so effects that trigger on that still apply.
+		void RemoveFromDuel();
 
 		bool CanBeRevived();
 		bool IsMonster();

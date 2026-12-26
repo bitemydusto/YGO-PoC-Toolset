@@ -114,4 +114,25 @@ namespace Runtime::Patch::Summon
 			JMP[gSpecialSummonTriggerTrampoline]
 		}
 	}
+	// AX = card ID. Replaces the stock check that only creates cards 0x780 - 0x783 (tokens).
+	// Real cards are numbered from 1, so instance number 0 means the card doesn't exist yet.
+	__declspec(naked) void SummonCreatedCard()
+	{
+		__asm
+		{
+			CMP AX, 0x780
+			JB not_token
+			CMP AX, 0x783
+			JBE create_card
+		not_token:
+			TEST DWORD PTR DS : [0x00a55088], 0x7F000000 // instance number of the card being summoned
+			JZ create_card
+
+			PUSH 0x005acfe6 // move an existing card (command 0x70)
+			RET
+		create_card :
+			PUSH 0x005acf9b // create the card (command 0xA5)
+			RET
+		}
+	}
 }

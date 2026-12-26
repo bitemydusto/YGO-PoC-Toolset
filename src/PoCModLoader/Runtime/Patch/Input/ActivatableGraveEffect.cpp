@@ -15,6 +15,13 @@ namespace Runtime::Patch::Input
 	namespace
 	{
 		YGO::Card selectedGraveCard = YGO::Card(nullptr, 0,Shared::Types::Location::GRAVE);
+
+		// Tells the game that the input action is over, otherwise it keeps calling the state machine
+		void FinishGraveAction()
+		{
+			*(uint32_t*)Engine::Addresses::Data::GameState::SUMMON_RUNNING_FLAGS &= 0xfffffffd;
+			graveRunning = 0;
+		}
 	}
 
 	uint32_t __stdcall ActivatableGraveEffect()
@@ -42,7 +49,11 @@ namespace Runtime::Patch::Input
 			case 1:
 			{
 				auto selectedCards = YGO::Duel::SelectedCards();
-				if (selectedCards.size() == 0) return 0;
+				if (selectedCards.size() == 0)
+				{
+					FinishGraveAction();
+					return 0;
+				}
 
 				selectedGraveCard = selectedCards[0];
 
@@ -56,7 +67,7 @@ namespace Runtime::Patch::Input
 				uint32_t pack = card.GetPack(YGO::Duel::turnPlayer().playerIndex, (uint8_t)Shared::Types::Location::GRAVE);
 
 				Action::QueueEffect(pack, card.GetInstance(), 0);
-				graveRunning = 0;
+				FinishGraveAction();
 
 				return 1;
 			}break;

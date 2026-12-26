@@ -150,13 +150,13 @@ namespace
             {
                 case 0:
                 {
-                    self->sourceZone().ToDeck(true);
+                    if (!self->inOriginalLocation()) return true;
+                    self->sourceZone().card().RemoveFromDuel();
                     state++;
                 }break;
                 case 1:
                 {
-					self->sourcePlayer().deck(0).ChangeID(RA_PHOENIX);
-                    self->sourcePlayer().deck(0).SpecialSummon(self->sourcePlayer().playerIndex);
+					self->sourcePlayer().SummonToken(RA_PHOENIX, self->sourcePlayer().playerIndex, Position::Attack);
                     return true;
                 }
             }
@@ -239,14 +239,13 @@ namespace
             }break;
             case 1:
             {
-                self->sourceZone().ToDeck(true);
+				self->sourceZone().card().RemoveFromDuel();
                 state++;
             }break;
             case 2:
             {
                 sphereZone = self->sourcePlayer().GetFreeMonsterZoneIndex();
-                self->sourcePlayer().deck(0).ChangeID(Cards::THE_WINGED_DRAGON_OF_RA);
-                self->sourcePlayer().deck(0).SpecialSummon(self->sourcePlayer().playerIndex);
+                self->sourcePlayer().SummonToken(Cards::THE_WINGED_DRAGON_OF_RA, self->sourcePlayer().playerIndex, Position::Attack);
                 state++;
             }break;
             case 3:
@@ -323,7 +322,8 @@ namespace
     bool Sphere_SummonCondition(uint8_t side)
     {
 		auto player = Duel::getPlayer(side);
-        return 
+        return
+			!player.NormalSummonedThisTurn() &&
             player.CanSummon() &&
 			player.opponent().NumberOfCardsOnField([player](Zone zone)
                 { 
@@ -450,14 +450,13 @@ namespace
             }break;
             case 6:
             {
-                Duel::turnPlayer().UsedHandCard().MoveToDeck(true);
+                Duel::turnPlayer().UsedHandCard().RemoveFromDuel();
 
                 state++;
             }break;
             case 7:
             {
-                Duel::turnPlayer().deck(0).ChangeID(RA_SPHERE);
-                Duel::turnPlayer().deck(0).SpecialSummon(Duel::turnPlayer().opponent().playerIndex, Position::Defense);
+                Duel::turnPlayer().SummonToken(RA_SPHERE, Duel::turnPlayer().opponent().playerIndex, Position::Defense);
                 Duel::turnPlayer().SetNormalSummonedThisTurn(true);
                 state++;
             }break;

@@ -252,6 +252,9 @@
     <ClCompile Include="Runtime\Patch\Event\CardLeavingField.cpp">
       <Filter>Runtime\Patch\Event</Filter>
     </ClCompile>
+    <ClCompile Include="Runtime\Patch\Event\MoveCard.cpp">
+      <Filter>Runtime\Patch\Event</Filter>
+    </ClCompile>
     <ClCompile Include="Runtime\Patch\Event\Event.cpp">
       <Filter>Runtime\Patch\Event</Filter>
     </ClCompile>

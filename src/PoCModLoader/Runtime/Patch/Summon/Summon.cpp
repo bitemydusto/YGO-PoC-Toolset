@@ -16,5 +16,6 @@ namespace Runtime::Patch::Summon
 		gSpecialSummonTriggerTrampoline2 = InstallHook(0x005ad13b, 5, SpecialSummonTrigger);
 
 		gSummonMonsterTrampoline = InstallHook(0x005ab8da, 9, SummonMonster);
+		PatchJump(0x005acf7f, 6, SummonCreatedCard); // CMP AX,0x780 / JB
 	}
 }
